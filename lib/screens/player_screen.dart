@@ -417,21 +417,26 @@ class _PlayerScreenContent extends ConsumerWidget {
                               SizedBox(
                                 height: controller.controlsSize.height,
                                 width: controller.controlsSize.width,
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                                  crossAxisAlignment: CrossAxisAlignment.center,
-                                  children: [
-                                    TrackNameContent(controller),
-                                    ControlArea(controller),
-                                    if (controller.shouldShow(PlayerHideable.bottomActions))
-                                      _buildBottomActions(
-                                        context,
-                                        controller,
-                                        isLyricsLoading: isLyricsLoading,
-                                        isLyricsAvailable: isLyricsAvailable,
-                                      ),
-                                    if (!controller.shouldShow(PlayerHideable.bottomActions)) const SizedBox(height: 5),
-                                  ],
+                                child: Padding(
+                                  // Spotify: title, progress bar and buttons line up with the artwork edges
+                                  padding: EdgeInsets.symmetric(horizontal: _artworkInset(controller, ref)),
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                    crossAxisAlignment: CrossAxisAlignment.center,
+                                    children: [
+                                      TrackNameContent(controller),
+                                      ControlArea(controller),
+                                      if (controller.shouldShow(PlayerHideable.bottomActions))
+                                        _buildBottomActions(
+                                          context,
+                                          controller,
+                                          isLyricsLoading: isLyricsLoading,
+                                          isLyricsAvailable: isLyricsAvailable,
+                                        ),
+                                      if (!controller.shouldShow(PlayerHideable.bottomActions))
+                                        const SizedBox(height: 5),
+                                    ],
+                                  ),
                                 ),
                               ),
                             ],
@@ -512,20 +517,24 @@ class _PlayerScreenContent extends ConsumerWidget {
     }
 
     // Spotify-style: icons only — devices on the left, lyrics and queue on the right.
+    // icon glyphs on the artwork edges (IconButton glyphs sit 12dp inside their 48dp box)
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 10),
+      padding: EdgeInsets.zero,
       child: IconTheme.merge(
         data: const IconThemeData(color: Colors.white, size: 24),
         child: Row(
           children: [
-            IconButton(
-              tooltip: AppLocalizations.of(context)!.playerDevices,
-              icon: const Icon(TablerIcons.devices),
-              onPressed: () async => await showOutputMenu(context: context),
-              onLongPress: () async {
-                final audioHandler = GetIt.instance<MusicPlayerBackgroundTask>();
-                await audioHandler.openBluetoothSettings();
-              },
+            Transform.translate(
+              offset: const Offset(-12, 0),
+              child: IconButton(
+                tooltip: AppLocalizations.of(context)!.playerDevices,
+                icon: const Icon(TablerIcons.devices),
+                onPressed: () async => await showOutputMenu(context: context),
+                onLongPress: () async {
+                  final audioHandler = GetIt.instance<MusicPlayerBackgroundTask>();
+                  await audioHandler.openBluetoothSettings();
+                },
+              ),
             ),
             const Spacer(),
             IconButton(
@@ -544,11 +553,14 @@ class _PlayerScreenContent extends ConsumerWidget {
                     }
                   : null,
             ),
-            Consumer(
-              builder: (context, ref, _) => IconButton(
-                tooltip: AppLocalizations.of(context)!.queue,
-                icon: const Icon(TablerIcons.playlist),
-                onPressed: () => showQueueBottomSheet(context, ref),
+            Transform.translate(
+              offset: const Offset(12, 0),
+              child: Consumer(
+                builder: (context, ref, _) => IconButton(
+                  tooltip: AppLocalizations.of(context)!.queue,
+                  icon: const Icon(TablerIcons.playlist),
+                  onPressed: () => showQueueBottomSheet(context, ref),
+                ),
               ),
             ),
           ],
@@ -902,4 +914,13 @@ class _PlayerStickyHeader extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Horizontal distance between the controls area edge and the artwork edge in portrait,
+/// mirroring how [PlayerScreenAlbumImage] sizes the square cover inside its box.
+double _artworkInset(PlayerHideableController controller, WidgetRef ref) {
+  final minPadding = max(ref.watch(finampSettingsProvider.playerScreenCoverMinimumPadding), 5.0) / 100.0;
+  final album = controller.albumSize;
+  final coverSide = min(album.width * (1 - 2 * minPadding), album.height * (1 - 2 * minPadding));
+  return max(0.0, (controller.controlsSize.width - coverSide) / 2);
 }

@@ -101,14 +101,19 @@ class TrackNameContent extends ConsumerWidget {
               ],
             ),
           ),
-          AddToPlaylistButton(item: trackBaseItemDto, queueItem: currentTrack, size: 30, color: Colors.white),
+          // glyph on the artwork's right edge (the compact IconButton keeps ~10dp around it)
+          Transform.translate(
+            offset: const Offset(10, 0),
+            child: AddToPlaylistButton(item: trackBaseItemDto, queueItem: currentTrack, size: 30, color: Colors.white),
+          ),
         ],
       );
     }
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        double padding = ((constraints.maxWidth - 260) / 4).clamp(0, 20);
+        // aligned with the artwork edges by the player's inset
+        const double padding = 0;
         return Padding(
           padding: EdgeInsets.only(left: padding, right: padding, bottom: 4.0),
           child: getContent(constraints, padding),

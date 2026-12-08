@@ -33,10 +33,12 @@ class PlayerButtons extends ConsumerWidget {
       data: const IconThemeData(color: Colors.white),
       child: Row(
         mainAxisSize: MainAxisSize.max,
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        // Spotify: shuffle and repeat glyphs sit on the artwork edges, the rest is spread evenly
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         textDirection: TextDirection.ltr,
         children: [
-          if (controller.shouldShow(PlayerHideable.loopShuffleButtons)) PlayerButtonsPlaybackOrder(),
+          if (controller.shouldShow(PlayerHideable.loopShuffleButtons))
+            Transform.translate(offset: const Offset(-_iconButtonGlyphInset, 0), child: PlayerButtonsPlaybackOrder()),
           Semantics.fromProperties(
             properties: SemanticsProperties(
               label: AppLocalizations.of(context)!.skipToPreviousTrackButtonTooltip,
@@ -108,7 +110,8 @@ class PlayerButtons extends ConsumerWidget {
               },
             ),
           ),
-          if (controller.shouldShow(PlayerHideable.loopShuffleButtons)) PlayerButtonsLoopMode(),
+          if (controller.shouldShow(PlayerHideable.loopShuffleButtons))
+            Transform.translate(offset: const Offset(_iconButtonGlyphInset, 0), child: PlayerButtonsLoopMode()),
         ],
       ),
     );
@@ -135,6 +138,10 @@ class PlayerButtons extends ConsumerWidget {
     }
   }
 }
+
+/// Space between an [IconButton]'s edge and its 24dp glyph (48dp tap target),
+/// used to put glyphs exactly on the artwork edges.
+const double _iconButtonGlyphInset = 12;
 
 class _RoundedIconButton extends StatelessWidget {
   const _RoundedIconButton({

@@ -46,7 +46,8 @@ class _ProgressSliderState extends State<ProgressSlider> {
     return LayoutBuilder(
       builder: (context, constraints) {
         return Padding(
-          padding: EdgeInsets.symmetric(horizontal: ((constraints.maxWidth - 260) / 4).clamp(0, 20) + 16),
+          // Spotify: the progress bar spans exactly the artwork width (the player adds that inset).
+          padding: EdgeInsets.zero,
           child: Directionality(
             textDirection: TextDirection.ltr,
             // The slider can refresh up to 60 times per second, so we wrap it in a
