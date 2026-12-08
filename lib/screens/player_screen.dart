@@ -8,7 +8,6 @@ import 'package:finamp/components/PlayerScreen/control_area.dart';
 import 'package:finamp/components/PlayerScreen/player_screen_album_image.dart';
 import 'package:finamp/components/PlayerScreen/player_screen_appbar_title.dart';
 import 'package:finamp/components/PlayerScreen/player_split_screen_scaffold.dart';
-import 'package:finamp/components/PlayerScreen/queue_button.dart';
 import 'package:finamp/components/PlayerScreen/queue_list.dart';
 import 'package:finamp/components/PlayerScreen/track_name_content.dart';
 import 'package:finamp/components/finamp_app_bar_back_button.dart';
@@ -26,6 +25,7 @@ import 'package:finamp/services/music_player_background_task.dart';
 import 'package:finamp/services/queue_service.dart';
 import 'package:finamp/services/theme_provider.dart';
 import 'package:finamp/utils/platform_helper.dart';
+import 'package:finamp/components/PlayerScreen/player_info_cards.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -379,7 +379,7 @@ class _PlayerScreenContent extends ConsumerWidget {
                             ],
                           );
                         } else {
-                          return Column(
+                          final playerContent = Column(
                             mainAxisAlignment: MainAxisAlignment.start,
                             crossAxisAlignment: CrossAxisAlignment.center,
                             children: [
@@ -411,6 +411,21 @@ class _PlayerScreenContent extends ConsumerWidget {
                                 ),
                               ),
                             ],
+                          );
+                          // Spotify: the player fills the screen and scrolls up into info cards;
+                          // pulling down at the top closes it.
+                          return _PullDownToCloseScroll(
+                            onPullDown: () {
+                              if (!FinampSettingsHelper.finampSettings.disableGesture) {
+                                Navigator.of(context).pop();
+                              }
+                            },
+                            child: Column(
+                              children: [
+                                SizedBox(height: constraints.maxHeight, child: playerContent),
+                                const PlayerInfoCards(),
+                              ],
+                            ),
                           );
                         }
                       },
@@ -472,52 +487,49 @@ class _PlayerScreenContent extends ConsumerWidget {
       }
     }
 
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        const Spacer(flex: 1),
-        Expanded(
-          flex: 16,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Flexible(
-                fit: FlexFit.tight,
-                child: SimpleButton(
-                  text: AppLocalizations.of(context)!.outputMenuButtonTitle,
-                  icon: TablerIcons.device_speaker,
-                  onPressed: () async {
-                    await showOutputMenu(context: context);
-                  },
-                  onPressedSecondary: () async {
-                    final audioHandler = GetIt.instance<MusicPlayerBackgroundTask>();
-                    await audioHandler.openBluetoothSettings();
-                  },
-                ),
+    // Spotify-style: icons only — devices on the left, lyrics and queue on the right.
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      child: IconTheme.merge(
+        data: const IconThemeData(color: Colors.white, size: 24),
+        child: Row(
+          children: [
+            IconButton(
+              tooltip: AppLocalizations.of(context)!.playerDevices,
+              icon: const Icon(TablerIcons.devices),
+              onPressed: () async => await showOutputMenu(context: context),
+              onLongPress: () async {
+                final audioHandler = GetIt.instance<MusicPlayerBackgroundTask>();
+                await audioHandler.openBluetoothSettings();
+              },
+            ),
+            const Spacer(),
+            IconButton(
+              tooltip: AppLocalizations.of(context)!.lyricsScreenButtonTitle,
+              icon: Icon(getLyricsIcon()),
+              color: isLyricsAvailable ? Colors.white : Colors.white38,
+              onPressed: isLyricsAvailable
+                  ? () {
+                      Navigator.of(context).push(
+                        _buildSlideRouteTransition(
+                          playerScreen,
+                          const LyricsScreen(),
+                          routeSettings: const RouteSettings(name: LyricsScreen.routeName),
+                        ),
+                      );
+                    }
+                  : null,
+            ),
+            Consumer(
+              builder: (context, ref, _) => IconButton(
+                tooltip: AppLocalizations.of(context)!.queue,
+                icon: const Icon(TablerIcons.playlist),
+                onPressed: () => showQueueBottomSheet(context, ref),
               ),
-              const Flexible(fit: FlexFit.tight, child: QueueButton()),
-              Flexible(
-                fit: FlexFit.tight,
-                child: SimpleButton(
-                  inactive: !isLyricsAvailable,
-                  text: AppLocalizations.of(context)!.lyricsScreenButtonTitle,
-                  icon: getLyricsIcon(),
-                  onPressed: () {
-                    Navigator.of(context).push(
-                      _buildSlideRouteTransition(
-                        playerScreen,
-                        const LyricsScreen(),
-                        routeSettings: const RouteSettings(name: LyricsScreen.routeName),
-                      ),
-                    );
-                  },
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
-        const Spacer(flex: 1),
-      ],
+      ),
     );
   }
 }
@@ -699,9 +711,8 @@ class PlayerHideableController {
       _visible.remove(PlayerHideable.controlsPaddingSmall);
       _visible.remove(PlayerHideable.controlsPaddingBig);
     }
-    if (!ref.watch(finampSettingsProvider.featureChipsConfiguration).enabled) {
-      _visible.remove(PlayerHideable.features);
-    }
+    // Spotify-style: no technical feature chips (codec, play count, …) above the progress bar.
+    _visible.remove(PlayerHideable.features);
   }
 
   /// If we have space for vertical padding, put 33% between control elements and
@@ -740,4 +751,40 @@ class PlayerHideableController {
   }
 
   bool get useLandscape => _useLandscape!;
+}
+
+/// Scroll view for the Spotify-style player: scrolling up reveals the info
+/// cards, dragging down past the top calls [onPullDown] (close the player).
+class _PullDownToCloseScroll extends StatefulWidget {
+  const _PullDownToCloseScroll({required this.child, required this.onPullDown});
+
+  final Widget child;
+  final VoidCallback onPullDown;
+
+  @override
+  State<_PullDownToCloseScroll> createState() => _PullDownToCloseScrollState();
+}
+
+class _PullDownToCloseScrollState extends State<_PullDownToCloseScroll> {
+  double _overscroll = 0;
+  bool _closing = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return NotificationListener<ScrollNotification>(
+      onNotification: (notification) {
+        if (notification is OverscrollNotification && notification.dragDetails != null && notification.overscroll < 0) {
+          _overscroll -= notification.overscroll;
+          if (_overscroll > 70 && !_closing) {
+            _closing = true;
+            widget.onPullDown();
+          }
+        } else if (notification is ScrollEndNotification) {
+          _overscroll = 0;
+        }
+        return false;
+      },
+      child: SingleChildScrollView(physics: const ClampingScrollPhysics(), child: widget.child),
+    );
+  }
 }

@@ -119,23 +119,12 @@ class PlayerButtons extends ConsumerWidget {
       mediaStateProvider.select((x) => x.playbackState.playing && x.fadeDirection != FadeDirection.fadeOut),
     );
 
-    final completed = ref.watch(mediaStateProvider.select((x) => x.playbackState.isCompletedQueue));
-
+    // Spotify shows a plain play glyph also when the queue has finished.
     if (playing) {
       return Icon(
         TablerIcons.player_pause_filled,
         shadows: shadow ? <Shadow>[Shadow(color: Colors.black, blurRadius: 10.0)] : null,
         size: 32,
-      );
-    } else if (completed) {
-      // Tabler icons seems to be missing the desired resume icon, so I've rotated eject
-      return RotatedBox(
-        quarterTurns: 1,
-        child: Icon(
-          TablerIcons.player_eject,
-          shadows: shadow ? <Shadow>[Shadow(color: Colors.black, blurRadius: 10.0)] : null,
-          size: 32,
-        ),
       );
     } else {
       return Icon(

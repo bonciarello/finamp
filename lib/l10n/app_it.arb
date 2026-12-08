@@ -743,7 +743,7 @@
     "@playbackSpeedIncreaseLabel": {
         "description": "Label for the button in the speed menu that increases the playback speed."
     },
-    "playingFromType": "Playing From {source, select, album{Album} playlist{Playlist} trackMix{Track Mix} artistMix{Artist Mix} albumMix{Album Mix} genreMix{Genre Mix} favorites{Favorites} allTracks{All Tracks} filteredList{Tracks} genre{Genre} artist{Artist} track{Track} nextUpAlbum{Album in Next Up} nextUpPlaylist{Playlist in Next Up} nextUpArtist{Artist in Next Up} nextUpGenre{Genre in Next Up} remoteClient{a Remote Client} other{}}",
+    "playingFromType": "{source, select, album{Riproduzione dall'album} playlist{Riproduzione dalla playlist} trackMix{Riproduzione dal mix del brano} artistMix{Riproduzione dal mix dell'artista} albumMix{Riproduzione dal mix dell'album} genreMix{Riproduzione dal mix del genere} favorites{Riproduzione dai preferiti} allTracks{Riproduzione da tutti i brani} filteredList{Riproduzione dai brani} genre{Riproduzione dal genere} artist{Riproduzione dall'artista} track{Riproduzione del brano} nextUpAlbum{Album in coda} nextUpPlaylist{Playlist in coda} nextUpArtist{Artista in coda} nextUpGenre{Genere in coda} remoteClient{Riproduzione da un altro dispositivo} radio{Riproduzione dalla radio} homeScreenSection{Riproduzione dalla Home} collection{Riproduzione dalla raccolta} collectionMix{Riproduzione dal mix della raccolta} other{Riproduzione}}",
     "@playingFromType": {
         "description": "Prefix shown before the type of the main queue source at the top of the player screen. Example: \"Playing From Album\"",
         "placeholders": {
@@ -3701,5 +3701,8 @@
     "artistPopular": "Popolare",
     "yourMixes": "I tuoi mix",
     "becauseYouListenedTo": "Perché hai ascoltato",
-    "artistMix": "{artist} Mix"
+    "artistMix": "{artist} Mix",
+    "nextInQueue": "Prossimi in coda",
+    "aboutTheArtist": "Informazioni sull'artista",
+    "playerDevices": "Dispositivi"
 }

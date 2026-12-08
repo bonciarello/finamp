@@ -97,12 +97,16 @@ class TrackNameContent extends ConsumerWidget {
               ],
             ),
           ),
-          PlayerButtonsMore(
-            item: trackBaseItemDto,
-            queueItem: currentTrack,
-            showHiddenPlayerActions: !controller.shouldShow(PlayerHideable.bottomActions),
+          // Spotify: plain white action icons next to the title
+          IconTheme.merge(
+            data: const IconThemeData(color: Colors.white),
+            child: PlayerButtonsMore(
+              item: trackBaseItemDto,
+              queueItem: currentTrack,
+              showHiddenPlayerActions: !controller.shouldShow(PlayerHideable.bottomActions),
+            ),
           ),
-          AddToPlaylistButton(item: trackBaseItemDto, queueItem: currentTrack, size: 30),
+          AddToPlaylistButton(item: trackBaseItemDto, queueItem: currentTrack, size: 30, color: Colors.white),
         ],
       );
     }

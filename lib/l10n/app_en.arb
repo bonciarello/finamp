@@ -3997,5 +3997,17 @@
                 "type": "String"
             }
         }
+    },
+    "nextInQueue": "Next in queue",
+    "@nextInQueue": {
+        "description": "Spotify-style player screen: Next in queue"
+    },
+    "aboutTheArtist": "About the artist",
+    "@aboutTheArtist": {
+        "description": "Spotify-style player screen: About the artist"
+    },
+    "playerDevices": "Devices",
+    "@playerDevices": {
+        "description": "Spotify-style player screen: Devices"
     }
 }
