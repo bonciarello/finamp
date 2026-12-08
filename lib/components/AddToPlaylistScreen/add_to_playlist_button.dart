@@ -7,12 +7,25 @@ import 'package:finamp/models/jellyfin_models.dart';
 import 'package:finamp/services/favorite_provider.dart';
 import 'package:finamp/services/feedback_helper.dart';
 import 'package:finamp/services/finamp_settings_helper.dart';
+import 'package:finamp/spotify_theme.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class AddToPlaylistButton extends ConsumerWidget {
-  const AddToPlaylistButton({super.key, required this.item, this.queueItem, this.color, this.size, this.visualDensity});
+  const AddToPlaylistButton({
+    super.key,
+    required this.item,
+    this.queueItem,
+    this.color,
+    this.size,
+    this.visualDensity,
+    this.onlyIfFavorite = false,
+  });
+
+  /// Spotify-style track rows only show the green check for liked tracks.
+  final bool onlyIfFavorite;
 
   final BaseItemDto? item;
   final FinampQueueItem? queueItem;
@@ -46,6 +59,10 @@ class AddToPlaylistButton extends ConsumerWidget {
       );
     }
 
+    if (onlyIfFavorite && !isFav) {
+      return const SizedBox.shrink();
+    }
+
     return Semantics.fromProperties(
       properties: SemanticsProperties(
         label: AppLocalizations.of(context)!.addToPlaylistTooltip,
@@ -64,8 +81,9 @@ class AddToPlaylistButton extends ConsumerWidget {
         },
         child: IconButton(
           tooltip: AppLocalizations.of(context)!.addToPlaylistTooltip,
-          icon: Icon(isFav ? Icons.favorite : Icons.favorite_outline, size: size ?? 24.0),
-          color: color ?? IconTheme.of(context).color,
+          // Spotify: outlined "+" to add, filled green check once liked.
+          icon: Icon(isFav ? TablerIcons.circle_check_filled : TablerIcons.circle_plus, size: size ?? 24.0),
+          color: isFav ? SpotifyColors.green : (color ?? IconTheme.of(context).color),
           disabledColor: (color ?? IconTheme.of(context).color)!.withValues(alpha: 0.3),
           visualDensity: visualDensity ?? VisualDensity.compact,
           onPressed: () async {

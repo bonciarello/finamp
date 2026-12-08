@@ -20,6 +20,7 @@ import 'package:finamp/services/music_screen_provider.dart';
 import 'package:finamp/services/media_state_stream.dart';
 import 'package:finamp/services/music_player_background_task.dart';
 import 'package:finamp/services/radio_service_helper.dart';
+import 'package:finamp/spotify_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
@@ -72,6 +73,7 @@ class TrackListTile extends ConsumerWidget {
 
     // if leading index number should be shown
     this.showIndex = false,
+    this.numbered = false,
     // if leading album cover should be shown
     this.showCover = true,
 
@@ -92,6 +94,9 @@ class TrackListTile extends ConsumerWidget {
   final CuratedItemSelectionType? selectedFilter;
   final int? index;
   final bool showIndex;
+
+  /// Spotify-style ranking numbers (1, 2, 3…) based on the position in the list.
+  final bool numbered;
   final bool showCover;
   final BaseItemDto? parentItem;
   final VoidCallback? onRemoveFromList;
@@ -289,6 +294,7 @@ class TrackListTile extends ConsumerWidget {
       playbackProgress: playbackProgress,
       features: [
         showIndex ? TrackListItemFeatures.parentIndex : null,
+        numbered ? TrackListItemFeatures.listIndex : null,
         showCover ? TrackListItemFeatures.cover : null,
         TrackListItemFeatures.duration,
         TrackListItemFeatures.addToPlaylistOrFavorite,
@@ -708,7 +714,7 @@ class TrackListItemTile extends ConsumerWidget {
 
   static const double defaultTileHeight = 60.0;
   static const double defaultTitleGap = 10.0;
-  static const double albumCoverBorderRadius = 8.0;
+  static const double albumCoverBorderRadius = 4.0;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -770,8 +776,8 @@ class TrackListItemTile extends ConsumerWidget {
     final tileLead = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (features.contains(TrackListItemFeatures.listIndex) ||
-            (features.contains(TrackListItemFeatures.parentIndex) && actualIndex != null))
+        // Spotify numbers ranked lists (e.g. an artist's popular tracks) but not album track lists.
+        if (features.contains(TrackListItemFeatures.listIndex))
           Padding(
             padding: features.contains(TrackListItemFeatures.cover)
                 ? EdgeInsets.only(
@@ -786,13 +792,7 @@ class TrackListItemTile extends ConsumerWidget {
             child: Container(
               constraints: const BoxConstraints(minWidth: 22.0),
               child: isCurrentTrack && isCurrentlyPlaying && !features.contains(TrackListItemFeatures.cover)
-                  ? MiniMusicVisualizer(
-                      animate: true,
-                      color: Theme.of(context).colorScheme.secondary,
-                      width: 4,
-                      height: 15,
-                      radius: 2,
-                    )
+                  ? MiniMusicVisualizer(animate: true, color: SpotifyColors.green, width: 4, height: 15, radius: 2)
                   : Text(
                       features.contains(TrackListItemFeatures.listIndex)
                           ? ((listIndex ?? 0) + 1).toString()
@@ -802,9 +802,9 @@ class TrackListItemTile extends ConsumerWidget {
                       softWrap: false,
                       overflow: TextOverflow.clip,
                       style: TextStyle(
-                        color: Theme.of(context).textTheme.bodyMedium?.color,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w500,
+                        color: highlightTrack ? SpotifyColors.green : SpotifyColors.textSecondary,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w400,
                       ),
                     ),
             ),
@@ -840,9 +840,9 @@ class TrackListItemTile extends ConsumerWidget {
             child: Text(
               baseItem.name ?? AppLocalizations.of(context)!.unknownName,
               style: TextStyle(
-                color: Theme.of(context).textTheme.bodyLarge!.color,
+                color: highlightTrack ? SpotifyColors.green : SpotifyColors.textPrimary,
                 fontSize: 15.5,
-                fontWeight: FontWeight.w500,
+                fontWeight: FontWeight.w400,
                 height: 1.1,
               ),
               overflow: TextOverflow.ellipsis,
@@ -920,11 +920,7 @@ class TrackListItemTile extends ConsumerWidget {
                   if (showPlayCount)
                     TextSpan(
                       text: AppLocalizations.of(context)!.playCountValue(baseItem.userData?.playCount ?? 0),
-                      style: TextStyle(
-                        color: Theme.of(context).textTheme.bodyMedium!.color!.withValues(alpha: 0.75),
-                        fontSize: 13,
-                        fontWeight: FontWeight.w400,
-                      ),
+                      style: TextStyle(color: SpotifyColors.textSecondary, fontSize: 13, fontWeight: FontWeight.w400),
                     ),
                   if (showPlayCount) const WidgetSpan(child: SizedBox(width: 10.0)),
                   if (showDateLastPlayed)
@@ -946,11 +942,7 @@ class TrackListItemTile extends ConsumerWidget {
                       child: RelativeDateTimeTextFromString(
                         dateString: baseItem.userData?.lastPlayedDate,
                         fallback: AppLocalizations.of(context)!.noDateLastPlayed,
-                        style: TextStyle(
-                          color: Theme.of(context).textTheme.bodyMedium!.color!.withValues(alpha: 0.75),
-                          fontSize: 13,
-                          fontWeight: FontWeight.w400,
-                        ),
+                        style: TextStyle(color: SpotifyColors.textSecondary, fontSize: 13, fontWeight: FontWeight.w400),
                         disableTextScaling: true,
                       ),
                     ),
@@ -958,11 +950,7 @@ class TrackListItemTile extends ConsumerWidget {
                   if (showReleaseDate)
                     TextSpan(
                       text: (ReleaseDateHelper.autoFormat(baseItem) ?? AppLocalizations.of(context)!.noReleaseDate),
-                      style: TextStyle(
-                        color: Theme.of(context).textTheme.bodyMedium!.color!.withValues(alpha: 0.75),
-                        fontSize: 13,
-                        fontWeight: FontWeight.w400,
-                      ),
+                      style: TextStyle(color: SpotifyColors.textSecondary, fontSize: 13, fontWeight: FontWeight.w400),
                     ),
                   if (showReleaseDate) const WidgetSpan(child: SizedBox(width: 10.0)),
                   if (showDateAdded)
@@ -974,7 +962,7 @@ class TrackListItemTile extends ConsumerWidget {
                           child: Icon(
                             TablerIcons.calendar_plus,
                             size: Theme.of(context).textTheme.bodyMedium!.fontSize! + 1,
-                            color: Theme.of(context).textTheme.bodyMedium!.color!.withValues(alpha: 0.75),
+                            color: SpotifyColors.textSecondary,
                           ),
                         ),
                       ),
@@ -988,11 +976,7 @@ class TrackListItemTile extends ConsumerWidget {
                       child: RelativeDateTimeTextFromString(
                         dateString: baseItem.dateCreated,
                         fallback: AppLocalizations.of(context)!.noDateAdded,
-                        style: TextStyle(
-                          color: Theme.of(context).textTheme.bodyMedium!.color!.withValues(alpha: 0.75),
-                          fontSize: 13,
-                          fontWeight: FontWeight.w400,
-                        ),
+                        style: TextStyle(color: SpotifyColors.textSecondary, fontSize: 13, fontWeight: FontWeight.w400),
                         disableTextScaling: true,
                       ),
                     ),
@@ -1001,7 +985,7 @@ class TrackListItemTile extends ConsumerWidget {
                     TextSpan(
                       text: artistsString,
                       style: TextStyle(
-                        color: Theme.of(context).textTheme.bodyMedium!.color!.withValues(alpha: 0.75),
+                        color: SpotifyColors.textSecondary,
                         fontSize: 13,
                         fontWeight: FontWeight.w400,
                         overflow: TextOverflow.ellipsis,
@@ -1011,11 +995,7 @@ class TrackListItemTile extends ConsumerWidget {
                     // show the artist anyway if nothing else is shown
                     TextSpan(
                       text: artistsString,
-                      style: TextStyle(
-                        color: Theme.of(context).textTheme.bodyMedium!.color!.withValues(alpha: 0.75),
-                        fontSize: 13,
-                        fontWeight: FontWeight.w300,
-                      ),
+                      style: TextStyle(color: SpotifyColors.textSecondary, fontSize: 13, fontWeight: FontWeight.w300),
                     ),
                   if (showArtists) const WidgetSpan(child: SizedBox(width: 10.0)),
                   if (showAlbum)
@@ -1043,7 +1023,8 @@ class TrackListItemTile extends ConsumerWidget {
           horizontalTitleGap: defaultTitleGap,
           contentPadding: const EdgeInsets.symmetric(vertical: 0.0, horizontal: 0.0),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(albumCoverBorderRadius)),
-          tileColor: highlightTrack ? Theme.of(context).colorScheme.surfaceContainer : Colors.transparent,
+          // Spotify marks the current track with a green title, not a highlighted row.
+          tileColor: Colors.transparent,
           leading: tileLead,
           title: tileTitle,
           trailing: Padding(
@@ -1053,7 +1034,8 @@ class TrackListItemTile extends ConsumerWidget {
               mainAxisAlignment: MainAxisAlignment.end,
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                if (features.contains(TrackListItemFeatures.duration))
+                // Spotify-style rows show no duration on narrow screens.
+                if (features.contains(TrackListItemFeatures.duration) && showOverflowMenu)
                   Text(
                     printDuration(baseItem.runTimeTicksDuration(), leadingZeroes: false),
                     semanticsLabel: durationLabelString,
@@ -1065,7 +1047,8 @@ class TrackListItemTile extends ConsumerWidget {
                     excludeSemantics: true,
                     child: AddToPlaylistButton(
                       item: baseItem,
-                      size: 24,
+                      onlyIfFavorite: true,
+                      size: 22,
                       visualDensity: const VisualDensity(horizontal: -4),
                     ),
                   ),
@@ -1099,10 +1082,10 @@ class TrackListItemTile extends ConsumerWidget {
                       onRemoveFromList?.call();
                     },
                   ),
-                if (showOverflowMenu)
+                if (!features.contains(TrackListItemFeatures.dragHandle))
                   OverflowMenuButton(
                     onPressed: () => showModalTrackMenu(context: context, item: baseItem, queueItem: queueItem),
-                    color: Theme.of(context).textTheme.bodyMedium?.color ?? Colors.white,
+                    color: SpotifyColors.textSecondary,
                     label: AppLocalizations.of(context)!.menuButtonLabel,
                   ),
                 if (features.contains(TrackListItemFeatures.dragHandle))

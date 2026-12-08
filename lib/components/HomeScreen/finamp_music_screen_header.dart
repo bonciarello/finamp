@@ -128,32 +128,12 @@ class FinampMusicScreenHeader extends ConsumerWidget implements PreferredSizeWid
                 if (backButtonInsteadOfTabs)
                   SizedBox(width: _upperToolbarHeight + 6, height: _upperToolbarHeight, child: FinampAppBarBackButton())
                 else
+                  // Spotify-style: round profile picture that opens the side menu.
                   Material(
-                    elevation: 3.0,
-                    surfaceTintColor: Colors.transparent,
-                    shadowColor: Theme.brightnessOf(context) == Brightness.dark
-                        ? Colors.transparent
-                        : Theme.of(context).colorScheme.shadow.withValues(alpha: 0.4),
-                    color: Theme.brightnessOf(context) == Brightness.dark
-                        ? Color.alphaBlend(
-                            // only use primary accent if Finamp icon is guaranteed to look nice on it
-                            // otherwise use a static dark blue background
-                            ref.watch(finampSettingsProvider.useMonochromeIcon) ||
-                                    (!ref.watch(finampSettingsProvider.useSystemAccentColor) &&
-                                        ref.watch(finampSettingsProvider.accentColor) == null)
-                                ? ColorScheme.of(context).primary.withValues(alpha: 0.1)
-                                : Color(0xff000e2e),
-                            ColorScheme.of(context).surface,
-                          )
-                        : Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadiusGeometry.circular(12.0),
-                      side: Theme.brightnessOf(context) == Brightness.dark
-                          ? BorderSide(color: ColorScheme.of(context).outline.withValues(alpha: 0.3), width: 0.5)
-                          : BorderSide.none,
-                    ),
+                    color: Colors.transparent,
+                    shape: const CircleBorder(),
                     child: Padding(
-                      padding: const EdgeInsets.only(left: 5.0, right: 3.0, top: 5.0, bottom: 3.0),
+                      padding: const EdgeInsets.all(2.0),
                       child: Semantics(
                         label: context.l10n.globalMenu,
                         button: true,
@@ -180,12 +160,33 @@ class FinampMusicScreenHeader extends ConsumerWidget implements PreferredSizeWid
                           child: Stack(
                             clipBehavior: Clip.none,
                             children: [
-                              FinampIcon(
-                                35,
-                                35,
-                                overrideColor: ref.watch(finampSettingsProvider.isOffline)
-                                    ? TextTheme.of(context).bodyMedium?.color?.withValues(alpha: 0.6)
-                                    : null,
+                              Consumer(
+                                builder: (context, ref, _) {
+                                  final userInfo = ref.watch(UserInfoProviders.currentUserInfoProvider).valueOrNull;
+                                  final user = userInfo?.jellyfinUser;
+                                  if (!ref.watch(finampSettingsProvider.isOffline) && user?.primaryImageTag != null) {
+                                    return ClipOval(
+                                      child: Image.network(
+                                        GetIt.instance<JellyfinApiHelper>()
+                                            .getUserImageUrl(
+                                              baseUrl: Uri.parse(finampUserHelper.currentUser!.baseURL),
+                                              user: user!,
+                                            )
+                                            .toString(),
+                                        width: 34,
+                                        height: 34,
+                                        fit: BoxFit.cover,
+                                      ),
+                                    );
+                                  }
+                                  return FinampIcon(
+                                    34,
+                                    34,
+                                    overrideColor: ref.watch(finampSettingsProvider.isOffline)
+                                        ? TextTheme.of(context).bodyMedium?.color?.withValues(alpha: 0.6)
+                                        : null,
+                                  );
+                                },
                               ),
                               Positioned(bottom: -4, right: -2, child: Icon(statusIcon, size: 16)),
                               if (ref.watch(isDownloadingOrSyncingPollingProvider))
@@ -248,12 +249,14 @@ class FinampMusicScreenHeader extends ConsumerWidget implements PreferredSizeWid
                       child: FutureBuilder(
                         future: PackageInfo.fromPlatform(),
                         builder: (context, asyncSnapshot) {
-                          final appName = asyncSnapshot.data?.appName ?? AppLocalizations.of(context)!.finamp;
+                          final onHome =
+                              tabController != null &&
+                              tabController!.index < sortedTabs.length &&
+                              sortedTabs[tabController!.index] == ContentType.home;
+                          // Spotify: no title on Home, "Your Library" elsewhere.
                           return Text(
-                            singleTabConfig?.getTitle(context.l10n) ??
-                                finampUserHelper.currentUser?.currentView?.name ??
-                                appName,
-                            style: TextStyle(fontSize: 20),
+                            singleTabConfig?.getTitle(context.l10n) ?? (onHome ? "" : context.l10n.navYourLibrary),
+                            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: -0.4),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           );
@@ -419,50 +422,11 @@ class FinampMusicScreenHeader extends ConsumerWidget implements PreferredSizeWid
                           ),
                         ),
                       ),*/
-                    padding: tabType == ContentType.home
-                        ? EdgeInsets.only(left: 4, right: 14, top: 3, bottom: 3)
-                        : EdgeInsets.symmetric(horizontal: 14, vertical: 3),
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 3),
                     constraints: const BoxConstraints(minWidth: 50),
                     alignment: Alignment.center,
-                    child: tabType == ContentType.home
-                        ? Row(
-                            spacing: 4.0,
-                            children: [
-                              Consumer(
-                                builder: (context, ref, _) {
-                                  if (ref.watch(finampSettingsProvider.isOffline)) return SizedBox.shrink();
-                                  final userInfo = ref.watch(UserInfoProviders.currentUserInfoProvider);
-                                  if (userInfo.value != null && userInfo.value!.jellyfinUser?.primaryImageTag != null) {
-                                    return Padding(
-                                      padding: const EdgeInsets.all(1.5),
-                                      child: ClipRRect(
-                                        borderRadius: BorderRadius.circular(9999),
-                                        child: Image.network(
-                                          GetIt.instance<JellyfinApiHelper>()
-                                              .getUserImageUrl(
-                                                baseUrl: Uri.parse(finampUserHelper.currentUser!.baseURL),
-                                                user: userInfo.value!.jellyfinUser!,
-                                              )
-                                              .toString(),
-                                          fit: BoxFit.fitHeight,
-                                        ),
-                                      ),
-                                    );
-                                  }
-                                  if (userInfo.value == null && userInfo.isLoading) {
-                                    return SizedBox(
-                                      width: 24,
-                                      height: 24,
-                                      child: CircularProgressIndicator(strokeWidth: 2, color: activeTabTextColor),
-                                    );
-                                  }
-                                  return SizedBox.shrink();
-                                },
-                              ),
-                              Text(tabType.toLocalisedString(context.l10n), style: textStyle),
-                            ],
-                          )
-                        : Text(tabType.toLocalisedString(context.l10n), style: textStyle),
+                    // The profile picture lives in the top bar, like Spotify.
+                    child: Text(tabType.toLocalisedString(context.l10n), style: textStyle),
                   ),
                 ),
               );

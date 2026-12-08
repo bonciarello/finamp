@@ -6,7 +6,7 @@ class OverflowMenuButton extends IconButtonWithSemantics {
     super.key,
     required super.onPressed,
     required super.label,
-    super.icon = TablerIcons.dots,
+    super.icon = TablerIcons.dots_vertical,
     super.color,
   });
 }

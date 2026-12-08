@@ -13,7 +13,9 @@ import 'package:finamp/services/feedback_helper.dart';
 import 'package:finamp/services/queue_service.dart';
 import 'package:finamp/services/theme_provider.dart';
 import 'package:finamp/services/widget_bindings_observer_provider.dart';
+import 'package:finamp/menus/output_menu.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:get_it/get_it.dart';
@@ -283,6 +285,15 @@ class NowPlayingBar extends ConsumerWidget {
                                 ),
                               ],
                             ),
+                          ),
+                          // Spotify's "connect to a device" button
+                          IconButton(
+                            tooltip: context.l10n.outputMenuButtonTitle,
+                            visualDensity: const VisualDensity(horizontal: -4),
+                            color: textColor,
+                            iconSize: 24,
+                            icon: const Icon(TablerIcons.devices),
+                            onPressed: () => showOutputMenu(context: context),
                           ),
                           AddToPlaylistButton(
                             item: currentTrackBaseItem,

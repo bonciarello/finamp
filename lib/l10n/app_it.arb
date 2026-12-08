@@ -3694,5 +3694,9 @@
         "description": "Button to add a new quick action"
     },
     "navSearch": "Cerca",
-    "navYourLibrary": "La tua libreria"
+    "navYourLibrary": "La tua libreria",
+    "searchWhatToListen": "Cosa vuoi ascoltare?",
+    "browseAll": "Sfoglia tutto",
+    "libraryRecents": "Recenti",
+    "artistPopular": "Popolare"
 }

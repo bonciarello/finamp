@@ -68,7 +68,6 @@ class AlbumScreenContentFlexibleSpaceBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-
     final scheme = ColorScheme.of(context);
     final isPlaylist = BaseItemDtoType.fromItem(parentItem) == BaseItemDtoType.playlist;
     // Spotify-style header: album-tinted gradient fading into the background,

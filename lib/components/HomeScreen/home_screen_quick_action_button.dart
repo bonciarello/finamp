@@ -54,7 +54,13 @@ class HomeScreenQuickActionButton extends StatelessWidget {
     final buttonContent = vertical
         ? Column(mainAxisAlignment: MainAxisAlignment.center, spacing: isDesktop ? 4.0 : 6.0, children: buttonChildren)
         // Spotify-style shortcut tile: icon on the left, bold label left-aligned.
-        : Row(spacing: 10.0, children: [buttonChildren[0], Expanded(child: buttonChildren[1])]);
+        : Row(
+            spacing: 10.0,
+            children: [
+              buttonChildren[0],
+              Expanded(child: buttonChildren[1]),
+            ],
+          );
 
     return Semantics(
       label: text,

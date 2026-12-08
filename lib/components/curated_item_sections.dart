@@ -197,6 +197,8 @@ class _TracksSectionState extends ConsumerState<TracksSection> {
                     selectedFilter: widget.selectedFilter,
                     adaptiveAdditionalInfoSortBy: widget.selectedFilter?.getSortBy(),
                     parent: widget.parent,
+                    // Spotify numbers an artist's popular tracks
+                    numbered: widget.isOnArtistScreen,
                   )
                 else
                   SliverToBoxAdapter(

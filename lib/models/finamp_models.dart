@@ -139,7 +139,8 @@ class DefaultSettings {
   static const volumeNormalizationIOSBaseGain = 6.0;
   static const volumeNormalizationMode = VolumeNormalizationMode.hybrid;
   static const perTabContentViewType = {
-    ContentType.albums: ContentViewType.grid,
+    // Spotify's library is a list by default.
+    ContentType.albums: ContentViewType.list,
     ContentType.genericArtists: ContentViewType.list,
     ContentType.albumArtists: ContentViewType.list,
     ContentType.performingArtists: ContentViewType.list,

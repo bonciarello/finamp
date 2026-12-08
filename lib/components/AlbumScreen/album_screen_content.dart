@@ -6,6 +6,7 @@ import 'package:finamp/components/AlbumScreen/playlist_edit_button.dart';
 import 'package:finamp/components/AlbumScreen/track_list_tile.dart';
 import 'package:finamp/components/MusicScreen/item_wrapper.dart';
 import 'package:finamp/components/MusicScreen/music_screen_tab_view.dart';
+import 'package:finamp/components/collapsed_only_title.dart';
 import 'package:finamp/components/favorite_button.dart';
 import 'package:finamp/components/finamp_app_bar_back_button.dart';
 import 'package:finamp/components/finamp_section_header.dart';
@@ -144,7 +145,7 @@ class _AlbumScreenContentState extends ConsumerState<AlbumScreenContent> {
             ];
 
             return SliverAppBar(
-              title: _CollapsedOnlyTitle(text: widget.parent.name ?? context.l10n.unknownName),
+              title: CollapsedOnlyTitle(text: widget.parent.name ?? context.l10n.unknownName),
               expandedHeight:
                   kToolbarHeight +
                   AlbumScreenContentFlexibleSpaceBar.headerContentHeight +
@@ -246,8 +247,10 @@ class TracksSliverList extends ConsumerStatefulWidget {
     this.onRemoveFromList,
     this.forceAlbumArtists = false,
     this.adaptiveAdditionalInfoSortBy,
+    this.numbered = false,
   });
 
+  final bool numbered;
   final List<BaseItemDto> childrenForList;
   final List<BaseItemDto> childrenForQueue;
   final bool lazyAddMoreTracksToQueue;
@@ -323,6 +326,7 @@ class _TracksSliverListState extends ConsumerState<TracksSliverList> {
           selectedFilter: widget.selectedFilter,
           index: indexOffset,
           showIndex: item.albumId == widget.parent.id,
+          numbered: widget.numbered,
           showCover: item.albumId != widget.parent.id || ref.watch(finampSettingsProvider.showCoversOnAlbumScreen),
           parentItem: widget.parent,
           onRemoveFromList: () {
@@ -340,28 +344,6 @@ class _TracksSliverListState extends ConsumerState<TracksSliverList> {
           ),
         );
       }, childCount: widget.childrenForList.length),
-    );
-  }
-}
-
-/// Shows the app bar title only once the Spotify-style header has collapsed,
-/// so the album name is not displayed twice while the big header is visible.
-class _CollapsedOnlyTitle extends StatelessWidget {
-  const _CollapsedOnlyTitle({required this.text});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final settings = context.dependOnInheritedWidgetOfExactType<FlexibleSpaceBarSettings>();
-    var opacity = 1.0;
-    if (settings != null && settings.maxExtent > settings.minExtent) {
-      final t = (settings.currentExtent - settings.minExtent) / (settings.maxExtent - settings.minExtent);
-      opacity = (1.0 - t * 4).clamp(0.0, 1.0);
-    }
-    return Opacity(
-      opacity: opacity,
-      child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis),
     );
   }
 }

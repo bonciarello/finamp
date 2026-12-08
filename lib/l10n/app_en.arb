@@ -3964,5 +3964,21 @@
     "navYourLibrary": "Your Library",
     "@navYourLibrary": {
         "description": "Label of the library item in the bottom navigation bar"
+    },
+    "searchWhatToListen": "What do you want to listen to?",
+    "@searchWhatToListen": {
+        "description": "Placeholder of the search field on the Search tab"
+    },
+    "browseAll": "Browse all",
+    "@browseAll": {
+        "description": "Heading of the genre grid on the Search tab"
+    },
+    "libraryRecents": "Recents",
+    "@libraryRecents": {
+        "description": "Sort label for recently used items in the library"
+    },
+    "artistPopular": "Popular",
+    "@artistPopular": {
+        "description": "Heading of the top tracks section on an artist page"
     }
 }

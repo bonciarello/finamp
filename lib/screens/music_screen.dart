@@ -1,6 +1,8 @@
 import 'dart:io';
 
 import 'package:finamp/components/spotify_bottom_nav_bar.dart';
+import 'package:finamp/components/spotify_search_page.dart';
+import 'package:finamp/extensions/localizations.dart';
 import 'package:finamp/components/HomeScreen/finamp_music_screen_header.dart';
 import 'package:finamp/components/HomeScreen/home_screen_content.dart';
 import 'package:finamp/components/MusicScreen/artist_type_selection_row.dart';
@@ -49,6 +51,9 @@ class MusicScreen extends ConsumerStatefulWidget {
 
 class _MusicScreenState extends ConsumerState<MusicScreen> with TickerProviderStateMixin {
   bool isSearching = false;
+
+  /// True while the Spotify-style Search tab (browse page) is shown.
+  bool showSearchPage = false;
   TextEditingController textEditingController = TextEditingController();
   String? searchQuery;
   final Map<ContentType, MusicRefreshCallback> refreshMap = {};
@@ -91,12 +96,15 @@ class _MusicScreenState extends ConsumerState<MusicScreen> with TickerProviderSt
     if (controller == null) return;
     switch (destination) {
       case SpotifyNavDestination.home:
+        setState(() => showSearchPage = false);
         if (isSearching) _stopSearching();
         final homeIndex = sortedTabs.indexOf(ContentType.home);
         if (homeIndex >= 0) controller.animateTo(homeIndex);
       case SpotifyNavDestination.search:
-        _startSearching(sortedTabs);
+        if (isSearching) _stopSearching();
+        setState(() => showSearchPage = true);
       case SpotifyNavDestination.library:
+        setState(() => showSearchPage = false);
         if (isSearching) _stopSearching();
         if (sortedTabs.elementAt(controller.index) == ContentType.home) {
           final firstNonHome = sortedTabs.indexWhere((ContentType tabType) => tabType != ContentType.home);
@@ -269,28 +277,37 @@ class _MusicScreenState extends ConsumerState<MusicScreen> with TickerProviderSt
       },
       child: Scaffold(
         extendBody: true,
-        appBar: FinampMusicScreenHeader(
-          singleTabConfig: widget.singleTabConfig,
-          sortedTabs: sortedTabs.toList(),
-          tabController: _tabController,
-          onSearch: () => _startSearching(sortedTabs.toList()),
-          onStopSearch: _stopSearching,
-          onUpdateSearchQuery: (value) {
-            setState(() {
-              searchQuery = value;
-            });
-          },
-          refreshTab: () => refreshTab(sortedTabs.elementAt(_tabController!.index)),
-          textEditingController: textEditingController,
-          isSearching: isSearching,
-        ),
+        appBar: showSearchPage && !isSearching
+            ? AppBar(
+                automaticallyImplyLeading: false,
+                titleSpacing: 16,
+                title: Text(
+                  context.l10n.navSearch,
+                  style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, letterSpacing: -0.5),
+                ),
+              )
+            : FinampMusicScreenHeader(
+                singleTabConfig: widget.singleTabConfig,
+                sortedTabs: sortedTabs.toList(),
+                tabController: _tabController,
+                onSearch: () => _startSearching(sortedTabs.toList()),
+                onStopSearch: _stopSearching,
+                onUpdateSearchQuery: (value) {
+                  setState(() {
+                    searchQuery = value;
+                  });
+                },
+                refreshTab: () => refreshTab(sortedTabs.elementAt(_tabController!.index)),
+                textEditingController: textEditingController,
+                isSearching: isSearching,
+              ),
         bottomNavigationBar: widget.showHeader
             ? Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   const NowPlayingBar(safeAreaBottom: false),
                   SpotifyBottomNavBar(
-                    selected: isSearching
+                    selected: isSearching || showSearchPage
                         ? SpotifyNavDestination.search
                         : sortedTabs.elementAt(_tabController!.index) == ContentType.home
                         ? SpotifyNavDestination.home
@@ -304,10 +321,14 @@ class _MusicScreenState extends ConsumerState<MusicScreen> with TickerProviderSt
         drawer: widget.showHeader ? const MusicScreenDrawer() : null,
         floatingActionButton: Padding(
           padding: EdgeInsets.only(right: ref.watch(finampSettingsProvider.showFastScroller) ? 24.0 : 8.0),
-          child: getFloatingActionButton(sortedTabs.toList()),
+          // Spotify has no floating action button; the mix builder stays reachable from item menus.
+          child: widget.showHeader ? null : getFloatingActionButton(sortedTabs.toList()),
         ),
         body: Builder(
           builder: (context) {
+            if (showSearchPage && !isSearching) {
+              return SpotifySearchPage(onStartSearch: () => _startSearching(sortedTabs.toList()));
+            }
             final child = TabBarView(
               controller: _tabController,
               physics: ref.watch(finampSettingsProvider.disableGesture) || MediaQuery.disableAnimationsOf(context)

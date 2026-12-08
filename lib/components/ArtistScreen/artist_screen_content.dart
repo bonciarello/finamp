@@ -19,6 +19,8 @@ import 'package:finamp/services/finamp_settings_helper.dart';
 import 'package:finamp/services/finamp_user_helper.dart';
 import 'package:finamp/services/jellyfin_api_helper.dart';
 import 'package:finamp/services/music_screen_provider.dart';
+import 'package:finamp/components/collapsed_only_title.dart';
+import 'package:finamp/extensions/localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:get_it/get_it.dart';
@@ -255,15 +257,14 @@ class _ArtistScreenContentState extends ConsumerState<ArtistScreenContent> {
       child: PaddedCustomScrollview(
         slivers: <Widget>[
           SliverAppBar(
-            title: Text(widget.parent.name ?? AppLocalizations.of(context)!.unknownName),
+            title: CollapsedOnlyTitle(text: widget.parent.name ?? AppLocalizations.of(context)!.unknownName),
             // This is the total height of the widget we use as a
             // FlexibleSpaceBar. We add the toolbar height ([kToolbarHeight]) since the widget
             // should appear below the appbar.
             expandedHeight:
-                kToolbarHeight +
-                125 +
-                24 +
-                100 +
+                ArtistScreenContentFlexibleSpaceBar.imageHeight +
+                ArtistScreenContentFlexibleSpaceBar.belowImageHeight +
+                8 +
                 (sortConfig.filters.where((x) => x.type != ItemFilterType.genreFilter).isNotEmpty
                     ? SortAndFilterRow.height + 10
                     : 0),
@@ -316,10 +317,11 @@ class _ArtistScreenContentState extends ConsumerState<ArtistScreenContent> {
                         tracks: topTracks,
                         childrenForQueue: topTracks,
                         lazyAddMoreTracksToQueue: true,
-                        tracksText: type.toLocalisedSectionTitle(context, artistCuratedItemSelectionType),
+                        // Spotify: a plain "Popular" list, no filter chips.
+                        tracksText: context.l10n.artistPopular,
                         isOnArtistScreen: true,
                         genreFilter: sortConfig.genreFilter,
-                        includeFilterRow: true,
+                        includeFilterRow: false,
                         customFilterOrder: artistCuratedItemSectionFilterOrder,
                         selectedFilter: artistCuratedItemSelectionType,
                         disabledFilters: _disabledTrackFilters.toList(),

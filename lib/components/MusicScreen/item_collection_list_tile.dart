@@ -14,7 +14,7 @@ import 'package:finamp/services/finamp_settings_helper.dart';
 import 'package:finamp/services/finamp_user_helper.dart';
 import 'package:finamp/services/generate_subtitle.dart';
 import 'package:finamp/services/jellyfin_api_helper.dart';
-import 'package:finamp/services/theme_provider.dart';
+import 'package:finamp/spotify_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
@@ -68,22 +68,31 @@ class ItemCollectionListTile extends ConsumerWidget {
       item: itemDownloadStub,
       size: Theme.of(context).textTheme.bodyMedium!.fontSize! + 1,
     );
+    final isCurrentlyPlaying = ref.watch(
+      currentTrackProvider.select((queueItem) => queueItem.valueOrNull?.source.id == item.id.raw),
+    );
+    // Spotify-style subtitle: "Album • Artist", "Playlist • 12 tracks", "Artist".
+    final typeLabel = switch (itemType) {
+      BaseItemDtoType.album => AppLocalizations.of(context)!.album,
+      BaseItemDtoType.playlist => "Playlist",
+      BaseItemDtoType.artist => AppLocalizations.of(context)!.artist,
+      _ => null,
+    };
+    final spotifySubtitle = [typeLabel, subtitle].whereType<String>().where((x) => x.isNotEmpty).join(" • ");
     final titleText = Text(
       item.name ?? AppLocalizations.of(context)!.unknownName,
       overflow: TextOverflow.ellipsis,
       style: TextStyle(
-        color: Theme.of(context).textTheme.bodyLarge!.color,
-        fontSize: 15.5,
-        fontWeight: FontWeight.w500,
+        // Spotify marks what is playing with a green title.
+        color: isCurrentlyPlaying ? SpotifyColors.green : SpotifyColors.textPrimary,
+        fontSize: 16,
+        fontWeight: FontWeight.w400,
         height: 1.1,
       ),
       // It would be better to increase tile height instead of clamping titles to one line and hoping things
       // now fit, but getting the tile height scaling correct across all widgets is difficult.
       // TODO properly scale item collection list tile height
-      maxLines: MediaQuery.textScalerOf(context).scale(15.5) > 15.5 * 1.11 ? 1 : 2,
-    );
-    final isCurrentlyPlaying = ref.watch(
-      currentTrackProvider.select((queueItem) => queueItem.valueOrNull?.source.id == item.id.raw),
+      maxLines: 1,
     );
 
     final sortIconMeta = {
@@ -175,7 +184,7 @@ class ItemCollectionListTile extends ConsumerWidget {
     })();
 
     final showSubtitle =
-        (subtitle != null ||
+        (spotifySubtitle.isNotEmpty ||
         (itemType == BaseItemDtoType.album && albumShowsYearAndDurationInstead) ||
         (additionalInfo != null) ||
         downloadedIndicator.isVisible(ref) ||
@@ -229,7 +238,7 @@ class ItemCollectionListTile extends ConsumerWidget {
             ],
           ] else ...[
             TextSpan(
-              text: subtitle,
+              text: spotifySubtitle,
               style: TextStyle(
                 color: Theme.of(context).textTheme.bodyMedium!.color!.withValues(alpha: 0.75),
                 fontSize: 13,
@@ -257,7 +266,10 @@ class ItemCollectionListTile extends ConsumerWidget {
             onTap: onTap,
             leading: AlbumImage(
               item: item,
-              borderRadius: BorderRadius.circular(TrackListItemTile.albumCoverBorderRadius),
+              // Spotify shows artists as circles
+              borderRadius: BorderRadius.circular(
+                itemType == BaseItemDtoType.artist ? 9999 : TrackListItemTile.albumCoverBorderRadius,
+              ),
             ),
             title: ConstrainedBox(
               constraints: const BoxConstraints(maxHeight: TrackListItemTile.defaultTileHeight),
@@ -301,32 +313,7 @@ class ItemCollectionListTile extends ConsumerWidget {
       },
     );
 
-    return isCurrentlyPlaying && highlightCurrentItem
-        ? ItemTheme(
-            item: item,
-            themeTransitionDuration: const Duration(milliseconds: 500),
-            themeOverride: (imageTheme) {
-              return imageTheme.copyWith(
-                colorScheme: imageTheme.colorScheme.copyWith(
-                  surfaceContainer: imageTheme.colorScheme.primary.withValues(
-                    alpha: imageTheme.brightness == Brightness.dark ? 0.35 : 0.3,
-                  ),
-                ),
-                textTheme: imageTheme.textTheme.copyWith(
-                  bodyLarge: imageTheme.textTheme.bodyLarge?.copyWith(
-                    color: Color.alphaBlend(
-                      (imageTheme.colorScheme.secondary.withValues(
-                        alpha: imageTheme.brightness == Brightness.light ? 0.5 : 0.1,
-                      )),
-                      imageTheme.textTheme.bodyLarge?.color ??
-                          (imageTheme.brightness == Brightness.light ? Colors.black : Colors.white),
-                    ),
-                  ),
-                ),
-              );
-            },
-            child: unthemedListTile,
-          )
-        : unthemedListTile;
+    // Spotify does not tint the playing row; the green title is enough.
+    return unthemedListTile;
   }
 }
