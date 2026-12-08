@@ -1,3 +1,7 @@
+import 'dart:async';
+
+import 'package:finamp/components/spotify_search_results.dart';
+import 'package:finamp/components/spotify_skeleton.dart';
 import 'package:finamp/components/album_image.dart';
 import 'package:finamp/extensions/localizations.dart';
 import 'package:finamp/models/jellyfin_models.dart';
@@ -24,6 +28,20 @@ final spotifyBrowseGenresProvider = FutureProvider.autoDispose<List<BaseItemDto>
   return genres ?? [];
 });
 
+/// An album of the genre, used as artwork for genres that have no image of their own.
+final _genreCoverProvider = FutureProvider.family<BaseItemDto?, BaseItemId>((ref, genreId) async {
+  await Future<void>.delayed(Duration.zero); // leave the current frame before calling the server
+  final api = GetIt.instance<JellyfinApiHelper>();
+  final albums = await api.getItems(
+    includeItemTypes: "MusicAlbum",
+    genreFilter: genreId,
+    recursive: true,
+    sortBy: "Random",
+    limit: 1,
+  );
+  return albums?.firstOrNull;
+});
+
 /// Tile colors close to the ones Spotify uses for its browse categories.
 const _tileColors = <Color>[
   Color(0xFFE13300),
@@ -44,51 +62,125 @@ const _tileColors = <Color>[
   Color(0xFF7358FF),
 ];
 
-/// Spotify-style Search tab: big "Search" title, white search field and a
-/// "Browse all" grid of colored genre tiles. Tapping the field starts the
-/// regular Finamp search ([onStartSearch]).
-class SpotifySearchPage extends ConsumerWidget {
-  const SpotifySearchPage({super.key, required this.onStartSearch});
-
-  final VoidCallback onStartSearch;
+/// Spotify-style Search tab: white search field and a "Browse all" grid of
+/// colored genre tiles. While the field is focused it shows recent searches,
+/// and as soon as something is typed a single mixed list of results.
+class SpotifySearchPage extends ConsumerStatefulWidget {
+  const SpotifySearchPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final genres = ref.watch(spotifyBrowseGenresProvider);
+  ConsumerState<SpotifySearchPage> createState() => _SpotifySearchPageState();
+}
 
-    return CustomScrollView(
-      slivers: [
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+class _SpotifySearchPageState extends ConsumerState<SpotifySearchPage> {
+  final _controller = TextEditingController();
+  final _focus = FocusNode();
+  Timer? _debounce;
+  String _query = "";
+
+  bool get _active => _focus.hasFocus || _controller.text.isNotEmpty;
+
+  @override
+  void initState() {
+    super.initState();
+    _focus.addListener(() => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    _controller.dispose();
+    _focus.dispose();
+    super.dispose();
+  }
+
+  void _close() {
+    _controller.clear();
+    _focus.unfocus();
+    setState(() => _query = "");
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final field = Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+      child: Row(
+        children: [
+          Expanded(
             child: Material(
-              color: Colors.white,
+              color: _active ? SpotifyColors.highlight : Colors.white,
               borderRadius: BorderRadius.circular(6),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(6),
-                onTap: onStartSearch,
-                child: SizedBox(
-                  height: 48,
-                  child: Row(
-                    children: [
-                      const SizedBox(width: 12),
-                      const Icon(TablerIcons.search, color: Colors.black, size: 26),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          context.l10n.searchWhatToListen,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: Color(0xFF535353), fontSize: 16, fontWeight: FontWeight.w600),
-                        ),
-                      ),
-                    ],
+              child: SizedBox(
+                height: 48,
+                child: TextField(
+                  controller: _controller,
+                  focusNode: _focus,
+                  textInputAction: TextInputAction.search,
+                  cursorColor: SpotifyColors.green,
+                  style: TextStyle(
+                    color: _active ? Colors.white : Colors.black,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  onChanged: (value) {
+                    setState(() {}); // update the clear button
+                    _debounce?.cancel();
+                    _debounce = Timer(const Duration(milliseconds: 350), () {
+                      if (mounted) setState(() => _query = value);
+                    });
+                  },
+                  onSubmitted: (value) => setState(() => _query = value),
+                  decoration: InputDecoration(
+                    filled: false,
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    contentPadding: const EdgeInsets.symmetric(vertical: 13),
+                    hintText: context.l10n.searchWhatToListen,
+                    hintStyle: TextStyle(
+                      color: _active ? SpotifyColors.textSecondary : const Color(0xFF535353),
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    prefixIcon: Icon(TablerIcons.search, color: _active ? Colors.white : Colors.black, size: 24),
+                    suffixIcon: _controller.text.isEmpty
+                        ? null
+                        : IconButton(
+                            icon: const Icon(TablerIcons.x, color: Colors.white, size: 20),
+                            onPressed: () {
+                              _controller.clear();
+                              setState(() => _query = "");
+                            },
+                          ),
                   ),
                 ),
               ),
             ),
           ),
-        ),
+          if (_active) TextButton(onPressed: _close, child: Text(MaterialLocalizations.of(context).cancelButtonLabel)),
+        ],
+      ),
+    );
+
+    return PopScope(
+      canPop: !_active,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _close();
+      },
+      // keep the field at the same place in the tree so it keeps focus and keyboard
+      child: Column(
+        children: [
+          field,
+          Expanded(child: _active ? SpotifySearchResultsView(query: _query) : _buildBrowse(context)),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBrowse(BuildContext context) {
+    final genres = ref.watch(spotifyBrowseGenresProvider);
+    return CustomScrollView(
+      slivers: [
         SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
@@ -99,12 +191,7 @@ class SpotifySearchPage extends ConsumerWidget {
           ),
         ),
         genres.when(
-          loading: () => const SliverToBoxAdapter(
-            child: Padding(
-              padding: EdgeInsets.all(32),
-              child: Center(child: CircularProgressIndicator()),
-            ),
-          ),
+          loading: () => const SliverToBoxAdapter(child: SpotifyTileGridSkeleton()),
           error: (e, _) => SliverToBoxAdapter(
             child: Padding(padding: const EdgeInsets.all(16), child: Text(context.l10n.errorLoadingItems)),
           ),
@@ -131,14 +218,15 @@ class SpotifySearchPage extends ConsumerWidget {
   }
 }
 
-class _GenreTile extends StatelessWidget {
+class _GenreTile extends ConsumerWidget {
   const _GenreTile({required this.genre, required this.color});
 
   final BaseItemDto genre;
   final Color color;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final artwork = genre.imageId != null ? genre : ref.watch(_genreCoverProvider(genre.id)).valueOrNull;
     return Material(
       color: color,
       borderRadius: BorderRadius.circular(6),
@@ -148,7 +236,7 @@ class _GenreTile extends StatelessWidget {
         child: Stack(
           children: [
             // tilted artwork in the bottom-right corner, like Spotify's category cards
-            if (genre.imageId != null)
+            if (artwork != null)
               Positioned(
                 right: -14,
                 bottom: -6,
@@ -160,7 +248,7 @@ class _GenreTile extends StatelessWidget {
                     decoration: const BoxDecoration(
                       boxShadow: [BoxShadow(color: Colors.black38, blurRadius: 8, offset: Offset(0, 4))],
                     ),
-                    child: AlbumImage(item: genre, borderRadius: BorderRadius.circular(4)),
+                    child: AlbumImage(item: artwork, borderRadius: BorderRadius.circular(4)),
                   ),
                 ),
               ),
@@ -176,6 +264,43 @@ class _GenreTile extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Round profile picture of the current user, like the one in Spotify's top bars.
+/// Tapping it opens the side menu.
+class SpotifyProfileAvatar extends ConsumerWidget {
+  const SpotifyProfileAvatar({super.key, this.size = 34});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final user = ref.watch(UserInfoProviders.currentUserInfoProvider).valueOrNull?.jellyfinUser;
+    final finampUser = GetIt.instance<FinampUserHelper>().currentUser;
+    final Widget image = (user?.primaryImageTag != null && finampUser != null)
+        ? Image.network(
+            GetIt.instance<JellyfinApiHelper>()
+                .getUserImageUrl(baseUrl: Uri.parse(finampUser.baseURL), user: user!)
+                .toString(),
+            width: size,
+            height: size,
+            fit: BoxFit.cover,
+          )
+        : Container(
+            width: size,
+            height: size,
+            color: SpotifyColors.highlight,
+            alignment: Alignment.center,
+            child: Text(
+              (user?.name ?? "?").characters.first.toUpperCase(),
+              style: const TextStyle(fontWeight: FontWeight.w800, color: Colors.black),
+            ),
+          );
+    return GestureDetector(
+      onTap: () => Scaffold.maybeOf(context)?.openDrawer(),
+      child: ClipOval(child: image),
     );
   }
 }

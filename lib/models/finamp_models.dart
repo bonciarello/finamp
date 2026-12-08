@@ -154,7 +154,8 @@ class DefaultSettings {
   static const playerScreenCoverMinimumPadding = 1.5;
   static const showArtistsTracksSection = true;
   static const disableGesture = false;
-  static const showFastScroller = true;
+  // Spotify's library has no A–Z fast scroller (still available in the settings).
+  static const showFastScroller = false;
   static const autoExpandPlayerScreen = false;
   static const bufferDisableSizeConstraints = false;
   static const bufferDurationSeconds = 600;

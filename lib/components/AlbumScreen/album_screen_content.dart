@@ -21,6 +21,7 @@ import 'package:finamp/services/album_screen_provider.dart';
 import 'package:finamp/services/finamp_settings_helper.dart';
 import 'package:finamp/services/permission_providers.dart';
 import 'package:finamp/services/queue_service.dart';
+import 'package:finamp/components/spotify_skeleton.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
@@ -230,7 +231,7 @@ class _AlbumScreenContentState extends ConsumerState<AlbumScreenContent> {
             forceAlbumArtists: (parentIsPlaylist && sortSetting.sortBy == SortBy.albumArtist),
           )
         else
-          SliverFillRemaining(child: Center(child: CircularProgressIndicator.adaptive())),
+          const SliverToBoxAdapter(child: SpotifyListSkeleton(rows: 8)),
       ],
     );
   }

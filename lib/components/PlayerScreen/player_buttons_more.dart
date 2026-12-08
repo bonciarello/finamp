@@ -18,7 +18,15 @@ class PlayerButtonsMore extends ConsumerWidget {
   final FinampQueueItem? queueItem;
   final bool showHiddenPlayerActions;
 
-  PlayerButtonsMore({super.key, required this.item, required this.queueItem, this.showHiddenPlayerActions = false});
+  PlayerButtonsMore({
+    super.key,
+    required this.item,
+    required this.queueItem,
+    this.showHiddenPlayerActions = false,
+    this.icon = TablerIcons.menu_2,
+  });
+
+  final IconData icon;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -30,7 +38,7 @@ class PlayerButtonsMore extends ConsumerWidget {
         data: IconThemeData(color: IconTheme.of(context).color, size: 24),
         child: IconButton(
           tooltip: AppLocalizations.of(context)!.trackMenuButtonTooltip,
-          icon: const Icon(TablerIcons.menu_2),
+          icon: Icon(icon),
           visualDensity: VisualDensity.compact,
           onPressed: () async {
             if (item == null) return;

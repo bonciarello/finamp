@@ -4009,5 +4009,43 @@
     "playerDevices": "Devices",
     "@playerDevices": {
         "description": "Spotify-style player screen: Devices"
-    }
+    },
+    "follow": "Follow",
+    "@follow": {
+        "description": "Spotify-style artist follow button (marks the artist as favorite)"
+    },
+    "following": "Following",
+    "@following": {
+        "description": "Spotify-style artist follow button (marks the artist as favorite)"
+    },
+    "navCreate": "Create",
+    "@navCreate": {
+        "description": "Spotify-style Create tab and sheet"
+    },
+    "createPlaylistTitle": "Playlist",
+    "@createPlaylistTitle": {
+        "description": "Spotify-style Create tab and sheet"
+    },
+    "createPlaylistSubtitle": "Create a playlist with songs",
+    "@createPlaylistSubtitle": {
+        "description": "Spotify-style Create tab and sheet"
+    },
+    "likedSongs": "Liked Songs",
+    "@likedSongs": {
+        "description": "Pinned entry for favorite tracks at the top of the library"
+    },
+    "searchNoResults": "Couldn't find \"{query}\"",
+    "@searchNoResults": {"description": "Spotify-style search", "placeholders": {"query": {"type": "String"}}},
+    "searchFilterAll": "All",
+    "@searchFilterAll": {"description": "Spotify-style search"},
+    "searchTypeTrack": "Song",
+    "@searchTypeTrack": {"description": "Spotify-style search"},
+    "recentSearches": "Recent searches",
+    "@recentSearches": {"description": "Spotify-style search"},
+    "clearRecentSearches": "Clear recent searches",
+    "@clearRecentSearches": {"description": "Spotify-style search"},
+    "searchEmptyTitle": "Play what you love",
+    "@searchEmptyTitle": {"description": "Spotify-style search"},
+    "searchEmptySubtitle": "Search for artists, songs, albums and playlists.",
+    "@searchEmptySubtitle": {"description": "Spotify-style search"}
 }

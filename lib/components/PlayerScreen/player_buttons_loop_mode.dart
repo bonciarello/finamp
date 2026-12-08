@@ -10,6 +10,7 @@ import 'package:finamp/services/queue_service.dart';
 import 'package:finamp/services/radio_service_helper.dart';
 import 'package:finamp/utils/locale_helper.dart';
 import 'package:finamp/utils/platform_helper.dart';
+import 'package:finamp/spotify_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
@@ -30,10 +31,8 @@ class PlayerButtonsLoopMode extends ConsumerWidget {
     final currentRadioAvailabilityStatus = ref.watch(currentRadioAvailabilityStatusProvider);
     final radioFailed = ref.watch(radioStateProvider.select((state) => state?.failed ?? false));
 
+    // Spotify-style: this is always the repeat button; radio (autoplay) lives behind a long press.
     IconData getRepeatingIcon(FinampLoopMode loopMode) {
-      if (radioEnabled) {
-        return (currentRadioAvailabilityStatus.isAvailable && !radioFailed) ? TablerIcons.radio : TablerIcons.radio_off;
-      }
       if (loopMode == FinampLoopMode.all) {
         return TablerIcons.repeat;
       } else if (loopMode == FinampLoopMode.one) {
@@ -75,15 +74,10 @@ class PlayerButtonsLoopMode extends ConsumerWidget {
             if (isDesktop) "($shortcutHint)",
           ], separator: "\n"),
           onPressed: () async {
-            if (radioEnabled) {
-              await showRadioMenu(
-                context,
-                subtitle: radioFailed ? AppLocalizations.of(context)!.radioFailedSubtitle : null,
-              );
-            } else {
-              FeedbackHelper.feedback(FeedbackType.light);
-              queueService.toggleLoopMode();
-            }
+            FeedbackHelper.feedback(FeedbackType.light);
+            // Radio overrides looping, so turning repeat on switches radio off (like Spotify's autoplay).
+            if (radioEnabled) FinampSetters.setRadioEnabled(false);
+            queueService.toggleLoopMode();
           },
           onLongPress: () => showRadioMenu(
             context,
@@ -91,6 +85,8 @@ class PlayerButtonsLoopMode extends ConsumerWidget {
                 ? AppLocalizations.of(context)!.radioFailedSubtitle
                 : AppLocalizations.of(context)!.loopingOverriddenByRadioSubtitle,
           ),
+          // active repeat is green, like Spotify
+          color: !radioEnabled && snapshot.data! != FinampLoopMode.none ? SpotifyColors.green : null,
           icon: Icon(getRepeatingIcon(snapshot.data!)),
         );
       },

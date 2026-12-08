@@ -6,7 +6,6 @@ import 'package:finamp/components/MusicScreen/item_wrapper.dart';
 import 'package:finamp/components/MusicScreen/sort_and_filter_row.dart';
 import 'package:finamp/components/curated_item_filter_row.dart';
 import 'package:finamp/components/curated_item_sections.dart';
-import 'package:finamp/components/favorite_button.dart';
 import 'package:finamp/components/finamp_app_bar_back_button.dart';
 import 'package:finamp/components/padded_custom_scrollview.dart';
 import 'package:finamp/l10n/app_localizations.dart';
@@ -21,6 +20,7 @@ import 'package:finamp/services/jellyfin_api_helper.dart';
 import 'package:finamp/services/music_screen_provider.dart';
 import 'package:finamp/components/collapsed_only_title.dart';
 import 'package:finamp/extensions/localizations.dart';
+import 'package:finamp/components/spotify_skeleton.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:get_it/get_it.dart';
@@ -275,10 +275,15 @@ class _ArtistScreenContentState extends ConsumerState<ArtistScreenContent> {
               parentItem: widget.parent,
               trackCount: trackCountAsync,
               albumCount: albumArtistAlbums.length,
+              // stand-in photo when the artist has no image: newest album cover
+              fallbackImageItem: albumArtistAlbums.isEmpty
+                  ? null
+                  : (albumArtistAlbums.toList()..sort((a, b) => (b.premiereDate ?? '').compareTo(a.premiereDate ?? '')))
+                        .first,
               controller: controller,
             ),
+            // the "Follow" pill in the header replaces the favorite heart
             actions: [
-              FavoriteButton(item: widget.parent),
               if (!isLoading)
                 DownloadButton(
                   item: DownloadStub.fromFinampCollection(
@@ -350,9 +355,8 @@ class _ArtistScreenContentState extends ConsumerState<ArtistScreenContent> {
                         itemsText: AppLocalizations.of(context)!.albums,
                         items: albumArtistAlbums,
                         albumsShowYearAndDurationInstead: true,
-                        sortAndFilterRow: albumArtistAlbums.length > 1
-                            ? SortAndFilterRow(controller: albumsController, contentType: ContentType.albums)
-                            : null,
+                        // Spotify's discography has no sort/filter row
+                        sortAndFilterRow: null,
                       ),
                     );
                   }
@@ -366,9 +370,8 @@ class _ArtistScreenContentState extends ConsumerState<ArtistScreenContent> {
                         itemsText: AppLocalizations.of(context)!.appearsOnAlbums,
                         items: appearsOnAlbums,
                         albumsShowYearAndDurationInstead: true,
-                        sortAndFilterRow: appearsOnAlbums.length > 1
-                            ? SortAndFilterRow(controller: appearsOnController, contentType: ContentType.albums)
-                            : null,
+                        // Spotify's discography has no sort/filter row
+                        sortAndFilterRow: null,
                       ),
                     );
                   }
@@ -391,12 +394,8 @@ class _ArtistScreenContentState extends ConsumerState<ArtistScreenContent> {
               ),
             ),
           if (isLoading)
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 24, vertical: 24),
-                child: Center(child: CircularProgressIndicator.adaptive()),
-              ),
-            ),
+            // Spotify-style skeleton while the artist's tracks and albums load
+            const SliverToBoxAdapter(child: SpotifyListSkeleton(rows: 6)),
         ],
       ),
     );

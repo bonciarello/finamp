@@ -25,7 +25,10 @@ import 'package:finamp/services/music_player_background_task.dart';
 import 'package:finamp/services/queue_service.dart';
 import 'package:finamp/services/theme_provider.dart';
 import 'package:finamp/utils/platform_helper.dart';
+import 'package:finamp/components/PlayerScreen/player_buttons_more.dart';
 import 'package:finamp/components/PlayerScreen/player_info_cards.dart';
+import 'package:finamp/components/AddToPlaylistScreen/add_to_playlist_button.dart';
+import 'package:finamp/components/PlayerScreen/player_buttons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -301,7 +304,27 @@ class _PlayerScreenContent extends ConsumerWidget {
                 title: PlayerScreenAppBarTitle(maxLines: maxToolbarLines),
                 leadingWidth: (isDesktop ? 40.0 : 48.0) * appbarActions.length,
                 leading: Row(children: appbarActions),
-                actions: [],
+                // Spotify: track menu as "⋮" in the top-right corner
+                actions: [
+                  Consumer(
+                    builder: (context, ref, _) {
+                      final current = ref.watch(QueueService.queueProvider)?.currentTrack;
+                      if (current == null) return const SizedBox.shrink();
+                      return Padding(
+                        padding: const EdgeInsets.only(right: 4),
+                        child: IconTheme.merge(
+                          data: const IconThemeData(color: Colors.white),
+                          child: PlayerButtonsMore(
+                            item: current.baseItem,
+                            queueItem: current,
+                            icon: TablerIcons.dots_vertical,
+                            showHiddenPlayerActions: true,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ],
                 titleSpacing: 0.0,
               ),
               // Required for sleep timer input
@@ -768,23 +791,114 @@ class _PullDownToCloseScroll extends StatefulWidget {
 class _PullDownToCloseScrollState extends State<_PullDownToCloseScroll> {
   double _overscroll = 0;
   bool _closing = false;
+  final _controller = ScrollController();
+  final _showStickyHeader = ValueNotifier(false);
+
+  @override
+  void initState() {
+    super.initState();
+    _controller.addListener(() {
+      // once the controls have scrolled away, pin a compact now-playing bar (like Spotify)
+      final show = _controller.hasClients && _controller.offset > _controller.position.viewportDimension * 0.55;
+      if (show != _showStickyHeader.value) _showStickyHeader.value = show;
+    });
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    _showStickyHeader.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return NotificationListener<ScrollNotification>(
-      onNotification: (notification) {
-        if (notification is OverscrollNotification && notification.dragDetails != null && notification.overscroll < 0) {
-          _overscroll -= notification.overscroll;
-          if (_overscroll > 70 && !_closing) {
-            _closing = true;
-            widget.onPullDown();
-          }
-        } else if (notification is ScrollEndNotification) {
-          _overscroll = 0;
-        }
-        return false;
-      },
-      child: SingleChildScrollView(physics: const ClampingScrollPhysics(), child: widget.child),
+    return Stack(
+      children: [
+        NotificationListener<ScrollNotification>(
+          onNotification: (notification) {
+            if (notification is OverscrollNotification &&
+                notification.dragDetails != null &&
+                notification.overscroll < 0) {
+              _overscroll -= notification.overscroll;
+              if (_overscroll > 70 && !_closing) {
+                _closing = true;
+                widget.onPullDown();
+              }
+            } else if (notification is ScrollEndNotification) {
+              _overscroll = 0;
+            }
+            return false;
+          },
+          child: SingleChildScrollView(
+            controller: _controller,
+            physics: const ClampingScrollPhysics(),
+            child: widget.child,
+          ),
+        ),
+        Positioned(
+          left: 0,
+          right: 0,
+          top: 0,
+          child: ValueListenableBuilder(
+            valueListenable: _showStickyHeader,
+            builder: (context, show, child) => IgnorePointer(
+              ignoring: !show,
+              child: AnimatedOpacity(opacity: show ? 1 : 0, duration: const Duration(milliseconds: 180), child: child),
+            ),
+            child: const _PlayerStickyHeader(),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Compact bar pinned at the top while browsing the cards below the player.
+class _PlayerStickyHeader extends ConsumerWidget {
+  const _PlayerStickyHeader();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final current = ref.watch(QueueService.queueProvider)?.currentTrack;
+    if (current == null) return const SizedBox.shrink();
+    final audioHandler = GetIt.instance<MusicPlayerBackgroundTask>();
+    return Material(
+      color: Color.lerp(ColorScheme.of(context).primary, Colors.black, 0.6),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(18, 6, 6, 6),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    current.item.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white),
+                  ),
+                  Text(
+                    current.item.artist ?? "",
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 13, color: Colors.white70),
+                  ),
+                ],
+              ),
+            ),
+            AddToPlaylistButton(item: current.baseItem, queueItem: current, color: Colors.white, size: 26),
+            IconButton(
+              color: Colors.white,
+              iconSize: 30,
+              onPressed: () => audioHandler.togglePlayback(),
+              icon: PlayerButtons.buildPlayPauseIcon(ref, shadow: false),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

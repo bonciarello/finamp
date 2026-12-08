@@ -13,6 +13,7 @@ import 'package:finamp/models/music_models.dart';
 import 'package:finamp/screens/music_screen.dart';
 import 'package:finamp/services/finamp_user_helper.dart';
 import 'package:finamp/services/genre_screen_provider.dart';
+import 'package:finamp/components/spotify_skeleton.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:get_it/get_it.dart';
@@ -397,13 +398,7 @@ class _GenreScreenContentState extends ConsumerState<GenreScreenContent> {
               ),
             ),
           ),
-        if (isLoading)
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 24, vertical: 24),
-              child: Center(child: CircularProgressIndicator.adaptive()),
-            ),
-          ),
+        if (isLoading) const SliverToBoxAdapter(child: SpotifyListSkeleton(rows: 6)),
       ],
     );
   }

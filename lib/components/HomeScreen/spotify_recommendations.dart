@@ -10,6 +10,7 @@ import 'package:finamp/services/finamp_user_helper.dart';
 import 'package:finamp/services/item_helper.dart';
 import 'package:finamp/services/jellyfin_api_helper.dart';
 import 'package:finamp/spotify_theme.dart';
+import 'package:finamp/components/spotify_skeleton.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:get_it/get_it.dart';
@@ -122,8 +123,13 @@ class SpotifyRecommendations extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final sections = ref.watch(spotifyRecommendationsProvider).valueOrNull ?? const [];
-    if (sections.isEmpty) return const SizedBox.shrink();
+    final async = ref.watch(spotifyRecommendationsProvider);
+    final sections = async.valueOrNull ?? const [];
+    if (sections.isEmpty) {
+      return async.isLoading
+          ? const Column(children: [SpotifyCardRowSkeleton(), SpotifyCardRowSkeleton()])
+          : const SizedBox.shrink();
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [for (final section in sections) _RecRow(section: section)],

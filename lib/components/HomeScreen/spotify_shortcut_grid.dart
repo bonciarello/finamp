@@ -7,6 +7,7 @@ import 'package:finamp/services/finamp_user_helper.dart';
 import 'package:finamp/services/item_helper.dart';
 import 'package:finamp/services/jellyfin_api_helper.dart';
 import 'package:finamp/spotify_theme.dart';
+import 'package:finamp/components/spotify_skeleton.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:get_it/get_it.dart';
@@ -162,7 +163,9 @@ class SpotifyShortcutGrid extends ConsumerWidget {
       });
     }
     final items = async.valueOrNull ?? const [];
-    if (items.isEmpty) return const SizedBox.shrink();
+    if (items.isEmpty) {
+      return async.isLoading ? const SpotifyShortcutGridSkeleton() : const SizedBox.shrink();
+    }
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),

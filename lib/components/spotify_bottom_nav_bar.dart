@@ -3,8 +3,22 @@ import 'package:finamp/extensions/localizations.dart';
 import 'package:finamp/screens/music_screen.dart';
 import 'package:finamp/spotify_theme.dart';
 import 'package:flutter/material.dart';
+import 'package:finamp/components/AddToPlaylistScreen/new_playlist_dialog.dart';
+import 'package:finamp/components/global_snackbar.dart';
+import 'package:finamp/models/jellyfin_models.dart';
+import 'package:finamp/services/item_helper.dart';
+import 'package:finamp/services/jellyfin_api_helper.dart';
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
+import 'package:get_it/get_it.dart';
 
-enum SpotifyNavDestination { home, search, library }
+enum SpotifyNavDestination {
+  home,
+  search,
+  library,
+
+  /// Not a page: opens the "Create" sheet (new playlist), like Spotify's fourth tab.
+  create,
+}
 
 /// The destination currently shown by the root [MusicScreen]; sub-pages use it
 /// to highlight the tab they were opened from, like Spotify.
@@ -77,6 +91,7 @@ class SpotifyBottomNavBar extends StatelessWidget {
       (SpotifyNavDestination.home, context.l10n.home),
       (SpotifyNavDestination.search, context.l10n.navSearch),
       (SpotifyNavDestination.library, context.l10n.navYourLibrary),
+      (SpotifyNavDestination.create, context.l10n.navCreate),
     ];
 
     return SafeArea(
@@ -88,7 +103,8 @@ class SpotifyBottomNavBar extends StatelessWidget {
             for (final (dest, label) in items)
               Expanded(
                 child: InkResponse(
-                  onTap: () => onSelected(dest),
+                  onTap: () =>
+                      dest == SpotifyNavDestination.create ? showSpotifyCreateSheet(context) : onSelected(dest),
                   radius: 36,
                   highlightShape: BoxShape.circle,
                   child: Semantics(
@@ -201,6 +217,11 @@ class _SpotifyNavIconPainter extends CustomPainter {
         stroke.strokeWidth = w;
         canvas.drawCircle(const Offset(10.4, 10.4), 6.6, stroke);
         canvas.drawLine(const Offset(15.3, 15.3), const Offset(20.6, 20.6), stroke);
+      case SpotifyNavDestination.create:
+        // Plus sign
+        stroke.strokeWidth = active ? 3.0 : 2.0;
+        canvas.drawLine(const Offset(12, 3.5), const Offset(12, 20.5), stroke);
+        canvas.drawLine(const Offset(3.5, 12), const Offset(20.5, 12), stroke);
       case SpotifyNavDestination.library:
         // Two upright books and a leaning one.
         if (active) {
@@ -224,4 +245,47 @@ class _SpotifyNavIconPainter extends CustomPainter {
   @override
   bool shouldRepaint(_SpotifyNavIconPainter old) =>
       old.destination != destination || old.active != active || old.color != color;
+}
+
+/// Spotify's "Create" sheet: currently one entry, a new (empty) playlist,
+/// which is opened right after it has been created.
+Future<void> showSpotifyCreateSheet(BuildContext context) async {
+  final navigator = Navigator.of(context);
+  final create = await showModalBottomSheet<bool>(
+    context: context,
+    useRootNavigator: true,
+    builder: (sheetContext) => SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: ListTile(
+          contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
+          leading: Container(
+            width: 52,
+            height: 52,
+            decoration: const BoxDecoration(color: SpotifyColors.card, shape: BoxShape.circle),
+            child: const Icon(TablerIcons.music, color: SpotifyColors.textSecondary, size: 26),
+          ),
+          title: Text(
+            sheetContext.l10n.createPlaylistTitle,
+            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+          ),
+          subtitle: Text(sheetContext.l10n.createPlaylistSubtitle),
+          onTap: () => Navigator.of(sheetContext).pop(true),
+        ),
+      ),
+    ),
+  );
+  if (create != true || !navigator.mounted) return;
+  final result = await showDialog<(Future<BaseItemId>, String?)?>(
+    context: navigator.context,
+    builder: (_) => const NewPlaylistDialog(itemsToAdd: []),
+  );
+  if (result == null) return;
+  try {
+    final newId = await result.$1;
+    final playlist = await GetIt.instance<JellyfinApiHelper>().getItemById(newId);
+    if (navigator.mounted) openItemPage(playlist, navigator);
+  } catch (e) {
+    GlobalSnackbar.error(e);
+  }
 }

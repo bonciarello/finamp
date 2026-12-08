@@ -6,6 +6,9 @@ import 'package:flutter/services.dart';
 /// Values were sampled from the Spotify Android app (dark UI): near-black
 /// background, elevated greys for cards and chips, the signature green as
 /// accent and a light grey for secondary text.
+/// Open-source typeface close to Spotify's own (bundled in assets/fonts).
+const spotifyFontFamily = "Figtree";
+
 class SpotifyColors {
   SpotifyColors._();
 
@@ -92,7 +95,13 @@ ThemeData buildSpotifyTheme({PageTransitionsTheme? pageTransitionsTheme, bool am
   if (amoled) {
     scheme = scheme.copyWith(surface: SpotifyColors.backgroundDeep);
   }
-  final base = ThemeData(brightness: Brightness.dark, colorScheme: scheme, useMaterial3: true);
+  // Figtree: open-source typeface close to Spotify's own.
+  final base = ThemeData(
+    brightness: Brightness.dark,
+    colorScheme: scheme,
+    useMaterial3: true,
+    fontFamily: spotifyFontFamily,
+  );
   const pill = StadiumBorder();
 
   return base.copyWith(
@@ -113,6 +122,7 @@ ThemeData buildSpotifyTheme({PageTransitionsTheme? pageTransitionsTheme, bool am
       scrolledUnderElevation: 0,
       centerTitle: false,
       titleTextStyle: const TextStyle(
+        fontFamily: spotifyFontFamily,
         fontSize: 22,
         fontWeight: FontWeight.w800,
         color: SpotifyColors.textPrimary,
@@ -140,22 +150,37 @@ ThemeData buildSpotifyTheme({PageTransitionsTheme? pageTransitionsTheme, bool am
       side: BorderSide.none,
       shape: pill,
       showCheckmark: false,
-      labelStyle: const TextStyle(color: SpotifyColors.textPrimary, fontWeight: FontWeight.w500, fontSize: 14),
-      secondaryLabelStyle: const TextStyle(color: Colors.black, fontWeight: FontWeight.w600, fontSize: 14),
+      labelStyle: const TextStyle(
+        fontFamily: spotifyFontFamily,
+        color: SpotifyColors.textPrimary,
+        fontWeight: FontWeight.w500,
+        fontSize: 14,
+      ),
+      secondaryLabelStyle: const TextStyle(
+        fontFamily: spotifyFontFamily,
+        color: Colors.black,
+        fontWeight: FontWeight.w600,
+        fontSize: 14,
+      ),
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
     ),
     listTileTheme: const ListTileThemeData(
       iconColor: SpotifyColors.textSecondary,
       textColor: SpotifyColors.textPrimary,
-      subtitleTextStyle: TextStyle(color: SpotifyColors.textSecondary, fontSize: 13),
-      titleTextStyle: TextStyle(color: SpotifyColors.textPrimary, fontSize: 16, fontWeight: FontWeight.w500),
+      subtitleTextStyle: TextStyle(fontFamily: spotifyFontFamily, color: SpotifyColors.textSecondary, fontSize: 13),
+      titleTextStyle: TextStyle(
+        fontFamily: spotifyFontFamily,
+        color: SpotifyColors.textPrimary,
+        fontSize: 16,
+        fontWeight: FontWeight.w500,
+      ),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         backgroundColor: SpotifyColors.green,
         foregroundColor: Colors.black,
         shape: pill,
-        textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+        textStyle: const TextStyle(fontFamily: spotifyFontFamily, fontWeight: FontWeight.w700, fontSize: 15),
         padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
       ),
     ),
@@ -165,7 +190,7 @@ ThemeData buildSpotifyTheme({PageTransitionsTheme? pageTransitionsTheme, bool am
         foregroundColor: Colors.black,
         elevation: 0,
         shape: pill,
-        textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+        textStyle: const TextStyle(fontFamily: spotifyFontFamily, fontWeight: FontWeight.w700, fontSize: 15),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
@@ -173,13 +198,13 @@ ThemeData buildSpotifyTheme({PageTransitionsTheme? pageTransitionsTheme, bool am
         foregroundColor: SpotifyColors.textPrimary,
         side: const BorderSide(color: SpotifyColors.textSubdued),
         shape: pill,
-        textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+        textStyle: const TextStyle(fontFamily: spotifyFontFamily, fontWeight: FontWeight.w700, fontSize: 14),
       ),
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
         foregroundColor: SpotifyColors.textPrimary,
-        textStyle: const TextStyle(fontWeight: FontWeight.w700),
+        textStyle: const TextStyle(fontFamily: spotifyFontFamily, fontWeight: FontWeight.w700),
       ),
     ),
     floatingActionButtonTheme: const FloatingActionButtonThemeData(
@@ -248,6 +273,7 @@ ThemeData buildSpotifyTheme({PageTransitionsTheme? pageTransitionsTheme, bool am
       height: 60,
       labelTextStyle: WidgetStateProperty.resolveWith(
         (states) => TextStyle(
+          fontFamily: spotifyFontFamily,
           fontSize: 11,
           fontWeight: states.contains(WidgetState.selected) ? FontWeight.w600 : FontWeight.w400,
           color: states.contains(WidgetState.selected) ? SpotifyColors.textPrimary : SpotifyColors.textSecondary,
@@ -263,7 +289,7 @@ ThemeData buildSpotifyTheme({PageTransitionsTheme? pageTransitionsTheme, bool am
     inputDecorationTheme: InputDecorationThemeData(
       filled: true,
       fillColor: SpotifyColors.card,
-      hintStyle: const TextStyle(color: SpotifyColors.textSecondary),
+      hintStyle: const TextStyle(fontFamily: spotifyFontFamily, color: SpotifyColors.textSecondary),
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(6), borderSide: BorderSide.none),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(6),
@@ -272,7 +298,7 @@ ThemeData buildSpotifyTheme({PageTransitionsTheme? pageTransitionsTheme, bool am
     ),
     snackBarTheme: const SnackBarThemeData(
       backgroundColor: SpotifyColors.textPrimary,
-      contentTextStyle: TextStyle(color: Colors.black, fontWeight: FontWeight.w600),
+      contentTextStyle: TextStyle(fontFamily: spotifyFontFamily, color: Colors.black, fontWeight: FontWeight.w600),
       elevation: 10.0,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(8.0))),
       dismissDirection: DismissDirection.horizontal,

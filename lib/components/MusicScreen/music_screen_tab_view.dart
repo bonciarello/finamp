@@ -417,7 +417,7 @@ class _MusicScreenTabViewState extends ConsumerState<MusicScreenTabView>
                   },
                 );
               },
-              firstPageProgressIndicatorBuilder: (_) => const FirstPageProgressIndicator(),
+              firstPageProgressIndicatorBuilder: (_) => const FirstPageProgressIndicator(grid: true),
               newPageProgressIndicatorBuilder: (_) => const NewPageProgressIndicator(),
               noItemsFoundIndicatorBuilder: (_) => emptyListIndicator,
               noMoreItemsIndicatorBuilder: (_) => SizedBox(

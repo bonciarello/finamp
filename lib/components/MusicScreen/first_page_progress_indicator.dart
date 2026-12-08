@@ -1,14 +1,15 @@
+import 'package:finamp/components/spotify_skeleton.dart';
 import 'package:flutter/material.dart';
 
-// Taken from https://github.com/EdsonBueno/infinite_scroll_pagination/blob/983763669fe7247682cd64f0f8f5d6c6f96d75d3/lib/src/ui/default_indicators/first_page_progress_indicator.dart
-// Made CircularProgressIndicator adaptive
-
+/// First-page loading state of paged lists: Spotify-style skeleton rows instead of a spinner.
 class FirstPageProgressIndicator extends StatelessWidget {
-  const FirstPageProgressIndicator({super.key});
+  const FirstPageProgressIndicator({super.key, this.grid = false});
+
+  /// Show square tiles instead of rows (grid view).
+  final bool grid;
 
   @override
-  Widget build(BuildContext context) => const Padding(
-    padding: EdgeInsets.all(32),
-    child: Center(child: CircularProgressIndicator.adaptive()),
-  );
+  Widget build(BuildContext context) => grid
+      ? const Padding(padding: EdgeInsets.only(top: 8), child: SpotifyTileGridSkeleton(count: 6, aspectRatio: 0.8))
+      : const SpotifyListSkeleton();
 }

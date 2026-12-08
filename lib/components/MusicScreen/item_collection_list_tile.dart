@@ -78,7 +78,12 @@ class ItemCollectionListTile extends ConsumerWidget {
       BaseItemDtoType.artist => AppLocalizations.of(context)!.artist,
       _ => null,
     };
-    final spotifySubtitle = [typeLabel, subtitle].whereType<String>().where((x) => x.isNotEmpty).join(" • ");
+    final spotifySubtitle = [
+      typeLabel,
+      (itemType == BaseItemDtoType.album && albumShowsYearAndDurationInstead)
+          ? (item.productionYear?.toString() ?? ReleaseDateHelper.autoFormat(item))
+          : subtitle,
+    ].whereType<String>().where((x) => x.isNotEmpty).join(" • ");
     final titleText = Text(
       item.name ?? AppLocalizations.of(context)!.unknownName,
       overflow: TextOverflow.ellipsis,
@@ -150,8 +155,9 @@ class ItemCollectionListTile extends ConsumerWidget {
 
     final additionalInfo = (() {
       final l10n = AppLocalizations.of(context)!;
-      if ((itemType == BaseItemDtoType.album && albumShowsYearAndDurationInstead) ||
-          additionalInfoSortBy == SortBy.premiereDate) {
+      // Spotify-style "Album • 2024" is built into the subtitle instead
+      if (itemType == BaseItemDtoType.album && albumShowsYearAndDurationInstead) return null;
+      if (additionalInfoSortBy == SortBy.premiereDate) {
         return TextSpan(
           text: ReleaseDateHelper.autoFormat(item) ?? l10n.noReleaseDate,
           style: TextStyle(

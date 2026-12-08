@@ -542,7 +542,8 @@ class TrackListItem extends ConsumerWidget {
       playable = true;
     }
 
-    final bool showAlbum = baseItem.albumId != parentItem?.id;
+    // Spotify track rows show only the artists, never the album name.
+    const bool showAlbum = false;
 
     final isCurrentlyPlaying = ref.watch(
       currentTrackProvider.select(
@@ -1022,8 +1023,7 @@ class TrackListItemTile extends ConsumerWidget {
           minVerticalPadding: 0.0,
           horizontalTitleGap: defaultTitleGap,
           contentPadding: EdgeInsets.only(
-            left:
-                features.contains(TrackListItemFeatures.listIndex) || features.contains(TrackListItemFeatures.cover)
+            left: features.contains(TrackListItemFeatures.listIndex) || features.contains(TrackListItemFeatures.cover)
                 ? 0.0
                 : 8.0,
           ),

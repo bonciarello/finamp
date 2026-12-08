@@ -34,7 +34,11 @@ class ArtistScreenContentFlexibleSpaceBar extends ConsumerWidget {
     required this.trackCount,
     required this.albumCount,
     required this.controller,
+    this.fallbackImageItem,
   });
+
+  /// Shown instead of the artist photo when the artist has none.
+  final BaseItemDto? fallbackImageItem;
 
   final BaseItemDto parentItem;
   final AsyncValue<int> trackCount;
@@ -84,7 +88,10 @@ class ArtistScreenContentFlexibleSpaceBar extends ConsumerWidget {
                   child: SizedBox(
                     width: 600,
                     height: 600,
-                    child: AlbumImage(item: parentItem, borderRadius: BorderRadius.zero),
+                    child: AlbumImage(
+                      item: parentItem.imageId == null ? (fallbackImageItem ?? parentItem) : parentItem,
+                      borderRadius: BorderRadius.zero,
+                    ),
                   ),
                 ),
                 DecoratedBox(
@@ -142,7 +149,7 @@ class ArtistScreenContentFlexibleSpaceBar extends ConsumerWidget {
                   height: 60,
                   child: Row(
                     children: [
-                      FavoriteButton(item: parentItem, color: SpotifyColors.textSecondary),
+                      SpotifyFollowButton(item: parentItem),
                       const Spacer(),
                       IconButton(
                         tooltip: context.l10n.shuffleButtonLabel,

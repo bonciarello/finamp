@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'dart:io';
 
+import 'package:finamp/components/MusicScreen/spotify_liked_songs_tile.dart';
 import 'package:finamp/components/spotify_bottom_nav_bar.dart';
 import 'package:finamp/components/spotify_search_page.dart';
 import 'package:finamp/extensions/localizations.dart';
@@ -102,6 +104,8 @@ class _MusicScreenState extends ConsumerState<MusicScreen> with TickerProviderSt
       case SpotifyNavDestination.search:
         if (isSearching) _stopSearching();
         setState(() => showSearchPage = true);
+      case SpotifyNavDestination.create:
+        unawaited(showSpotifyCreateSheet(context));
       case SpotifyNavDestination.library:
         setState(() => showSearchPage = false);
         if (isSearching) _stopSearching();
@@ -305,9 +309,15 @@ class _MusicScreenState extends ConsumerState<MusicScreen> with TickerProviderSt
             ? AppBar(
                 automaticallyImplyLeading: false,
                 titleSpacing: 16,
-                title: Text(
-                  context.l10n.navSearch,
-                  style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, letterSpacing: -0.5),
+                title: Row(
+                  children: [
+                    const SpotifyProfileAvatar(),
+                    const SizedBox(width: 12),
+                    Text(
+                      context.l10n.navSearch,
+                      style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, letterSpacing: -0.5),
+                    ),
+                  ],
                 ),
               )
             : FinampMusicScreenHeader(
@@ -341,7 +351,7 @@ class _MusicScreenState extends ConsumerState<MusicScreen> with TickerProviderSt
         body: Builder(
           builder: (context) {
             if (showSearchPage && !isSearching) {
-              return SpotifySearchPage(onStartSearch: () => _startSearching(sortedTabs.toList()));
+              return const SpotifySearchPage();
             }
             final child = TabBarView(
               controller: _tabController,
@@ -404,6 +414,11 @@ class _MusicScreenState extends ConsumerState<MusicScreen> with TickerProviderSt
                       refreshTab: refreshTab,
                       singleTabConfig: widget.singleTabConfig,
                     ),
+                    // Spotify pins "Liked Songs" at the top of the library playlists
+                    if (contentTabType == ContentType.playlists &&
+                        widget.singleTabConfig == null &&
+                        searchQuery == null)
+                      const SpotifyLikedSongsTile(),
                     Expanded(
                       // Prevent track highlight background from showing on header
                       child: Material(

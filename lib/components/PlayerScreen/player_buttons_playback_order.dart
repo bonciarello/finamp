@@ -7,6 +7,7 @@ import 'package:finamp/services/music_player_background_task.dart';
 import 'package:finamp/services/queue_service.dart';
 import 'package:finamp/utils/locale_helper.dart';
 import 'package:finamp/utils/platform_helper.dart';
+import 'package:finamp/spotify_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:get_it/get_it.dart';
@@ -34,9 +35,9 @@ class PlayerButtonsPlaybackOrder extends StatelessWidget {
             FeedbackHelper.feedback(FeedbackType.light);
             await _queueService.togglePlaybackOrder();
           },
-          icon: Icon(
-            (snapshot.data! == FinampPlaybackOrder.shuffled ? TablerIcons.arrows_shuffle : TablerIcons.arrows_right),
-          ),
+          // Spotify: always the shuffle glyph, green while shuffling
+          color: snapshot.data! == FinampPlaybackOrder.shuffled ? SpotifyColors.green : null,
+          icon: const Icon(TablerIcons.arrows_shuffle),
         );
       },
     );
