@@ -15,6 +15,7 @@ import 'package:finamp/services/finamp_user_helper.dart';
 import 'package:finamp/services/generate_subtitle.dart';
 import 'package:finamp/services/jellyfin_api_helper.dart';
 import 'package:finamp/spotify_theme.dart';
+import 'package:finamp/services/process_artist.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
@@ -85,7 +86,9 @@ class ItemCollectionListTile extends ConsumerWidget {
           : subtitle,
     ].whereType<String>().where((x) => x.isNotEmpty).join(" • ");
     final titleText = Text(
-      item.name ?? AppLocalizations.of(context)!.unknownName,
+      itemType == BaseItemDtoType.artist
+          ? formatArtistNames(item.name ?? AppLocalizations.of(context)!.unknownName)
+          : (item.name ?? AppLocalizations.of(context)!.unknownName),
       overflow: TextOverflow.ellipsis,
       style: TextStyle(
         // Spotify marks what is playing with a green title.

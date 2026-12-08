@@ -10,6 +10,7 @@ import 'package:finamp/services/item_helper.dart';
 import 'package:finamp/services/jellyfin_api_helper.dart';
 import 'package:finamp/services/queue_service.dart';
 import 'package:finamp/spotify_theme.dart';
+import 'package:finamp/services/process_artist.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
@@ -360,7 +361,8 @@ String? _artistsOf(BaseItemDto item) {
   final names = (item.artists?.isNotEmpty ?? false)
       ? item.artists!
       : item.albumArtists?.map((a) => a.name).whereType<String>().toList() ?? const <String>[];
-  return names.isEmpty ? item.albumArtist : names.join(", ");
+  final joined = names.isEmpty ? item.albumArtist : names.join(", ");
+  return joined == null ? null : formatArtistNames(joined);
 }
 
 class _ResultRow extends StatelessWidget {
@@ -395,7 +397,7 @@ class _ResultRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    item.name ?? "",
+                    _displayName(item),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontSize: 16, color: SpotifyColors.textPrimary),
@@ -454,7 +456,7 @@ class _TopResult extends StatelessWidget {
                 ),
                 const SizedBox(height: 14),
                 Text(
-                  item.name ?? "",
+                  _displayName(item),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, letterSpacing: -0.5),
@@ -472,3 +474,7 @@ class _TopResult extends StatelessWidget {
     );
   }
 }
+
+/// Item name as shown in results; artist entities named "A/B" read "A, B".
+String _displayName(BaseItemDto item) =>
+    BaseItemDtoType.fromItem(item) == BaseItemDtoType.artist ? formatArtistNames(item.name ?? "") : (item.name ?? "");

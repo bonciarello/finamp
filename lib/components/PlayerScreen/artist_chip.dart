@@ -2,6 +2,7 @@ import 'package:collection/collection.dart';
 import 'package:finamp/extensions/text_scaler.dart';
 import 'package:finamp/l10n/app_localizations.dart';
 import 'package:finamp/models/finamp_models.dart';
+import 'package:finamp/services/process_artist.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -130,7 +131,7 @@ class _ArtistChipContent extends StatelessWidget {
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 6),
                     child: Text(
-                      name ?? AppLocalizations.of(context)!.unknownArtist,
+                      name == null ? AppLocalizations.of(context)!.unknownArtist : formatArtistNames(name),
                       style: TextStyle(color: color, overflow: TextOverflow.ellipsis),
                       softWrap: false,
                       overflow: TextOverflow.ellipsis,

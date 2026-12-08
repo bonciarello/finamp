@@ -73,28 +73,32 @@ class SpotifyListSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Same geometry as ItemCollectionListTile / TrackListItemTile: 8dp side padding,
+    // 6dp top padding, 54dp artwork, 10dp gap, 60dp per row.
     return SpotifyShimmer(
-      child: Padding(
-        padding: const EdgeInsets.only(top: 8),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (var index = 0; index < rows; index++)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var index = 0; index < rows; index++)
+            Padding(
+              // the first real row sits a few dp lower (list padding)
+              padding: EdgeInsets.only(left: 8, right: 8, top: index == 0 ? 9 : 6),
+              child: SizedBox(
+                height: 54,
                 child: Row(
                   children: [
-                    SkeletonBox(width: 52, height: 52, radius: roundArtwork ? 26 : 3),
-                    const SizedBox(width: 12),
+                    SkeletonBox(width: 54, height: 54, radius: roundArtwork ? 27 : 4),
+                    const SizedBox(width: 10),
                     Expanded(
                       child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           FractionallySizedBox(
                             widthFactor: index.isEven ? 0.7 : 0.55,
                             child: const SkeletonBox(height: 14),
                           ),
-                          const SizedBox(height: 8),
+                          const SizedBox(height: 9),
                           FractionallySizedBox(
                             widthFactor: index.isEven ? 0.4 : 0.5,
                             child: const SkeletonBox(height: 11),
@@ -105,8 +109,8 @@ class SpotifyListSkeleton extends StatelessWidget {
                   ],
                 ),
               ),
-          ],
-        ),
+            ),
+        ],
       ),
     );
   }

@@ -29,6 +29,7 @@ import 'package:finamp/components/PlayerScreen/player_buttons_more.dart';
 import 'package:finamp/components/PlayerScreen/player_info_cards.dart';
 import 'package:finamp/components/AddToPlaylistScreen/add_to_playlist_button.dart';
 import 'package:finamp/components/PlayerScreen/player_buttons.dart';
+import 'package:finamp/services/process_artist.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -881,7 +882,7 @@ class _PlayerStickyHeader extends ConsumerWidget {
                     style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white),
                   ),
                   Text(
-                    current.item.artist ?? "",
+                    formatArtistNames(current.item.artist ?? ""),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontSize: 13, color: Colors.white70),

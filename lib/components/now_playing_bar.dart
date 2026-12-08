@@ -158,23 +158,20 @@ class NowPlayingBar extends ConsumerWidget {
     minimizeSplitScreen.value = false;
     await GlobalSnackbar.navigatorState?.push(
       PageRouteBuilder<void>(
+        transitionDuration: const Duration(milliseconds: 320),
+        reverseTransitionDuration: const Duration(milliseconds: 260),
         pageBuilder: (context, animation, secondaryAnimation) => const PlayerScreen(),
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
           if (MediaQuery.disableAnimationsOf(context)) {
             return child;
           }
-          const begin = Offset(0.0, 1.0);
-          const end = Offset.zero;
-
-          var tween = Tween(begin: begin, end: end).chain(CurveTween(curve: Curves.easeInOutQuad));
-          var offsetAnimation = animation.drive(tween);
-
-          if (animation.status == AnimationStatus.reverse) {
-            // dismiss animation
-            return FadeTransition(opacity: animation, child: child);
-          } else {
-            return SlideTransition(position: offsetAnimation, child: child);
-          }
+          // Spotify: the player slides up to open and slides back down to close.
+          final offsetAnimation = CurvedAnimation(
+            parent: animation,
+            curve: Curves.easeOutCubic,
+            reverseCurve: Curves.easeInCubic,
+          ).drive(Tween(begin: const Offset(0.0, 1.0), end: Offset.zero));
+          return SlideTransition(position: offsetAnimation, child: child);
         },
         settings: const RouteSettings(name: PlayerScreen.routeName),
       ),

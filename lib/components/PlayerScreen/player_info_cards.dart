@@ -8,6 +8,7 @@ import 'package:finamp/screens/lyrics_screen.dart';
 import 'package:finamp/services/current_track_metadata_provider.dart';
 import 'package:finamp/services/queue_service.dart';
 import 'package:finamp/spotify_theme.dart';
+import 'package:finamp/services/process_artist.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -60,7 +61,7 @@ class PlayerInfoCards extends ConsumerWidget {
                                   style: const TextStyle(fontSize: 15, color: SpotifyColors.textPrimary),
                                 ),
                                 Text(
-                                  item.item.artist ?? "",
+                                  formatArtistNames(item.item.artist ?? ""),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(fontSize: 13, color: SpotifyColors.textSecondary),

@@ -11,6 +11,7 @@ import 'package:finamp/services/item_helper.dart';
 import 'package:finamp/services/jellyfin_api_helper.dart';
 import 'package:finamp/spotify_theme.dart';
 import 'package:finamp/components/spotify_skeleton.dart';
+import 'package:finamp/services/process_artist.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:get_it/get_it.dart';
@@ -216,7 +217,8 @@ class _AlbumCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final artist = album.albumArtists?.map((a) => a.name).whereType<String>().join(", ") ?? album.albumArtist;
+    final rawArtist = album.albumArtists?.map((a) => a.name).whereType<String>().join(", ") ?? album.albumArtist;
+    final artist = rawArtist == null ? null : formatArtistNames(rawArtist);
     return GestureDetector(
       onTap: () => openItemPage(album, Navigator.of(context)),
       child: SizedBox(
