@@ -64,11 +64,22 @@ class FinampMusicScreenHeader extends ConsumerWidget implements PreferredSizeWid
 
   bool get backButtonInsteadOfTabs => singleTabConfig != null;
 
+  static const double _homeRowHeight = 52.0;
+
+  bool get _isHomeRow =>
+      !isSearching &&
+      !backButtonInsteadOfTabs &&
+      tabController != null &&
+      tabController!.index < sortedTabs.length &&
+      sortedTabs[tabController!.index] == ContentType.home;
+
   @override
   Size get preferredSize => Size.fromHeight(
-    _upperToolbarHeight +
-        ((Platform.isLinux || Platform.isWindows || Platform.isMacOS) ? 12.0 : 0) +
-        (backButtonInsteadOfTabs ? 0 : 42) +
+    (_isHomeRow
+            ? _homeRowHeight
+            : _upperToolbarHeight +
+                  ((Platform.isLinux || Platform.isWindows || Platform.isMacOS) ? 12.0 : 0) +
+                  (backButtonInsteadOfTabs ? 0 : 42)) +
         // We cannot make this reactive ourselves because it is the surrounding scaffold that needs to rebuild, not
         // the appbar.  So the music screen must watch this setting itself to keep the sizing correct.
         (FinampSettingsHelper.finampSettings.showQuickActionsBanner ? (isDesktop ? 44.0 : 50.0) : 0),
@@ -110,6 +121,205 @@ class FinampMusicScreenHeader extends ConsumerWidget implements PreferredSizeWid
       }
     }
 
+    final homeRow = _isHomeRow;
+    final avatarButton = Material(
+      color: Colors.transparent,
+      shape: const CircleBorder(),
+      child: Padding(
+        padding: const EdgeInsets.all(2.0),
+        child: Semantics(
+          label: context.l10n.globalMenu,
+          button: true,
+          enabled: true,
+          onTap: openMenu,
+          excludeSemantics: true,
+          container: true,
+          child: GestureDetector(
+            onTap: openMenu,
+            onSecondaryTap: ref.watch(isDownloadingOrSyncingPollingProvider)
+                ? () {
+                    if (ref.read(isDownloadingOrSyncingPollingProvider)) {
+                      Navigator.of(context).pushNamed(DownloadsScreen.routeName);
+                    }
+                  }
+                : null,
+            onLongPress: ref.watch(isDownloadingOrSyncingPollingProvider)
+                ? () {
+                    if (ref.read(isDownloadingOrSyncingPollingProvider)) {
+                      Navigator.of(context).pushNamed(DownloadsScreen.routeName);
+                    }
+                  }
+                : null,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Consumer(
+                  builder: (context, ref, _) {
+                    final userInfo = ref.watch(UserInfoProviders.currentUserInfoProvider).valueOrNull;
+                    final user = userInfo?.jellyfinUser;
+                    if (!ref.watch(finampSettingsProvider.isOffline) && user?.primaryImageTag != null) {
+                      return ClipOval(
+                        child: Image.network(
+                          GetIt.instance<JellyfinApiHelper>()
+                              .getUserImageUrl(baseUrl: Uri.parse(finampUserHelper.currentUser!.baseURL), user: user!)
+                              .toString(),
+                          width: 34,
+                          height: 34,
+                          fit: BoxFit.cover,
+                        ),
+                      );
+                    }
+                    return FinampIcon(
+                      34,
+                      34,
+                      overrideColor: ref.watch(finampSettingsProvider.isOffline)
+                          ? TextTheme.of(context).bodyMedium?.color?.withValues(alpha: 0.6)
+                          : null,
+                    );
+                  },
+                ),
+                Positioned(bottom: -4, right: -2, child: Icon(statusIcon, size: 16)),
+                if (ref.watch(isDownloadingOrSyncingPollingProvider))
+                  Positioned(
+                    bottom: statusIcon != null ? -6 : 1,
+                    right: statusIcon != null ? -4 : 3,
+                    child: SizedBox.square(
+                      dimension: statusIcon != null ? 20.0 : 10.0,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 1,
+                        valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).colorScheme.onSurface),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    final quickActionsBanner = SizedBox(
+      height: isDesktop ? 34.0 : 40.0,
+      child: Material(
+        color: ColorScheme.of(context).primaryContainer,
+        child: InkWell(
+          onTap: () {
+            Navigator.of(context).pushNamed(QuickSettingsScreen.routeName);
+            // Permanently hide quick settings banner if it is clicked once
+            FinampSetters.setShowQuickActionsBanner(false);
+          },
+          child: Padding(
+            padding: const EdgeInsets.only(left: 8.0),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              spacing: 8.0,
+              children: [
+                Icon(TablerIcons.bulb, size: 22.0, color: ColorScheme.of(context).onPrimaryContainer),
+                Expanded(
+                  child: Text(
+                    context.l10n.quickActionBanner,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: ColorScheme.of(context).onPrimaryContainer),
+                  ),
+                ),
+                IconButtonWithSemantics(
+                  label: context.l10n.close,
+                  icon: TablerIcons.x,
+                  iconSize: 22.0,
+                  color: ColorScheme.of(context).onPrimaryContainer,
+                  onPressed: () {
+                    FinampSetters.setShowQuickActionsBanner(false);
+                  },
+                  visualDensity: VisualDensity(horizontal: 0, vertical: -4),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    final tabBar = TabBar(
+      controller: tabController,
+      indicator: BoxDecoration(borderRadius: BorderRadius.circular(999.0), color: activeTabBackgroundColor),
+      indicatorPadding: EdgeInsets.zero,
+      splashBorderRadius: BorderRadius.circular(999.0),
+      labelColor: activeTabTextColor,
+      // unselectedLabelColor: Colors.red, //!!! the label color is specified below, along with the font
+      labelPadding: EdgeInsets.symmetric(horizontal: 4.0),
+      labelStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+      unselectedLabelStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+      dividerHeight: 0.0,
+      dividerColor: Colors.transparent,
+      padding: homeRow
+          ? const EdgeInsets.only(left: 4.0, right: 6.0)
+          : const EdgeInsets.only(top: 4.0, bottom: 0.0, left: 10.0, right: 6.0),
+      tabs: sortedTabs.map((tabType) {
+        final textStyle = tabController?.index == sortedTabs.indexOf(tabType)
+            ? null
+            : const TextStyle(color: inactiveTabTextColor, fontSize: 14, fontWeight: FontWeight.w500);
+        return Tab(
+          height: 32.0,
+          child: GestureDetector(
+            onLongPress: () {
+              Navigator.pushNamed(context, TabsSettingsScreen.routeName);
+            },
+            onSecondaryTap: () {
+              Navigator.pushNamed(context, TabsSettingsScreen.routeName);
+            },
+            child: Container(
+              decoration: BoxDecoration(
+                color: tabController?.index == sortedTabs.indexOf(tabType)
+                    ? Colors.transparent
+                    : inactiveTabBackgroundColor,
+                borderRadius: BorderRadius.circular(999.0),
+              ),
+              /*decoration: ShapeDecoration(
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8.0),
+                          side: BorderSide(
+                            color: tabController?.index == sortedTabs.indexOf(tabType)
+                                ? Theme.of(context).colorScheme.primaryContainer
+                                : ColorScheme.of(context).outlineVariant,
+                            strokeAlign: 1.0,
+                            width: 1.5,
+                          ),
+                        ),
+                      ),*/
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 3),
+              constraints: const BoxConstraints(minWidth: 50),
+              alignment: Alignment.center,
+              // The profile picture lives in the top bar, like Spotify.
+              child: Text(tabType.toLocalisedString(context.l10n), style: textStyle),
+            ),
+          ),
+        );
+      }).toList(),
+      isScrollable: true,
+      tabAlignment: TabAlignment.start,
+    );
+
+    // Spotify Home: profile picture with the filter chips right next to it.
+    if (homeRow) {
+      return Column(
+        children: [
+          SafeArea(
+            child: SizedBox(
+              height: _homeRowHeight,
+              child: Row(
+                children: [
+                  const SizedBox(width: 12.0),
+                  avatarButton,
+                  const SizedBox(width: 4.0),
+                  Expanded(child: tabBar),
+                ],
+              ),
+            ),
+          ),
+          if (ref.watch(finampSettingsProvider.showQuickActionsBanner)) quickActionsBanner,
+        ],
+      );
+    }
+
     return Column(
       spacing: 5.0,
       children: [
@@ -128,87 +338,7 @@ class FinampMusicScreenHeader extends ConsumerWidget implements PreferredSizeWid
                 if (backButtonInsteadOfTabs)
                   SizedBox(width: _upperToolbarHeight + 6, height: _upperToolbarHeight, child: FinampAppBarBackButton())
                 else
-                  // Spotify-style: round profile picture that opens the side menu.
-                  Material(
-                    color: Colors.transparent,
-                    shape: const CircleBorder(),
-                    child: Padding(
-                      padding: const EdgeInsets.all(2.0),
-                      child: Semantics(
-                        label: context.l10n.globalMenu,
-                        button: true,
-                        enabled: true,
-                        onTap: openMenu,
-                        excludeSemantics: true,
-                        container: true,
-                        child: GestureDetector(
-                          onTap: openMenu,
-                          onSecondaryTap: ref.watch(isDownloadingOrSyncingPollingProvider)
-                              ? () {
-                                  if (ref.read(isDownloadingOrSyncingPollingProvider)) {
-                                    Navigator.of(context).pushNamed(DownloadsScreen.routeName);
-                                  }
-                                }
-                              : null,
-                          onLongPress: ref.watch(isDownloadingOrSyncingPollingProvider)
-                              ? () {
-                                  if (ref.read(isDownloadingOrSyncingPollingProvider)) {
-                                    Navigator.of(context).pushNamed(DownloadsScreen.routeName);
-                                  }
-                                }
-                              : null,
-                          child: Stack(
-                            clipBehavior: Clip.none,
-                            children: [
-                              Consumer(
-                                builder: (context, ref, _) {
-                                  final userInfo = ref.watch(UserInfoProviders.currentUserInfoProvider).valueOrNull;
-                                  final user = userInfo?.jellyfinUser;
-                                  if (!ref.watch(finampSettingsProvider.isOffline) && user?.primaryImageTag != null) {
-                                    return ClipOval(
-                                      child: Image.network(
-                                        GetIt.instance<JellyfinApiHelper>()
-                                            .getUserImageUrl(
-                                              baseUrl: Uri.parse(finampUserHelper.currentUser!.baseURL),
-                                              user: user!,
-                                            )
-                                            .toString(),
-                                        width: 34,
-                                        height: 34,
-                                        fit: BoxFit.cover,
-                                      ),
-                                    );
-                                  }
-                                  return FinampIcon(
-                                    34,
-                                    34,
-                                    overrideColor: ref.watch(finampSettingsProvider.isOffline)
-                                        ? TextTheme.of(context).bodyMedium?.color?.withValues(alpha: 0.6)
-                                        : null,
-                                  );
-                                },
-                              ),
-                              Positioned(bottom: -4, right: -2, child: Icon(statusIcon, size: 16)),
-                              if (ref.watch(isDownloadingOrSyncingPollingProvider))
-                                Positioned(
-                                  bottom: statusIcon != null ? -6 : 1,
-                                  right: statusIcon != null ? -4 : 3,
-                                  child: SizedBox.square(
-                                    dimension: statusIcon != null ? 20.0 : 10.0,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 1,
-                                      valueColor: AlwaysStoppedAnimation<Color>(
-                                        Theme.of(context).colorScheme.onSurface,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
+                  avatarButton,
                 const SizedBox(width: 9.0),
                 if (isSearching) ...[
                   Expanded(
@@ -334,106 +464,8 @@ class FinampMusicScreenHeader extends ConsumerWidget implements PreferredSizeWid
             ),
           ),
         ),
-        if (ref.watch(finampSettingsProvider.showQuickActionsBanner))
-          SizedBox(
-            height: isDesktop ? 34.0 : 40.0,
-            child: Material(
-              color: ColorScheme.of(context).primaryContainer,
-              child: InkWell(
-                onTap: () {
-                  Navigator.of(context).pushNamed(QuickSettingsScreen.routeName);
-                  // Permanently hide quick settings banner if it is clicked once
-                  FinampSetters.setShowQuickActionsBanner(false);
-                },
-                child: Padding(
-                  padding: const EdgeInsets.only(left: 8.0),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    spacing: 8.0,
-                    children: [
-                      Icon(TablerIcons.bulb, size: 22.0, color: ColorScheme.of(context).onPrimaryContainer),
-                      Expanded(
-                        child: Text(
-                          context.l10n.quickActionBanner,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(color: ColorScheme.of(context).onPrimaryContainer),
-                        ),
-                      ),
-                      IconButtonWithSemantics(
-                        label: context.l10n.close,
-                        icon: TablerIcons.x,
-                        iconSize: 22.0,
-                        color: ColorScheme.of(context).onPrimaryContainer,
-                        onPressed: () {
-                          FinampSetters.setShowQuickActionsBanner(false);
-                        },
-                        visualDensity: VisualDensity(horizontal: 0, vertical: -4),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-        if (!backButtonInsteadOfTabs)
-          TabBar(
-            controller: tabController,
-            indicator: BoxDecoration(borderRadius: BorderRadius.circular(999.0), color: activeTabBackgroundColor),
-            indicatorPadding: EdgeInsets.zero,
-            splashBorderRadius: BorderRadius.circular(999.0),
-            labelColor: activeTabTextColor,
-            // unselectedLabelColor: Colors.red, //!!! the label color is specified below, along with the font
-            labelPadding: EdgeInsets.symmetric(horizontal: 4.0),
-            labelStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-            unselectedLabelStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
-            dividerHeight: 0.0,
-            dividerColor: Colors.transparent,
-            padding: EdgeInsets.only(top: 4.0, bottom: 0.0, left: 10.0, right: 6.0),
-            tabs: sortedTabs.map((tabType) {
-              final textStyle = tabController?.index == sortedTabs.indexOf(tabType)
-                  ? null
-                  : const TextStyle(color: inactiveTabTextColor, fontSize: 14, fontWeight: FontWeight.w500);
-              return Tab(
-                height: 32.0,
-                child: GestureDetector(
-                  onLongPress: () {
-                    Navigator.pushNamed(context, TabsSettingsScreen.routeName);
-                  },
-                  onSecondaryTap: () {
-                    Navigator.pushNamed(context, TabsSettingsScreen.routeName);
-                  },
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: tabController?.index == sortedTabs.indexOf(tabType)
-                          ? Colors.transparent
-                          : inactiveTabBackgroundColor,
-                      borderRadius: BorderRadius.circular(999.0),
-                    ),
-                    /*decoration: ShapeDecoration(
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8.0),
-                          side: BorderSide(
-                            color: tabController?.index == sortedTabs.indexOf(tabType)
-                                ? Theme.of(context).colorScheme.primaryContainer
-                                : ColorScheme.of(context).outlineVariant,
-                            strokeAlign: 1.0,
-                            width: 1.5,
-                          ),
-                        ),
-                      ),*/
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 3),
-                    constraints: const BoxConstraints(minWidth: 50),
-                    alignment: Alignment.center,
-                    // The profile picture lives in the top bar, like Spotify.
-                    child: Text(tabType.toLocalisedString(context.l10n), style: textStyle),
-                  ),
-                ),
-              );
-            }).toList(),
-            isScrollable: true,
-            tabAlignment: TabAlignment.start,
-          ),
+        if (ref.watch(finampSettingsProvider.showQuickActionsBanner)) quickActionsBanner,
+        if (!backButtonInsteadOfTabs) tabBar,
       ],
     );
   }

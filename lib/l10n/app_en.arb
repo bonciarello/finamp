@@ -3980,5 +3980,22 @@
     "artistPopular": "Popular",
     "@artistPopular": {
         "description": "Heading of the top tracks section on an artist page"
+    },
+    "yourMixes": "Your mixes",
+    "@yourMixes": {
+        "description": "Heading of the artist mixes row on Home"
+    },
+    "becauseYouListenedTo": "Because you listened to",
+    "@becauseYouListenedTo": {
+        "description": "Small text above the name of the album/playlist a recommendation row is based on"
+    },
+    "artistMix": "{artist} Mix",
+    "@artistMix": {
+        "description": "Name of an instant mix of an artist on Home",
+        "placeholders": {
+            "artist": {
+                "type": "String"
+            }
+        }
     }
 }

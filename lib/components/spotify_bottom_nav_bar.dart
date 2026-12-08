@@ -1,12 +1,70 @@
+import 'package:finamp/components/now_playing_bar.dart';
 import 'package:finamp/extensions/localizations.dart';
+import 'package:finamp/screens/music_screen.dart';
 import 'package:finamp/spotify_theme.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 
 enum SpotifyNavDestination { home, search, library }
 
-/// Spotify-style bottom navigation: three icon + label destinations on a
-/// gradient that fades the content behind it into black.
+/// The destination currently shown by the root [MusicScreen]; sub-pages use it
+/// to highlight the tab they were opened from, like Spotify.
+final ValueNotifier<SpotifyNavDestination> spotifyNavCurrent = ValueNotifier(SpotifyNavDestination.home);
+
+/// Set by sub-pages (album, artist, …) to ask the root [MusicScreen] to switch tab
+/// after they popped back to it.
+final ValueNotifier<SpotifyNavDestination?> spotifyNavRequest = ValueNotifier(null);
+
+/// Bottom chrome used on every page except the player: mini player plus the
+/// Spotify-style navigation, over a gradient that fades the content into black.
+/// The navigation hides while the keyboard is open.
+class SpotifyBottomBar extends StatelessWidget {
+  const SpotifyBottomBar({super.key, this.selected, this.onSelected});
+
+  /// Highlighted destination; defaults to [spotifyNavCurrent].
+  final SpotifyNavDestination? selected;
+
+  /// Tap handler; defaults to popping back to the root page and switching tab there.
+  final ValueChanged<SpotifyNavDestination>? onSelected;
+
+  static void navigateFromSubpage(BuildContext context, SpotifyNavDestination destination) {
+    Navigator.of(context).popUntil((route) => route.settings.name == MusicScreen.routeName || route.isFirst);
+    spotifyNavRequest.value = null; // make sure listeners fire even for the same value
+    spotifyNavRequest.value = destination;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
+
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Colors.transparent, Color(0xB3000000), Color(0xF2000000), Colors.black],
+          stops: [0.0, 0.3, 0.6, 1.0],
+        ),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const SizedBox(height: 12),
+          NowPlayingBar(safeAreaBottom: keyboardOpen),
+          if (!keyboardOpen)
+            ValueListenableBuilder(
+              valueListenable: spotifyNavCurrent,
+              builder: (context, current, _) => SpotifyBottomNavBar(
+                selected: selected ?? current,
+                onSelected: onSelected ?? (destination) => navigateFromSubpage(context, destination),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Spotify-style bottom navigation: three icon + label destinations.
 class SpotifyBottomNavBar extends StatelessWidget {
   const SpotifyBottomNavBar({super.key, required this.selected, required this.onSelected});
 
@@ -16,63 +74,154 @@ class SpotifyBottomNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final items = [
-      (SpotifyNavDestination.home, TablerIcons.home, TablerIcons.home_filled, context.l10n.home),
-      (SpotifyNavDestination.search, TablerIcons.search, TablerIcons.zoom_filled, context.l10n.navSearch),
-      (SpotifyNavDestination.library, TablerIcons.books, TablerIcons.books, context.l10n.navYourLibrary),
+      (SpotifyNavDestination.home, context.l10n.home),
+      (SpotifyNavDestination.search, context.l10n.navSearch),
+      (SpotifyNavDestination.library, context.l10n.navYourLibrary),
     ];
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [SpotifyColors.background.withValues(alpha: 0.85), Colors.black],
-        ),
-      ),
-      child: SafeArea(
-        top: false,
-        child: SizedBox(
-          height: 58,
-          child: Row(
-            children: [
-              for (final (dest, icon, selectedIcon, label) in items)
-                Expanded(
-                  child: InkResponse(
-                    onTap: () => onSelected(dest),
-                    radius: 36,
-                    child: Semantics(
-                      selected: dest == selected,
-                      button: true,
-                      label: label,
-                      excludeSemantics: true,
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            dest == selected ? selectedIcon : icon,
-                            size: 26,
+    return SafeArea(
+      top: false,
+      child: SizedBox(
+        height: 56,
+        child: Row(
+          children: [
+            for (final (dest, label) in items)
+              Expanded(
+                child: InkResponse(
+                  onTap: () => onSelected(dest),
+                  radius: 36,
+                  highlightShape: BoxShape.circle,
+                  child: Semantics(
+                    selected: dest == selected,
+                    button: true,
+                    label: label,
+                    excludeSemantics: true,
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        SpotifyNavIcon(
+                          destination: dest,
+                          active: dest == selected,
+                          color: dest == selected ? SpotifyColors.textPrimary : SpotifyColors.textSecondary,
+                        ),
+                        const SizedBox(height: 5),
+                        Text(
+                          label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 10.5,
+                            letterSpacing: 0.1,
+                            fontWeight: dest == selected ? FontWeight.w700 : FontWeight.w400,
                             color: dest == selected ? SpotifyColors.textPrimary : SpotifyColors.textSecondary,
                           ),
-                          const SizedBox(height: 4),
-                          Text(
-                            label,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: dest == selected ? FontWeight.w600 : FontWeight.w400,
-                              color: dest == selected ? SpotifyColors.textPrimary : SpotifyColors.textSecondary,
-                            ),
-                          ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
-            ],
-          ),
+              ),
+          ],
         ),
       ),
     );
   }
+}
+
+/// Hand-drawn versions of Spotify's navigation glyphs: outlined when idle,
+/// filled (home, library) or bolder (search) when active.
+class SpotifyNavIcon extends StatelessWidget {
+  const SpotifyNavIcon({
+    super.key,
+    required this.destination,
+    required this.active,
+    required this.color,
+    this.size = 26,
+  });
+
+  final SpotifyNavDestination destination;
+  final bool active;
+  final Color color;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox.square(
+      dimension: size,
+      child: CustomPaint(painter: _SpotifyNavIconPainter(destination, active, color)),
+    );
+  }
+}
+
+class _SpotifyNavIconPainter extends CustomPainter {
+  _SpotifyNavIconPainter(this.destination, this.active, this.color);
+
+  final SpotifyNavDestination destination;
+  final bool active;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // All glyphs are designed on a 24×24 grid.
+    final s = size.width / 24.0;
+    canvas.scale(s, s);
+    final stroke = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.0
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    final fill = Paint()
+      ..color = color
+      ..style = PaintingStyle.fill;
+
+    switch (destination) {
+      case SpotifyNavDestination.home:
+        // House with a pitched roof and a door.
+        final house = Path()
+          ..moveTo(3.5, 10.2)
+          ..lineTo(12, 3.2)
+          ..lineTo(20.5, 10.2)
+          ..lineTo(20.5, 20.8)
+          ..lineTo(14.6, 20.8)
+          ..lineTo(14.6, 14.6)
+          ..lineTo(9.4, 14.6)
+          ..lineTo(9.4, 20.8)
+          ..lineTo(3.5, 20.8)
+          ..close();
+        if (active) {
+          canvas.drawPath(house, fill);
+          canvas.drawPath(house, stroke..strokeWidth = 1.0);
+        } else {
+          canvas.drawPath(house, stroke);
+        }
+      case SpotifyNavDestination.search:
+        // Magnifying glass; the active state is drawn with a heavier stroke.
+        final w = active ? 3.0 : 2.0;
+        stroke.strokeWidth = w;
+        canvas.drawCircle(const Offset(10.4, 10.4), 6.6, stroke);
+        canvas.drawLine(const Offset(15.3, 15.3), const Offset(20.6, 20.6), stroke);
+      case SpotifyNavDestination.library:
+        // Two upright books and a leaning one.
+        if (active) {
+          canvas.drawRRect(RRect.fromLTRBR(3.0, 3.0, 6.6, 21.0, const Radius.circular(0.8)), fill);
+          canvas.drawRRect(RRect.fromLTRBR(9.0, 3.0, 12.6, 21.0, const Radius.circular(0.8)), fill);
+          final leaning = Path()
+            ..moveTo(14.4, 4.4)
+            ..lineTo(17.7, 3.1)
+            ..lineTo(22.0, 19.7)
+            ..lineTo(18.7, 21.0)
+            ..close();
+          canvas.drawPath(leaning, fill);
+        } else {
+          canvas.drawLine(const Offset(4.6, 3.6), const Offset(4.6, 20.4), stroke);
+          canvas.drawLine(const Offset(10.6, 3.6), const Offset(10.6, 20.4), stroke);
+          canvas.drawLine(const Offset(15.8, 4.2), const Offset(20.2, 20.0), stroke);
+        }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_SpotifyNavIconPainter old) =>
+      old.destination != destination || old.active != active || old.color != color;
 }

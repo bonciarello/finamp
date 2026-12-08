@@ -8,6 +8,7 @@ import 'package:finamp/components/Buttons/cta_small.dart';
 import 'package:finamp/components/HomeScreen/home_screen_quick_action_button.dart';
 import 'package:finamp/components/HomeScreen/quick_action_layout.dart';
 import 'package:finamp/components/HomeScreen/quick_action_editor.dart';
+import 'package:finamp/components/HomeScreen/spotify_recommendations.dart';
 import 'package:finamp/components/HomeScreen/spotify_shortcut_grid.dart';
 import 'package:finamp/components/MusicScreen/item_card.dart';
 import 'package:finamp/components/MusicScreen/item_wrapper.dart';
@@ -69,6 +70,7 @@ class _HomeScreenContentState extends ConsumerState<HomeScreenContent>
 
   void _refresh() async {
     ref.invalidate(spotifyShortcutItemsProvider);
+    ref.invalidate(spotifyRecommendationsProvider);
     for (var section in ref.watch(finampSettingsProvider.homeScreenConfiguration).sections) {
       final displayable = await ref.watch(resolveSectionProvider(section).future);
       ref.read(pagedContentProvider(displayable).notifier).refresh();
@@ -86,6 +88,8 @@ class _HomeScreenContentState extends ConsumerState<HomeScreenContent>
         slivers: [
           // Spotify-style grid of recently played albums
           const SliverToBoxAdapter(child: SpotifyShortcutGrid()),
+          // Spotify-style recommendations based on what is being listened to
+          const SliverToBoxAdapter(child: SpotifyRecommendations()),
           if (ref.watch(finampSettingsProvider.homeScreenConfiguration).actions.isNotEmpty)
             SliverPadding(padding: const EdgeInsets.only(top: 10.0)),
           SliverLayoutBuilder(

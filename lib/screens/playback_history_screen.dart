@@ -1,7 +1,7 @@
 import 'package:finamp/components/finamp_app_bar_back_button.dart';
 import 'package:finamp/components/PlaybackHistoryScreen/playback_history_list.dart';
 import 'package:finamp/components/PlaybackHistoryScreen/share_offline_listens_button.dart';
-import 'package:finamp/components/now_playing_bar.dart';
+import 'package:finamp/components/spotify_bottom_nav_bar.dart';
 import 'package:finamp/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
@@ -13,6 +13,7 @@ class PlaybackHistoryScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      extendBody: true,
       appBar: AppBar(
         centerTitle: true,
         title: Text(AppLocalizations.of(context)!.playbackHistory),
@@ -20,7 +21,8 @@ class PlaybackHistoryScreen extends StatelessWidget {
         actions: const [ShareOfflineListensButton()],
       ),
       body: PlaybackHistoryList(),
-      bottomNavigationBar: const NowPlayingBar(),
+      // Spotify: mini player + navigation on every page except the player.
+      bottomNavigationBar: const SpotifyBottomBar(),
     );
   }
 }

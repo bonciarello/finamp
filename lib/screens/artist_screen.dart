@@ -1,5 +1,5 @@
 import 'package:finamp/components/ArtistScreen/artist_screen_content.dart';
-import 'package:finamp/components/now_playing_bar.dart';
+import 'package:finamp/components/spotify_bottom_nav_bar.dart';
 import 'package:finamp/models/jellyfin_models.dart';
 import 'package:finamp/services/finamp_user_helper.dart';
 import 'package:flutter/material.dart';
@@ -29,7 +29,8 @@ class ArtistScreen extends ConsumerWidget {
         library: finampUserHelper.currentUser?.currentView,
         genreFilter: genreFilter,
       ),
-      bottomNavigationBar: const NowPlayingBar(),
+      // Spotify: mini player + navigation on every page except the player.
+      bottomNavigationBar: const SpotifyBottomBar(),
     );
   }
 }

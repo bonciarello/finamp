@@ -3698,5 +3698,8 @@
     "searchWhatToListen": "Cosa vuoi ascoltare?",
     "browseAll": "Sfoglia tutto",
     "libraryRecents": "Recenti",
-    "artistPopular": "Popolare"
+    "artistPopular": "Popolare",
+    "yourMixes": "I tuoi mix",
+    "becauseYouListenedTo": "Perché hai ascoltato",
+    "artistMix": "{artist} Mix"
 }

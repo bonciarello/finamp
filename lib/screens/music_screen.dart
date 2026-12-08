@@ -9,7 +9,6 @@ import 'package:finamp/components/MusicScreen/artist_type_selection_row.dart';
 import 'package:finamp/components/MusicScreen/music_screen_tab_view.dart';
 import 'package:finamp/components/MusicScreen/sort_and_filter_row.dart';
 import 'package:finamp/components/global_snackbar.dart';
-import 'package:finamp/components/now_playing_bar.dart';
 import 'package:finamp/l10n/app_localizations.dart';
 import 'package:finamp/menus/music_screen_drawer.dart';
 import 'package:finamp/models/finamp_models.dart';
@@ -152,10 +151,34 @@ class _MusicScreenState extends ConsumerState<MusicScreen> with TickerProviderSt
   @override
   void initState() {
     super.initState();
+    if (widget.showHeader) spotifyNavRequest.addListener(_onNavRequest);
+  }
+
+  /// Tabs as last built, so navigation requests from sub-pages can be applied.
+  List<ContentType> _lastSortedTabs = const [];
+
+  void _onNavRequest() {
+    final destination = spotifyNavRequest.value;
+    if (destination == null || !mounted || _lastSortedTabs.isEmpty) return;
+    _onNavDestination(destination, _lastSortedTabs);
+  }
+
+  SpotifyNavDestination _currentDestination(List<ContentType> sortedTabs) {
+    final destination = isSearching || showSearchPage
+        ? SpotifyNavDestination.search
+        : sortedTabs.elementAt(_tabController!.index) == ContentType.home
+        ? SpotifyNavDestination.home
+        : SpotifyNavDestination.library;
+    if (widget.showHeader && spotifyNavCurrent.value != destination) {
+      // let sub-pages highlight the tab they were opened from
+      WidgetsBinding.instance.addPostFrameCallback((_) => spotifyNavCurrent.value = destination);
+    }
+    return destination;
   }
 
   @override
   void dispose() {
+    if (widget.showHeader) spotifyNavRequest.removeListener(_onNavRequest);
     _tabController?.dispose();
     textEditingController.dispose();
     super.dispose();
@@ -264,6 +287,7 @@ class _MusicScreenState extends ConsumerState<MusicScreen> with TickerProviderSt
     }
 
     refreshMap[sortedTabs.elementAt(_tabController!.index)] = MusicRefreshCallback();
+    _lastSortedTabs = sortedTabs.toList();
 
     // If this setting changes, the appbar will change its preferred height, so we need to rebuild the scaffold.
     ref.watch(finampSettingsProvider.showQuickActionsBanner);
@@ -302,21 +326,11 @@ class _MusicScreenState extends ConsumerState<MusicScreen> with TickerProviderSt
                 isSearching: isSearching,
               ),
         bottomNavigationBar: widget.showHeader
-            ? Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const NowPlayingBar(safeAreaBottom: false),
-                  SpotifyBottomNavBar(
-                    selected: isSearching || showSearchPage
-                        ? SpotifyNavDestination.search
-                        : sortedTabs.elementAt(_tabController!.index) == ContentType.home
-                        ? SpotifyNavDestination.home
-                        : SpotifyNavDestination.library,
-                    onSelected: (destination) => _onNavDestination(destination, sortedTabs.toList()),
-                  ),
-                ],
+            ? SpotifyBottomBar(
+                selected: _currentDestination(sortedTabs.toList()),
+                onSelected: (destination) => _onNavDestination(destination, sortedTabs.toList()),
               )
-            : const NowPlayingBar(),
+            : const SpotifyBottomBar(),
         drawerEnableOpenDragGesture: widget.showHeader,
         drawer: widget.showHeader ? const MusicScreenDrawer() : null,
         floatingActionButton: Padding(

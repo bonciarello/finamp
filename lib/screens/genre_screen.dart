@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:get_it/get_it.dart';
 
 import '../components/GenreScreen/genre_screen_content.dart';
-import '../components/now_playing_bar.dart';
+import 'package:finamp/components/spotify_bottom_nav_bar.dart';
 import '../models/jellyfin_models.dart';
 
 class GenreScreen extends ConsumerStatefulWidget {
@@ -41,7 +41,8 @@ class _GenreScreenState extends ConsumerState<GenreScreen> {
         onRefresh: _refresh,
         child: GenreScreenContent(key: _contentKey, parent: genre, library: _finampUserHelper.currentUser?.currentView),
       ),
-      bottomNavigationBar: const NowPlayingBar(),
+      // Spotify: mini player + navigation on every page except the player.
+      bottomNavigationBar: const SpotifyBottomBar(),
     );
   }
 }

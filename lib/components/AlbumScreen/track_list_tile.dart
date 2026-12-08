@@ -1021,11 +1021,19 @@ class TrackListItemTile extends ConsumerWidget {
           visualDensity: const VisualDensity(horizontal: 0.0, vertical: 1.0),
           minVerticalPadding: 0.0,
           horizontalTitleGap: defaultTitleGap,
-          contentPadding: const EdgeInsets.symmetric(vertical: 0.0, horizontal: 0.0),
+          contentPadding: EdgeInsets.only(
+            left:
+                features.contains(TrackListItemFeatures.listIndex) || features.contains(TrackListItemFeatures.cover)
+                ? 0.0
+                : 8.0,
+          ),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(albumCoverBorderRadius)),
           // Spotify marks the current track with a green title, not a highlighted row.
           tileColor: Colors.transparent,
-          leading: tileLead,
+          // no empty gap when there is neither a number nor a cover (Spotify album lists)
+          leading: features.contains(TrackListItemFeatures.listIndex) || features.contains(TrackListItemFeatures.cover)
+              ? tileLead
+              : null,
           title: tileTitle,
           trailing: Padding(
             padding: const EdgeInsets.only(right: 4.0),
