@@ -69,6 +69,7 @@ class _HomeScreenContentState extends ConsumerState<HomeScreenContent>
   bool get wantKeepAlive => true;
 
   void _refresh() async {
+    ref.invalidate(spotifyPlaylistMembershipProvider);
     ref.invalidate(spotifyShortcutItemsProvider);
     ref.invalidate(spotifyRecommendationsProvider);
     for (var section in ref.watch(finampSettingsProvider.homeScreenConfiguration).sections) {

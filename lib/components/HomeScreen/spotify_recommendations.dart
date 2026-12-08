@@ -42,6 +42,8 @@ final spotifyRecommendationsProvider = FutureProvider.autoDispose<List<SpotifyRe
   final api = GetIt.instance<JellyfinApiHelper>();
   final view = GetIt.instance<FinampUserHelper>().currentUser?.currentView;
   final recents = await ref.watch(spotifyShortcutItemsProvider.future);
+  // leave the current frame before calling the server (JellyfinApiHelper refuses calls made mid-build)
+  await Future<void>.delayed(Duration.zero);
   final sections = <SpotifyRecSection>[];
   final alreadyShown = <BaseItemId>{for (final item in recents) item.id};
 
