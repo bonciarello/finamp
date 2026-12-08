@@ -203,9 +203,12 @@ class __PlaybackProgressSliderState extends ConsumerState<_PlaybackProgressSlide
       data: widget.allowSeeking
           // ? _sliderThemeData.copyWith(
           ? SliderTheme.of(context).copyWith(
-              inactiveTrackColor: IconTheme.of(context).color!.withValues(alpha: 0.35),
-              secondaryActiveTrackColor: IconTheme.of(context).color!.withValues(alpha: 0.6),
-              thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7),
+              // Spotify-style: white progress and thumb over a translucent track.
+              activeTrackColor: Colors.white,
+              thumbColor: Colors.white,
+              inactiveTrackColor: Colors.white.withValues(alpha: 0.3),
+              secondaryActiveTrackColor: Colors.white.withValues(alpha: 0.5),
+              thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
             )
           // )
           // : _sliderThemeData.copyWith(

@@ -3956,5 +3956,13 @@
             }
         }
     },
-    "queueRestoreCancel": "Cancel Restore"
+    "queueRestoreCancel": "Cancel Restore",
+    "navSearch": "Search",
+    "@navSearch": {
+        "description": "Label of the Search item in the bottom navigation bar"
+    },
+    "navYourLibrary": "Your Library",
+    "@navYourLibrary": {
+        "description": "Label of the library item in the bottom navigation bar"
+    }
 }

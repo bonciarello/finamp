@@ -1,10 +1,10 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:finamp/spotify_theme.dart';
 import 'package:finamp/components/MusicScreen/item_wrapper.dart';
 import 'package:finamp/components/finamp_app_bar_back_button.dart';
 import 'package:finamp/components/finamp_icon.dart';
-import 'package:finamp/extensions/color_extensions.dart';
 import 'package:finamp/l10n/app_localizations.dart';
 import 'package:finamp/menus/components/icon_button_with_semantics.dart';
 import 'package:finamp/models/finamp_models.dart';
@@ -78,10 +78,11 @@ class FinampMusicScreenHeader extends ConsumerWidget implements PreferredSizeWid
   Widget build(BuildContext context, WidgetRef ref) {
     Timer? debounce;
 
-    final activeTabBackgroundColor = ColorScheme.of(context).primaryContainer;
-    final inactiveTabBackgroundColor = ColorScheme.of(context).surface;
-    Color activeTabTextColor = AtContrast.getContrastiveTintedTextColor(onBackground: activeTabBackgroundColor);
-    Color inactiveTabTextColor = AtContrast.getContrastiveTintedTextColor(onBackground: inactiveTabBackgroundColor);
+    // Spotify-style filter chips: green pill when selected, grey pill otherwise.
+    const activeTabBackgroundColor = SpotifyColors.green;
+    const inactiveTabBackgroundColor = SpotifyColors.chip;
+    const activeTabTextColor = Colors.black;
+    const inactiveTabTextColor = SpotifyColors.textPrimary;
 
     final statusIcon = ref.watch(finampSettingsProvider.isOffline)
         ? TablerIcons.cloud_off
@@ -375,19 +376,21 @@ class FinampMusicScreenHeader extends ConsumerWidget implements PreferredSizeWid
         if (!backButtonInsteadOfTabs)
           TabBar(
             controller: tabController,
-            indicator: BoxDecoration(borderRadius: BorderRadius.circular(8.0), color: activeTabBackgroundColor),
+            indicator: BoxDecoration(borderRadius: BorderRadius.circular(999.0), color: activeTabBackgroundColor),
             indicatorPadding: EdgeInsets.zero,
-            splashBorderRadius: BorderRadius.circular(8.0),
+            splashBorderRadius: BorderRadius.circular(999.0),
             labelColor: activeTabTextColor,
             // unselectedLabelColor: Colors.red, //!!! the label color is specified below, along with the font
             labelPadding: EdgeInsets.symmetric(horizontal: 4.0),
+            labelStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+            unselectedLabelStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
             dividerHeight: 0.0,
             dividerColor: Colors.transparent,
             padding: EdgeInsets.only(top: 4.0, bottom: 0.0, left: 10.0, right: 6.0),
             tabs: sortedTabs.map((tabType) {
               final textStyle = tabController?.index == sortedTabs.indexOf(tabType)
                   ? null
-                  : TextTheme.of(context).bodyMedium!.copyWith(color: inactiveTabTextColor);
+                  : const TextStyle(color: inactiveTabTextColor, fontSize: 14, fontWeight: FontWeight.w500);
               return Tab(
                 height: 32.0,
                 child: GestureDetector(
@@ -398,6 +401,12 @@ class FinampMusicScreenHeader extends ConsumerWidget implements PreferredSizeWid
                     Navigator.pushNamed(context, TabsSettingsScreen.routeName);
                   },
                   child: Container(
+                    decoration: BoxDecoration(
+                      color: tabController?.index == sortedTabs.indexOf(tabType)
+                          ? Colors.transparent
+                          : inactiveTabBackgroundColor,
+                      borderRadius: BorderRadius.circular(999.0),
+                    ),
                     /*decoration: ShapeDecoration(
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(8.0),
@@ -411,8 +420,8 @@ class FinampMusicScreenHeader extends ConsumerWidget implements PreferredSizeWid
                         ),
                       ),*/
                     padding: tabType == ContentType.home
-                        ? EdgeInsets.only(left: 4, right: 8, top: 3, bottom: 3)
-                        : EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        ? EdgeInsets.only(left: 4, right: 14, top: 3, bottom: 3)
+                        : EdgeInsets.symmetric(horizontal: 14, vertical: 3),
                     constraints: const BoxConstraints(minWidth: 50),
                     alignment: Alignment.center,
                     child: tabType == ContentType.home

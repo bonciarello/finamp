@@ -1,5 +1,4 @@
 import 'package:finamp/components/AddToPlaylistScreen/add_to_playlist_button.dart';
-import 'package:finamp/components/PlayerScreen/album_chip.dart';
 import 'package:finamp/components/PlayerScreen/artist_chip.dart';
 import 'package:finamp/components/PlayerScreen/player_buttons_more.dart';
 import 'package:finamp/extensions/text_scaler.dart';
@@ -29,110 +28,84 @@ class TrackNameContent extends ConsumerWidget {
 
     final jellyfin_models.BaseItemDto trackBaseItemDto = currentTrack.baseItem;
 
-    Widget getContent(BoxConstraints constraints, double padding) => Column(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: constraints.maxWidth - padding),
-          child: Semantics.fromProperties(
-            properties: SemanticsProperties(
-              label: "${currentTrack.item.title} (${AppLocalizations.of(context)!.title})",
-            ),
-            excludeSemantics: true,
-            container: true,
-            child: Consumer(
-              builder: (context, ref, _) {
-                final text = currentTrack.item.title;
-                final isTwoLineMode = controller.shouldShow(PlayerHideable.twoLineTitle);
+    // Spotify-style: big bold left-aligned title, artists below in grey,
+    // "add to playlist" (and the overflow menu) on the right.
+    Widget getContent(BoxConstraints constraints, double padding) {
+      const actionsWidth = 96.0;
+      final titleMaxWidth = constraints.maxWidth - padding - actionsWidth;
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Semantics.fromProperties(
+                  properties: SemanticsProperties(
+                    label: "${currentTrack.item.title} (${AppLocalizations.of(context)!.title})",
+                  ),
+                  excludeSemantics: true,
+                  container: true,
+                  child: Consumer(
+                    builder: (context, ref, _) {
+                      final text = currentTrack.item.title;
+                      final isTwoLineMode = controller.shouldShow(PlayerHideable.twoLineTitle);
 
-                final textStyle = TextStyle(
-                  fontSize: 18,
-                  height: 1.2,
-                  fontWeight: Theme.brightnessOf(context) == Brightness.light ? FontWeight.w500 : FontWeight.w500,
-                );
+                      const textStyle = TextStyle(
+                        fontSize: 22,
+                        height: 1.2,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.3,
+                        color: Colors.white,
+                      );
 
-                final textSpan = TextSpan(text: text, style: textStyle);
-                final textPainter = TextPainter(
-                  text: textSpan,
-                  textDirection: TextDirection.ltr,
-                  maxLines: isTwoLineMode ? 2 : 1,
-                  textScaler: MediaQuery.textScalerOf(context),
-                )..layout(maxWidth: constraints.maxWidth - padding);
+                      final textPainter = TextPainter(
+                        text: TextSpan(text: text, style: textStyle),
+                        textDirection: TextDirection.ltr,
+                        maxLines: isTwoLineMode ? 2 : 1,
+                        textScaler: MediaQuery.textScalerOf(context),
+                      )..layout(maxWidth: titleMaxWidth);
+                      final wouldOverflow = textPainter.didExceedMaxLines;
+                      textPainter.dispose();
 
-                final wouldOverflow = textPainter.didExceedMaxLines;
-                textPainter.dispose();
-
-                // Setting controls preference between marquee and two line clipped title.  If we only have one
-                // line, always marquee.  TODO add another setting to disable this?
-                if (wouldOverflow &&
-                    (ref.watch(finampSettingsProvider.preferMarqueeOverOverflowingTwoLine) || !isTwoLineMode)) {
-                  return SizedBox(
-                    width: 280,
-                    height: 30 + MediaQuery.textScalerOf(context).heightAdjustment(18, heightFactor: 1.2),
-                    child: ScrollingTextHelper(
-                      id: ValueKey(currentTrack.item.id),
-                      text: text,
-                      style: textStyle,
-                      alignment: TextAlign.center,
-                    ),
-                  );
-                } else if (isTwoLineMode) {
-                  return SizedBox(
-                    height: 46 + 2 * MediaQuery.textScalerOf(context).heightAdjustment(18, heightFactor: 1.2),
-                    child: Center(
-                      child: Text(
+                      if (wouldOverflow &&
+                          (ref.watch(finampSettingsProvider.preferMarqueeOverOverflowingTwoLine) || !isTwoLineMode)) {
+                        return SizedBox(
+                          width: titleMaxWidth,
+                          height: 30 + MediaQuery.textScalerOf(context).heightAdjustment(22, heightFactor: 1.2),
+                          child: ScrollingTextHelper(
+                            id: ValueKey(currentTrack.item.id),
+                            text: text,
+                            style: textStyle,
+                            alignment: TextAlign.start,
+                          ),
+                        );
+                      }
+                      return Text(
                         text,
                         style: textStyle,
-                        textAlign: TextAlign.center,
-                        maxLines: 2,
+                        maxLines: isTwoLineMode ? 2 : 1,
                         overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  );
-                } else {
-                  return Text(
-                    text,
-                    style: textStyle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.center,
-                  );
-                }
-              },
+                        textAlign: TextAlign.start,
+                      );
+                    },
+                  ),
+                ),
+                const SizedBox(height: 2),
+                ArtistChips(baseItem: trackBaseItemDto, backgroundColor: Colors.transparent, color: Colors.white70),
+              ],
             ),
           ),
-        ),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            PlayerButtonsMore(
-              item: trackBaseItemDto,
-              queueItem: currentTrack,
-              showHiddenPlayerActions: !controller.shouldShow(PlayerHideable.bottomActions),
-            ),
-            Flexible(
-              child: ArtistChips(
-                baseItem: trackBaseItemDto,
-                backgroundColor: IconTheme.of(context).color!.withValues(alpha: 0.1),
-              ),
-            ),
-            AddToPlaylistButton(item: trackBaseItemDto, queueItem: currentTrack),
-          ],
-        ),
-        Center(
-          child: Container(
-            constraints: const BoxConstraints(maxWidth: 280),
-            child: AlbumChips(
-              baseItem: trackBaseItemDto,
-              backgroundColor: IconTheme.of(context).color!.withValues(alpha: 0.1),
-              key: trackBaseItemDto.album == null ? null : ValueKey("${trackBaseItemDto.album}-album"),
-            ),
+          PlayerButtonsMore(
+            item: trackBaseItemDto,
+            queueItem: currentTrack,
+            showHiddenPlayerActions: !controller.shouldShow(PlayerHideable.bottomActions),
           ),
-        ),
-      ],
-    );
+          AddToPlaylistButton(item: trackBaseItemDto, queueItem: currentTrack, size: 30),
+        ],
+      );
+    }
 
     return LayoutBuilder(
       builder: (context, constraints) {

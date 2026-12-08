@@ -1,5 +1,6 @@
 import 'package:finamp/services/feedback_helper.dart';
 import 'package:finamp/utils/platform_helper.dart';
+import 'package:finamp/spotify_theme.dart';
 import 'package:flutter/material.dart';
 
 class HomeScreenQuickActionButton extends StatelessWidget {
@@ -31,7 +32,7 @@ class HomeScreenQuickActionButton extends StatelessWidget {
         : ColorScheme.of(context).primary;
 
     final buttonChildren = [
-      Icon(icon, size: 16, color: accentColor, weight: 1.0, applyTextScaling: true),
+      Icon(icon, size: vertical ? 16 : 20, color: accentColor, weight: 1.0, applyTextScaling: true),
       Text(
         text,
         style: TextStyle(
@@ -41,21 +42,19 @@ class HomeScreenQuickActionButton extends StatelessWidget {
                       : Colors.white)
                   .withValues(alpha: disabled ? 0.5 : 1.0),
           fontSize: 13,
-          height: 0.9,
-          fontWeight: FontWeight.w500,
+          height: 1.15,
+          fontWeight: FontWeight.w700,
         ),
-        textAlign: TextAlign.center,
+        textAlign: vertical ? TextAlign.center : TextAlign.start,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
       ),
     ];
 
     final buttonContent = vertical
         ? Column(mainAxisAlignment: MainAxisAlignment.center, spacing: isDesktop ? 4.0 : 6.0, children: buttonChildren)
-        : Wrap(
-            crossAxisAlignment: WrapCrossAlignment.center,
-            alignment: WrapAlignment.center,
-            spacing: 6.0,
-            children: buttonChildren,
-          );
+        // Spotify-style shortcut tile: icon on the left, bold label left-aligned.
+        : Row(spacing: 10.0, children: [buttonChildren[0], Expanded(child: buttonChildren[1])]);
 
     return Semantics(
       label: text,
@@ -90,18 +89,13 @@ class HomeScreenQuickActionButton extends StatelessWidget {
 
             style: ButtonStyle(
               shape: WidgetStateProperty.all<RoundedRectangleBorder>(
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(isDesktop ? 8 : 12)),
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
               ),
               padding: WidgetStateProperty.all<EdgeInsetsGeometry>(
-                EdgeInsets.symmetric(horizontal: 8, vertical: isDesktop ? 16 : 8),
+                EdgeInsets.symmetric(horizontal: 12, vertical: isDesktop ? 16 : 8),
               ),
               backgroundColor: WidgetStateProperty.all<Color>(
-                Theme.brightnessOf(context) == Brightness.dark
-                    ? accentColor.withValues(alpha: disabled ? 0.05 : 0.15)
-                    : Color.alphaBlend(
-                        accentColor.withValues(alpha: 0.2),
-                        Colors.white,
-                      ).withValues(alpha: disabled ? 0.5 : 1.0),
+                SpotifyColors.card.withValues(alpha: disabled ? 0.5 : 1.0),
               ),
             ),
             child: buttonContent,

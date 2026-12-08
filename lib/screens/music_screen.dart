@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:finamp/components/spotify_bottom_nav_bar.dart';
 import 'package:finamp/components/HomeScreen/finamp_music_screen_header.dart';
 import 'package:finamp/components/HomeScreen/home_screen_content.dart';
 import 'package:finamp/components/MusicScreen/artist_type_selection_row.dart';
@@ -70,6 +71,39 @@ class _MusicScreenState extends ConsumerState<MusicScreen> with TickerProviderSt
     id: "allTracks",
     library: currentLibraryPlaceholder.resolve2(ref),
   );
+
+  void _startSearching(List<ContentType> sortedTabs) {
+    setState(() {
+      isSearching = true;
+      if (_tabController != null &&
+          !_tabController!.indexIsChanging &&
+          sortedTabs.elementAt(_tabController!.index) == ContentType.home) {
+        // we can't search on the home tab yet
+        final firstNonHome = sortedTabs.indexWhere((ContentType tabType) => tabType != ContentType.home);
+        if (firstNonHome >= 0) _tabController!.index = firstNonHome;
+      }
+    });
+  }
+
+  /// Handles taps on the Spotify-style bottom navigation bar.
+  void _onNavDestination(SpotifyNavDestination destination, List<ContentType> sortedTabs) {
+    final controller = _tabController;
+    if (controller == null) return;
+    switch (destination) {
+      case SpotifyNavDestination.home:
+        if (isSearching) _stopSearching();
+        final homeIndex = sortedTabs.indexOf(ContentType.home);
+        if (homeIndex >= 0) controller.animateTo(homeIndex);
+      case SpotifyNavDestination.search:
+        _startSearching(sortedTabs);
+      case SpotifyNavDestination.library:
+        if (isSearching) _stopSearching();
+        if (sortedTabs.elementAt(controller.index) == ContentType.home) {
+          final firstNonHome = sortedTabs.indexWhere((ContentType tabType) => tabType != ContentType.home);
+          if (firstNonHome >= 0) controller.animateTo(firstNonHome);
+        }
+    }
+  }
 
   void _stopSearching() {
     setState(() {
@@ -239,17 +273,7 @@ class _MusicScreenState extends ConsumerState<MusicScreen> with TickerProviderSt
           singleTabConfig: widget.singleTabConfig,
           sortedTabs: sortedTabs.toList(),
           tabController: _tabController,
-          onSearch: () => setState(() {
-            isSearching = true;
-            if (_tabController != null &&
-                !_tabController!.indexIsChanging &&
-                sortedTabs.elementAt(_tabController!.index) == ContentType.home) {
-              // we can't search on the home tab yet
-              _tabController!.index = sortedTabs.toList().indexWhere(
-                (ContentType tabType) => tabType != ContentType.home,
-              );
-            }
-          }),
+          onSearch: () => _startSearching(sortedTabs.toList()),
           onStopSearch: _stopSearching,
           onUpdateSearchQuery: (value) {
             setState(() {
@@ -260,7 +284,22 @@ class _MusicScreenState extends ConsumerState<MusicScreen> with TickerProviderSt
           textEditingController: textEditingController,
           isSearching: isSearching,
         ),
-        bottomNavigationBar: NowPlayingBar(),
+        bottomNavigationBar: widget.showHeader
+            ? Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const NowPlayingBar(safeAreaBottom: false),
+                  SpotifyBottomNavBar(
+                    selected: isSearching
+                        ? SpotifyNavDestination.search
+                        : sortedTabs.elementAt(_tabController!.index) == ContentType.home
+                        ? SpotifyNavDestination.home
+                        : SpotifyNavDestination.library,
+                    onSelected: (destination) => _onNavDestination(destination, sortedTabs.toList()),
+                  ),
+                ],
+              )
+            : const NowPlayingBar(),
         drawerEnableOpenDragGesture: widget.showHeader,
         drawer: widget.showHeader ? const MusicScreenDrawer() : null,
         floatingActionButton: Padding(

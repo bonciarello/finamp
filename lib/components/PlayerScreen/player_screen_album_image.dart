@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'dart:async';
 
 import 'package:finamp/components/PlayerScreen/queue_source_helper.dart';
@@ -85,7 +86,8 @@ class PlayerScreenAlbumImage extends ConsumerWidget {
                 builder: (context, constraints) {
                   //print(
                   //    "control height is ${MediaQuery.sizeOf(context).height - 53.0 - constraints.maxHeight - 24}");
-                  final minPadding = ref.watch(finampSettingsProvider.playerScreenCoverMinimumPadding);
+                  // Spotify keeps a visible side margin around the artwork.
+                  final minPadding = max(ref.watch(finampSettingsProvider.playerScreenCoverMinimumPadding), 5.0);
                   final horizontalPadding = constraints.maxWidth * (minPadding / 100.0);
                   final verticalPadding = constraints.maxHeight * (minPadding / 100.0);
                   return Padding(

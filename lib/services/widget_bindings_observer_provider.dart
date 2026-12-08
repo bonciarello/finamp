@@ -55,13 +55,8 @@ class _FinampProviderBuilderState extends ConsumerState<FinampProviderBuilder> w
 
   @override
   void didChangePlatformBrightness() {
-    final themeMode = FinampSettingsHelper.finampSettings.themeMode;
-    var theme = switch (themeMode) {
-      ThemeMode.system => View.of(context).platformDispatcher.platformBrightness,
-      ThemeMode.light => Brightness.light,
-      ThemeMode.dark => Brightness.dark,
-    };
-    ref.read(brightnessProvider.notifier).state = theme;
+    // Spotify-style fork: the UI is always dark, like Spotify.
+    ref.read(brightnessProvider.notifier).state = Brightness.dark;
   }
 
   @override

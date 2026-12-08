@@ -109,7 +109,11 @@ class FinampSectionHeader extends ConsumerWidget {
                                 child: Text(
                                   title,
                                   semanticsLabel: label,
-                                  style: TextTheme.of(context).titleMedium,
+                                  style: TextTheme.of(context).titleMedium?.copyWith(
+                                    fontSize: 21,
+                                    fontWeight: FontWeight.w800,
+                                    letterSpacing: -0.4,
+                                  ),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                 ),

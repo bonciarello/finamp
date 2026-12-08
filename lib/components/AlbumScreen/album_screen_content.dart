@@ -11,7 +11,6 @@ import 'package:finamp/components/finamp_app_bar_back_button.dart';
 import 'package:finamp/components/finamp_section_header.dart';
 import 'package:finamp/components/padded_custom_scrollview.dart';
 import 'package:finamp/extensions/localizations.dart';
-import 'package:finamp/l10n/app_localizations.dart';
 import 'package:finamp/menus/album_menu.dart';
 import 'package:finamp/menus/components/icon_button_with_semantics.dart';
 import 'package:finamp/menus/components/overflow_menu_button.dart';
@@ -145,8 +144,12 @@ class _AlbumScreenContentState extends ConsumerState<AlbumScreenContent> {
             ];
 
             return SliverAppBar(
-              title: (!parentIsPlaylist) ? Text(widget.parent.name ?? context.l10n.unknownName) : null,
-              expandedHeight: kToolbarHeight + 125 + 18 + 100 + (parentIsPlaylist ? SortAndFilterRow.height + 10 : 0),
+              title: _CollapsedOnlyTitle(text: widget.parent.name ?? context.l10n.unknownName),
+              expandedHeight:
+                  kToolbarHeight +
+                  AlbumScreenContentFlexibleSpaceBar.headerContentHeight +
+                  12 +
+                  (parentIsPlaylist ? SortAndFilterRow.height + 10 : 0),
               // collapsedHeight: kToolbarHeight + 125 + 80,
               leading: FinampAppBarBackButton(),
               pinned: true,
@@ -337,6 +340,28 @@ class _TracksSliverListState extends ConsumerState<TracksSliverList> {
           ),
         );
       }, childCount: widget.childrenForList.length),
+    );
+  }
+}
+
+/// Shows the app bar title only once the Spotify-style header has collapsed,
+/// so the album name is not displayed twice while the big header is visible.
+class _CollapsedOnlyTitle extends StatelessWidget {
+  const _CollapsedOnlyTitle({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final settings = context.dependOnInheritedWidgetOfExactType<FlexibleSpaceBarSettings>();
+    var opacity = 1.0;
+    if (settings != null && settings.maxExtent > settings.minExtent) {
+      final t = (settings.currentExtent - settings.minExtent) / (settings.maxExtent - settings.minExtent);
+      opacity = (1.0 - t * 4).clamp(0.0, 1.0);
+    }
+    return Opacity(
+      opacity: opacity,
+      child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis),
     );
   }
 }

@@ -3692,5 +3692,7 @@
     "addNewAction": "Aggiungi nuova azione",
     "@addNewAction": {
         "description": "Button to add a new quick action"
-    }
+    },
+    "navSearch": "Cerca",
+    "navYourLibrary": "La tua libreria"
 }

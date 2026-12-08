@@ -28,82 +28,89 @@ class PlayerButtons extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final audioHandler = GetIt.instance<MusicPlayerBackgroundTask>();
 
-    return Row(
-      mainAxisSize: MainAxisSize.max,
-      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-      textDirection: TextDirection.ltr,
-      children: [
-        if (controller.shouldShow(PlayerHideable.loopShuffleButtons)) PlayerButtonsPlaybackOrder(),
-        Semantics.fromProperties(
-          properties: SemanticsProperties(
-            label: AppLocalizations.of(context)!.skipToPreviousTrackButtonTooltip,
-            button: true,
-          ),
-          container: true,
-          excludeSemantics: true,
-          child: IconButton(
-            tooltip: getStringComponentsInLocaleOrder(context, [
-              AppLocalizations.of(context)!.skipToPreviousTrackButtonTooltip,
-              if (isDesktop) "(${GlobalShortcuts.getDisplay(SkipToPreviousIntent)})",
-            ], separator: "\n"),
-            icon: const Icon(TablerIcons.player_skip_back),
-            onPressed: () async {
-              FeedbackHelper.feedback(FeedbackType.light);
-              await audioHandler.skipToPrevious();
-            },
-          ),
-        ),
-        Semantics.fromProperties(
-          properties: SemanticsProperties(
-            label: AppLocalizations.of(context)!.togglePlaybackButtonTooltip,
-            button: true,
-          ),
-          container: true,
-          excludeSemantics: true,
-          child: _RoundedIconButton(
-            width: controller.shouldShow(PlayerHideable.bigPlayButton) ? 62 : 48,
-            height: controller.shouldShow(PlayerHideable.bigPlayButton) ? 62 : 48,
-            borderRadius: BorderRadius.circular(controller.shouldShow(PlayerHideable.bigPlayButton) ? 16 : 12),
-            onTap: () {
-              FeedbackHelper.feedback(FeedbackType.light);
-              unawaited(audioHandler.togglePlayback());
-            },
-            label: AppLocalizations.of(context)!.togglePlaybackButtonTooltip,
-            tooltip: getStringComponentsInLocaleOrder(context, [
-              AppLocalizations.of(context)!.togglePlaybackButtonTooltip,
-              if (isDesktop) "(${GlobalShortcuts.getDisplay(TogglePlaybackIntent)})",
-            ], separator: "\n"),
-            icon: AudioFadeProgressVisualizerContainer(
-              key: const Key("PlayerButtonAudioFadeProgressVisualizer"),
-              borderRadius: BorderRadius.all(
-                Radius.circular(controller.shouldShow(PlayerHideable.bigPlayButton) ? 16 : 12),
-              ),
-              color: IconTheme.of(context).color!.withAlpha(128),
-              child: PlayerButtons.buildPlayPauseIcon(ref, shadow: false),
+    // Spotify-style: transport icons are always plain white.
+    return IconTheme.merge(
+      data: const IconThemeData(color: Colors.white),
+      child: Row(
+        mainAxisSize: MainAxisSize.max,
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        textDirection: TextDirection.ltr,
+        children: [
+          if (controller.shouldShow(PlayerHideable.loopShuffleButtons)) PlayerButtonsPlaybackOrder(),
+          Semantics.fromProperties(
+            properties: SemanticsProperties(
+              label: AppLocalizations.of(context)!.skipToPreviousTrackButtonTooltip,
+              button: true,
+            ),
+            container: true,
+            excludeSemantics: true,
+            child: IconButton(
+              tooltip: getStringComponentsInLocaleOrder(context, [
+                AppLocalizations.of(context)!.skipToPreviousTrackButtonTooltip,
+                if (isDesktop) "(${GlobalShortcuts.getDisplay(SkipToPreviousIntent)})",
+              ], separator: "\n"),
+              icon: const Icon(TablerIcons.player_skip_back_filled, size: 36),
+              onPressed: () async {
+                FeedbackHelper.feedback(FeedbackType.light);
+                await audioHandler.skipToPrevious();
+              },
             ),
           ),
-        ),
-        Semantics.fromProperties(
-          properties: SemanticsProperties(
-            label: AppLocalizations.of(context)!.skipToNextTrackButtonTooltip,
-            button: true,
+          Semantics.fromProperties(
+            properties: SemanticsProperties(
+              label: AppLocalizations.of(context)!.togglePlaybackButtonTooltip,
+              button: true,
+            ),
+            container: true,
+            excludeSemantics: true,
+            child: _RoundedIconButton(
+              // Spotify-style: big white circle with a black glyph.
+              width: controller.shouldShow(PlayerHideable.bigPlayButton) ? 68 : 56,
+              height: controller.shouldShow(PlayerHideable.bigPlayButton) ? 68 : 56,
+              borderRadius: BorderRadius.circular(999),
+              background: Colors.white,
+              onTap: () {
+                FeedbackHelper.feedback(FeedbackType.light);
+                unawaited(audioHandler.togglePlayback());
+              },
+              label: AppLocalizations.of(context)!.togglePlaybackButtonTooltip,
+              tooltip: getStringComponentsInLocaleOrder(context, [
+                AppLocalizations.of(context)!.togglePlaybackButtonTooltip,
+                if (isDesktop) "(${GlobalShortcuts.getDisplay(TogglePlaybackIntent)})",
+              ], separator: "\n"),
+              icon: AudioFadeProgressVisualizerContainer(
+                key: const Key("PlayerButtonAudioFadeProgressVisualizer"),
+                borderRadius: const BorderRadius.all(Radius.circular(999)),
+                color: Colors.black.withAlpha(60),
+                child: IconTheme.merge(
+                  data: const IconThemeData(color: Colors.black),
+                  child: PlayerButtons.buildPlayPauseIcon(ref, shadow: false),
+                ),
+              ),
+            ),
           ),
-          container: true,
-          excludeSemantics: true,
-          child: IconButton(
-            tooltip: getStringComponentsInLocaleOrder(context, [
-              AppLocalizations.of(context)!.skipToNextTrackButtonTooltip,
-              if (isDesktop) "(${GlobalShortcuts.getDisplay(SkipToNextIntent)})",
-            ], separator: "\n"),
-            icon: const Icon(TablerIcons.player_skip_forward),
-            onPressed: () async {
-              FeedbackHelper.feedback(FeedbackType.light);
-              await audioHandler.skipToNext();
-            },
+          Semantics.fromProperties(
+            properties: SemanticsProperties(
+              label: AppLocalizations.of(context)!.skipToNextTrackButtonTooltip,
+              button: true,
+            ),
+            container: true,
+            excludeSemantics: true,
+            child: IconButton(
+              tooltip: getStringComponentsInLocaleOrder(context, [
+                AppLocalizations.of(context)!.skipToNextTrackButtonTooltip,
+                if (isDesktop) "(${GlobalShortcuts.getDisplay(SkipToNextIntent)})",
+              ], separator: "\n"),
+              icon: const Icon(TablerIcons.player_skip_forward_filled, size: 36),
+              onPressed: () async {
+                FeedbackHelper.feedback(FeedbackType.light);
+                await audioHandler.skipToNext();
+              },
+            ),
           ),
-        ),
-        if (controller.shouldShow(PlayerHideable.loopShuffleButtons)) PlayerButtonsLoopMode(),
-      ],
+          if (controller.shouldShow(PlayerHideable.loopShuffleButtons)) PlayerButtonsLoopMode(),
+        ],
+      ),
     );
   }
 
@@ -116,7 +123,7 @@ class PlayerButtons extends ConsumerWidget {
 
     if (playing) {
       return Icon(
-        TablerIcons.player_pause,
+        TablerIcons.player_pause_filled,
         shadows: shadow ? <Shadow>[Shadow(color: Colors.black, blurRadius: 10.0)] : null,
         size: 32,
       );
@@ -132,7 +139,7 @@ class PlayerButtons extends ConsumerWidget {
       );
     } else {
       return Icon(
-        TablerIcons.player_play,
+        TablerIcons.player_play_filled,
         shadows: shadow ? <Shadow>[Shadow(color: Colors.black, blurRadius: 10.0)] : null,
         size: 32,
       );
@@ -149,8 +156,10 @@ class _RoundedIconButton extends StatelessWidget {
     this.width = 48,
     this.height = 48,
     this.onTap,
+    this.background,
   });
 
+  final Color? background;
   final Widget icon;
   final String? label;
   final String? tooltip;
@@ -189,7 +198,7 @@ class _RoundedIconButton extends StatelessWidget {
       height: height,
       child: Material(
         borderRadius: actualBorderRadius,
-        color: IconTheme.of(context).color!.withValues(alpha: 0.15),
+        color: background ?? IconTheme.of(context).color!.withValues(alpha: 0.15),
         child: InkWell(borderRadius: actualBorderRadius, onTap: onTap, child: actualIcon),
       ),
     );

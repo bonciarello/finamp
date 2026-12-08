@@ -1,10 +1,16 @@
-import 'package:finamp/components/AlbumScreen/item_info.dart';
+import 'package:finamp/components/PlayerScreen/artist_chip.dart';
+import 'package:finamp/components/print_duration.dart';
+import 'package:finamp/extensions/localizations.dart';
+import 'package:finamp/services/datetime_helper.dart';
+import 'package:finamp/services/queue_service.dart';
+import 'package:finamp/services/theme_provider.dart';
+import 'package:finamp/spotify_theme.dart';
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
+import 'package:get_it/get_it.dart';
 import 'package:finamp/components/MusicScreen/sort_and_filter_row.dart';
 import 'package:finamp/components/album_image.dart';
-import 'package:finamp/menus/components/playbackActions/playback_action_row.dart';
 import 'package:finamp/models/finamp_models.dart';
 import 'package:finamp/models/jellyfin_models.dart';
-import 'package:finamp/models/music_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -33,44 +39,144 @@ class AlbumScreenContentFlexibleSpaceBar extends ConsumerWidget {
   final List<BaseItemDto>? items;
   final SortAndFilterController controller;
 
+  static const double artSize = 230;
+  // artwork + gap + title + info + gap
+  static const double headerContentHeight = artSize + 16 + 33 + 2 + 18 + 6 + 60;
+
+  Future<void> _play(FinampPlaybackOrder order) => GetIt.instance<QueueService>().startPlayback(
+    items: items!,
+    source: QueueItemSource.fromBaseItem(parentItem),
+    order: order,
+  );
+
+  /// "Album • 1999 • 5 tracks (18:18)", like Spotify's grey subtitle line.
+  String _metaLine(BuildContext context) {
+    final isPlaylist = BaseItemDtoType.fromItem(parentItem) == BaseItemDtoType.playlist;
+    final count = items?.length ?? parentItem.childCount ?? 0;
+    final duration = items == null
+        ? parentItem.runTimeTicksDuration()
+        : items!
+              .map((t) => t.runTimeTicksDuration())
+              .whereType<Duration>()
+              .fold<Duration>(Duration.zero, (a, b) => a + b);
+    return [
+      isPlaylist ? "Playlist" : context.l10n.album,
+      if (!isPlaylist) ReleaseDateHelper.autoFormat(parentItem),
+      "${context.l10n.trackCount(count)}${duration == null ? "" : " (${printDuration(duration)})"}",
+    ].whereType<String>().join(" • ");
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final sortConfig = ref.watch(resolveSortProvider(controller));
+
+    final scheme = ColorScheme.of(context);
+    final isPlaylist = BaseItemDtoType.fromItem(parentItem) == BaseItemDtoType.playlist;
+    // Spotify-style header: album-tinted gradient fading into the background,
+    // big centered artwork, bold left-aligned title, metadata, then actions.
+    final albumColor = ref.watch(finampThemeProvider(ThemeInfo(parentItem))).primary;
+    final gradientTop = Color.lerp(albumColor, Colors.black, 0.35)!;
 
     return FlexibleSpaceBar(
-      background: SafeArea(
-        bottom: false,
-        child: Align(
-          alignment: Alignment.bottomCenter,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8.0),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
-                  children: [
-                    SizedBox(height: 125, child: AlbumImage(item: parentItem, tapToZoom: true)),
-                    const SizedBox(width: 4),
-                    Expanded(
-                      flex: 2,
-                      child: ItemInfo(item: parentItem, itemTracks: items, sortConfigController: controller),
+      background: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [gradientTop, scheme.surface],
+            stops: const [0.0, 0.75],
+          ),
+        ),
+        child: SafeArea(
+          bottom: false,
+          child: Align(
+            alignment: Alignment.bottomCenter,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16.0),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Center(
+                    child: DecoratedBox(
+                      decoration: const BoxDecoration(
+                        boxShadow: [BoxShadow(color: Colors.black54, blurRadius: 24, offset: Offset(0, 8))],
+                      ),
+                      child: SizedBox(
+                        height: AlbumScreenContentFlexibleSpaceBar.artSize,
+                        width: AlbumScreenContentFlexibleSpaceBar.artSize,
+                        child: AlbumImage(item: parentItem, tapToZoom: true, borderRadius: BorderRadius.circular(4)),
+                      ),
                     ),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    parentItem.name ?? "",
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 26,
+                      height: 1.25,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.5,
+                      color: Colors.white,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    _metaLine(context),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: SpotifyColors.textSecondary, fontSize: 13),
+                  ),
+                  const SizedBox(height: 6),
+                  SizedBox(
+                    height: 60,
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: isPlaylist
+                              ? const SizedBox.shrink()
+                              : Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: ArtistChips(
+                                    baseItem: parentItem,
+                                    artistType: ArtistType.albumArtist,
+                                    backgroundColor: Colors.transparent,
+                                    color: SpotifyColors.textPrimary,
+                                  ),
+                                ),
+                        ),
+                        IconButton(
+                          tooltip: context.l10n.shuffleAll,
+                          iconSize: 28,
+                          color: SpotifyColors.textSecondary,
+                          icon: const Icon(TablerIcons.arrows_shuffle),
+                          onPressed: items == null || items!.isEmpty ? null : () => _play(FinampPlaybackOrder.shuffled),
+                        ),
+                        const SizedBox(width: 8),
+                        // Spotify's signature big green play button
+                        Material(
+                          color: SpotifyColors.green,
+                          shape: const CircleBorder(),
+                          child: InkWell(
+                            customBorder: const CircleBorder(),
+                            onTap: items == null || items!.isEmpty ? null : () => _play(FinampPlaybackOrder.linear),
+                            child: const SizedBox(
+                              width: 56,
+                              height: 56,
+                              child: Icon(TablerIcons.player_play_filled, color: Colors.black, size: 28),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (isPlaylist) ...[
+                    const SizedBox(height: 10),
+                    SortAndFilterRow(contentType: ContentType.inPlaylistOrAlbum, controller: controller),
                   ],
-                ),
-                SizedBox(height: 10),
-                PlaybackActionRow(
-                  compactLayout: true,
-                  item: BaseItemDtoType.fromItem(parentItem) == BaseItemDtoType.playlist
-                      ? Playlist(parentItem, sortConfig: sortConfig)
-                      : Album.fromItem(parentItem),
-                  trackCount: items?.length ?? parentItem.childCount,
-                  popContext: false,
-                ),
-                if (BaseItemDtoType.fromItem(parentItem) == BaseItemDtoType.playlist) ...[
-                  SizedBox(height: 10),
-                  SortAndFilterRow(contentType: ContentType.inPlaylistOrAlbum, controller: controller),
                 ],
-              ],
+              ),
             ),
           ),
         ),

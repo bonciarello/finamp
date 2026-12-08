@@ -56,7 +56,8 @@ class ItemCard extends ConsumerWidget {
             AspectRatio(
               aspectRatio: 1, // Square aspect ratio for album art
               child: ClipRRect(
-                borderRadius: AlbumImage.defaultBorderRadius,
+                // Spotify shows artists as circles, everything else as squares
+                borderRadius: item.isArtist ? BorderRadius.circular(9999) : AlbumImage.defaultBorderRadius,
                 child: Stack(
                   children: [
                     if (!hasImage && !showText)

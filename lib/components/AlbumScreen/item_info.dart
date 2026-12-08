@@ -39,20 +39,7 @@ class ItemInfo extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        // We display the title of a playlist here,
-        // because we have too many actions in the AppBar
-        if (isPlaylist)
-          Padding(
-            padding: EdgeInsets.only(left: 6, right: 6, top: 0, bottom: 6),
-            child: Text(
-              item.name ?? context.l10n.unknownName,
-              style: Theme.of(
-                context,
-              ).textTheme.titleMedium?.copyWith(fontSize: Theme.of(context).textTheme.titleMedium!.fontSize! + 1),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
+        // The title is shown in the Spotify-style header above.
         if (!isPlaylist) ArtistChips(baseItem: item, artistType: ArtistType.albumArtist),
         IconAndText(
           iconData: Icons.music_note,

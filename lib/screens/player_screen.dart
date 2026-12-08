@@ -19,7 +19,6 @@ import 'package:finamp/menus/output_menu.dart';
 import 'package:finamp/menus/playlist_actions_menu.dart';
 import 'package:finamp/menus/track_menu.dart';
 import 'package:finamp/models/finamp_models.dart';
-import 'package:finamp/screens/blurred_player_screen_background.dart';
 import 'package:finamp/screens/lyrics_screen.dart';
 import 'package:finamp/services/current_track_metadata_provider.dart';
 import 'package:finamp/services/finamp_settings_helper.dart';
@@ -310,7 +309,22 @@ class _PlayerScreenContent extends ConsumerWidget {
               extendBodyBehindAppBar: true,
               body: Stack(
                 children: [
-                  if (ref.watch(finampSettingsProvider.useCoverAsBackground)) const BlurredPlayerScreenBackground(),
+                  // Spotify-style: flat album-tinted gradient instead of a blurred cover.
+                  Positioned.fill(
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 500),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            Color.lerp(ColorScheme.of(context).primary, Colors.black, 0.5)!,
+                            Color.lerp(ColorScheme.of(context).primary, Colors.black, 0.82)!,
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
                   SafeArea(
                     minimum: EdgeInsets.only(top: toolbarHeight),
                     child: LayoutBuilder(

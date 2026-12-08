@@ -1,6 +1,4 @@
 import 'dart:async';
-import 'dart:io';
-import 'dart:math';
 
 import 'package:audio_service/audio_service.dart';
 import 'package:finamp/color_schemes.g.dart';
@@ -8,8 +6,6 @@ import 'package:finamp/components/AddToPlaylistScreen/add_to_playlist_button.dar
 import 'package:finamp/components/audio_fade_progress_visualizer_container.dart';
 import 'package:finamp/components/global_snackbar.dart';
 import 'package:finamp/components/one_line_marquee_helper.dart';
-import 'package:finamp/components/print_duration.dart';
-import 'package:finamp/extensions/color_extensions.dart';
 import 'package:finamp/l10n/app_localizations.dart';
 import 'package:finamp/models/finamp_models.dart';
 import 'package:finamp/services/current_track_metadata_provider.dart';
@@ -35,7 +31,10 @@ import 'PlayerScreen/player_split_screen_scaffold.dart';
 import 'album_image.dart';
 
 class NowPlayingBar extends ConsumerWidget {
-  const NowPlayingBar({super.key});
+  const NowPlayingBar({super.key, this.safeAreaBottom = true});
+
+  /// Set to false when something below the bar (e.g. the bottom navigation) already handles the bottom inset.
+  final bool safeAreaBottom;
 
   static const horizontalPadding = 8.0;
   static const albumImageSize = 64.0;
@@ -191,16 +190,17 @@ class NowPlayingBar extends ConsumerWidget {
         : null;
     var context = ref.context;
 
-    final elapsedPartBackgroundColor = getProgressForegroundColor(ref);
-    final remainingPartBackgroundColor = getProgressBackgroundColor(ref);
-    final averageBackgroundColor = Color.alphaBlend(
-      elapsedPartBackgroundColor.withValues(alpha: 0.5),
-      remainingPartBackgroundColor,
-    );
-    Color primaryTextColor = AtContrast.getContrastiveTintedTextColor(onBackground: averageBackgroundColor);
+    // Spotify-style mini player: compact rounded card tinted with the album color,
+    // small artwork, title + artist, "add" and play/pause on the right and a
+    // thin progress line along the bottom edge.
+    final scheme = ColorScheme.of(context);
+    final barColor = Color.alphaBlend(Colors.black.withValues(alpha: 0.55), scheme.primaryContainer);
+    const textColor = Colors.white;
+    const miniHeight = 56.0;
+    const artSize = 40.0;
 
     return Padding(
-      padding: const EdgeInsets.only(left: 12.0, bottom: 12.0, right: 12.0),
+      padding: const EdgeInsets.only(left: 8.0, bottom: 6.0, right: 8.0),
       child: Semantics.fromProperties(
         properties: SemanticsProperties(label: AppLocalizations.of(context)!.nowPlayingBarTooltip, button: true),
         child: SimpleGestureDetector(
@@ -220,294 +220,124 @@ class NowPlayingBar extends ConsumerWidget {
               return false;
             },
             dismissThresholds: const {DismissDirection.up: 0.15, DismissDirection.down: 0.7},
-            child: Container(
-              clipBehavior: Clip.antiAlias,
-              decoration: getShadow(context),
-              //TODO use a PageView instead of a Dismissible, and only wrap dynamic items (not the buttons)
-              child: Dismissible(
-                key: const Key("NowPlayingBar"),
-                direction: ref.watch(finampSettingsProvider.disableGesture)
-                    ? DismissDirection.none
-                    : DismissDirection.horizontal,
-                confirmDismiss: (direction) async {
-                  if (direction == DismissDirection.endToStart) {
-                    FeedbackHelper.feedback(FeedbackType.light);
-                    await audioHandler.skipToNext();
-                  } else {
-                    FeedbackHelper.feedback(FeedbackType.light);
-                    await audioHandler.skipToPrevious(forceSkip: true);
-                  }
-                  return false;
-                },
-                child: Material(
-                  shadowColor: ColorScheme.of(
-                    context,
-                  ).primary.withValues(alpha: Theme.brightnessOf(context) == Brightness.light ? 0.75 : 0.3),
-                  borderRadius: BorderRadius.circular(12.0),
-                  clipBehavior: Clip.antiAlias,
-                  color: Theme.brightnessOf(context) == Brightness.dark
-                      ? IconTheme.of(context).color!.withValues(alpha: 0.1)
-                      : Theme.of(context).cardColor,
-                  elevation: 8.0,
-                  // If we have a media item and the player hasn't finished, show
-                  // the now playing bar.
-                  child: //TODO move into separate component and share with queue list
-                  Container(
-                    width: MediaQuery.widthOf(context),
-                    height: albumImageSize,
-                    padding: EdgeInsets.zero,
-                    clipBehavior: Clip.antiAlias,
-                    decoration: ShapeDecoration(
-                      color: remainingPartBackgroundColor,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Stack(
-                          alignment: Alignment.center,
-                          children: [
-                            if (ref.watch(finampSettingsProvider.showProgressOnNowPlayingBar))
-                              Positioned.fill(child: ColoredBox(color: remainingPartBackgroundColor)),
-                            AlbumImage(
+            child: Dismissible(
+              key: const Key("NowPlayingBar"),
+              direction: ref.watch(finampSettingsProvider.disableGesture)
+                  ? DismissDirection.none
+                  : DismissDirection.horizontal,
+              confirmDismiss: (direction) async {
+                FeedbackHelper.feedback(FeedbackType.light);
+                if (direction == DismissDirection.endToStart) {
+                  await audioHandler.skipToNext();
+                } else {
+                  await audioHandler.skipToPrevious(forceSkip: true);
+                }
+                return false;
+              },
+              child: Material(
+                color: barColor,
+                borderRadius: BorderRadius.circular(8.0),
+                clipBehavior: Clip.antiAlias,
+                child: SizedBox(
+                  width: MediaQuery.widthOf(context),
+                  height: miniHeight,
+                  child: Stack(
+                    children: [
+                      Row(
+                        children: [
+                          const SizedBox(width: 8),
+                          SizedBox(
+                            width: artSize,
+                            height: artSize,
+                            child: AlbumImage(
                               placeholderBuilder: (_) => const SizedBox.shrink(),
                               imageListenable: currentAlbumImageProvider,
-                              borderRadius: BorderRadius.zero,
+                              borderRadius: BorderRadius.circular(4),
                             ),
-                            if (!showPlayButtonAtEnd)
-                              AudioFadeProgressVisualizerContainer(
-                                key: const Key("AlbumArtAudioFadeProgressVisualizer"),
-                                width: albumImageSize,
-                                height: albumImageSize,
-                                borderRadius: BorderRadius.only(
-                                  topLeft: Radius.circular(12.0),
-                                  bottomLeft: Radius.circular(12.0),
-                                ),
-                                child: IconButton(
-                                  tooltip: AppLocalizations.of(context)!.togglePlaybackButtonTooltip,
-                                  onPressed: () {
-                                    FeedbackHelper.feedback(FeedbackType.light);
-                                    unawaited(audioHandler.togglePlayback());
-                                  },
-                                  color: Colors.white,
-                                  icon: PlayerButtons.buildPlayPauseIcon(ref, shadow: true),
-                                ),
-                              ),
-                          ],
-                        ),
-                        Expanded(
-                          child: Stack(
-                            children: [
-                              if (ref.watch(finampSettingsProvider.showProgressOnNowPlayingBar))
-                                Positioned.fill(
-                                  child: StreamBuilder<Duration>(
-                                    stream: AudioService.position,
-                                    initialData: audioHandler.playbackState.value.position,
-                                    builder: (context, snapshot) {
-                                      if (snapshot.hasData) {
-                                        playbackPosition = snapshot.data;
-                                        var itemLength = currentTrack.item.duration;
-                                        return FractionallySizedBox(
-                                          alignment: AlignmentDirectional.centerStart,
-                                          widthFactor: itemLength == null
-                                              ? 0
-                                              : max(0, playbackPosition!.inMilliseconds / itemLength.inMilliseconds),
-                                          child: DecoratedBox(
-                                            decoration: ShapeDecoration(
-                                              color: elapsedPartBackgroundColor,
-                                              shape: const RoundedRectangleBorder(
-                                                borderRadius: BorderRadius.only(
-                                                  topRight: Radius.circular(12),
-                                                  bottomRight: Radius.circular(12),
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                        );
-                                      } else {
-                                        return SizedBox.shrink();
-                                      }
-                                    },
-                                  ),
-                                ),
-                              Row(
-                                mainAxisSize: MainAxisSize.max,
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Expanded(
-                                    child: Container(
-                                      height: albumImageSize,
-                                      padding: const EdgeInsets.only(left: 12, right: 4),
-                                      child: Column(
-                                        mainAxisSize: MainAxisSize.min,
-                                        mainAxisAlignment: MainAxisAlignment.center,
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          OneLineMarqueeHelper(
-                                            key: ValueKey(currentTrack.item.id),
-                                            text: currentTrack.item.title,
-                                            style: TextStyle(
-                                              fontSize: 14.5,
-                                              height: 26 / 20,
-                                              color: primaryTextColor,
-                                              fontWeight: Theme.brightnessOf(context) == Brightness.light
-                                                  ? FontWeight.w500
-                                                  : FontWeight.w600,
-                                            ),
-                                          ),
-                                          const SizedBox(height: 4),
-                                          Row(
-                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                            children: [
-                                              Expanded(
-                                                child: Text(
-                                                  processArtist(currentTrack.item.artist, context),
-                                                  style: TextStyle(
-                                                    color: primaryTextColor,
-                                                    fontSize: 13,
-                                                    fontWeight: FontWeight.w400,
-                                                    overflow: TextOverflow.ellipsis,
-                                                  ),
-                                                ),
-                                              ),
-                                              StreamBuilder<Duration>(
-                                                stream: AudioService.position,
-                                                initialData: audioHandler.playbackState.value.position,
-                                                builder: (context, snapshot) {
-                                                  if (snapshot.hasData) {
-                                                    playbackPosition = snapshot.data;
-                                                    final showRemaining = Platform.isIOS || Platform.isMacOS;
-                                                    final positionFullMinutes = (playbackPosition?.inMinutes ?? 0) % 60;
-                                                    final positionFullHours = (playbackPosition?.inHours ?? 0);
-                                                    final positionSeconds = (playbackPosition?.inSeconds ?? 0) % 60;
-                                                    final durationFullHours =
-                                                        (currentTrack.item.duration?.inHours ?? 0);
-                                                    final durationFullMinutes =
-                                                        (currentTrack.item.duration?.inMinutes ?? 0) % 60;
-                                                    final durationSeconds =
-                                                        (currentTrack.item.duration?.inSeconds ?? 0) % 60;
-                                                    return Semantics.fromProperties(
-                                                      properties: SemanticsProperties(
-                                                        label:
-                                                            "${positionFullHours > 0 ? "$positionFullHours hours " : ""}${positionFullMinutes > 0 ? "$positionFullMinutes minutes " : ""}$positionSeconds seconds of ${durationFullHours > 0 ? "$durationFullHours hours " : ""}${durationFullMinutes > 0 ? "$durationFullMinutes minutes " : ""}$durationSeconds seconds",
-                                                      ),
-                                                      excludeSemantics: true,
-                                                      container: true,
-                                                      child: Row(
-                                                        children: [
-                                                          Text(
-                                                            printDuration(
-                                                              showRemaining
-                                                                  ? ((currentTrack.item.duration ?? Duration.zero) -
-                                                                        (playbackPosition ?? Duration.zero))
-                                                                  : playbackPosition,
-                                                              leadingZeroes: false,
-                                                              isRemaining: showRemaining,
-                                                            ),
-                                                            style: TextStyle(
-                                                              fontSize: 14,
-                                                              fontWeight: FontWeight.w400,
-                                                              color: primaryTextColor.withValues(alpha: 0.8),
-                                                              fontFeatures: const [
-                                                                // fixed-width digits
-                                                                FontFeature.tabularFigures(),
-                                                              ],
-                                                            ),
-                                                          ),
-                                                          if (!showRemaining) ...[
-                                                            const SizedBox(width: 2),
-                                                            Text(
-                                                              '/',
-                                                              style: TextStyle(
-                                                                color: primaryTextColor.withValues(alpha: 0.8),
-                                                                fontSize: 14,
-                                                                fontWeight: FontWeight.w400,
-                                                                fontFeatures: const [
-                                                                  // fixed-width digits
-                                                                  FontFeature.tabularFigures(),
-                                                                ],
-                                                              ),
-                                                            ),
-                                                            const SizedBox(width: 2),
-                                                            Text(
-                                                              // '3:44',
-                                                              (currentTrack.item.duration?.inHours ?? 0.0) >= 1.0
-                                                                  ? "${currentTrack.item.duration?.inHours.toString()}:${((currentTrack.item.duration?.inMinutes ?? 0) % 60).toString().padLeft(2, '0')}:${((currentTrack.item.duration?.inSeconds ?? 0) % 60).toString().padLeft(2, '0')}"
-                                                                  : "${currentTrack.item.duration?.inMinutes.toString()}:${((currentTrack.item.duration?.inSeconds ?? 0) % 60).toString().padLeft(2, '0')}",
-                                                              style: TextStyle(
-                                                                color: primaryTextColor.withValues(alpha: 0.8),
-                                                                fontSize: 14,
-                                                                fontWeight: FontWeight.w400,
-                                                                fontFeatures: const [
-                                                                  // fixed-width digits
-                                                                  FontFeature.tabularFigures(),
-                                                                ],
-                                                              ),
-                                                            ),
-                                                          ],
-                                                        ],
-                                                      ),
-                                                    );
-                                                  } else {
-                                                    return const SizedBox.shrink();
-                                                  }
-                                                },
-                                              ),
-                                            ],
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                  Padding(
-                                    padding: const EdgeInsets.only(right: 5.0),
-                                    child: Row(
-                                      mainAxisAlignment: MainAxisAlignment.end,
-                                      children: [
-                                        AddToPlaylistButton(
-                                          item: currentTrackBaseItem,
-                                          queueItem: currentTrack,
-                                          color: primaryTextColor,
-                                          size: 28,
-                                          visualDensity: const VisualDensity(horizontal: -4),
-                                        ),
-
-                                        if (showPlayButtonAtEnd)
-                                          Stack(
-                                            alignment: Alignment.center,
-                                            children: [
-                                              AudioFadeProgressVisualizerContainer(
-                                                key: const Key("AlbumArtAudioFadeProgressVisualizer"),
-                                                color: primaryTextColor.withValues(alpha: 0.5),
-                                                width: albumImageSize,
-                                                height: albumImageSize,
-                                                borderRadius: BorderRadius.circular(12.0),
-                                                child: SizedBox.shrink(),
-                                              ),
-                                              IconButton(
-                                                tooltip: AppLocalizations.of(context)!.togglePlaybackButtonTooltip,
-                                                onPressed: () {
-                                                  FeedbackHelper.feedback(FeedbackType.light);
-                                                  unawaited(audioHandler.togglePlayback());
-                                                },
-                                                color: primaryTextColor,
-                                                visualDensity: VisualDensity.compact,
-                                                icon: PlayerButtons.buildPlayPauseIcon(ref, shadow: true),
-                                              ),
-                                            ],
-                                          ),
-                                      ],
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
                           ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                OneLineMarqueeHelper(
+                                  key: ValueKey(currentTrack.item.id),
+                                  text: currentTrack.item.title,
+                                  style: const TextStyle(
+                                    fontSize: 13.5,
+                                    height: 1.3,
+                                    color: textColor,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                Text(
+                                  processArtist(currentTrack.item.artist, context),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: textColor.withValues(alpha: 0.72),
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w400,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          AddToPlaylistButton(
+                            item: currentTrackBaseItem,
+                            queueItem: currentTrack,
+                            color: textColor,
+                            size: 26,
+                            visualDensity: const VisualDensity(horizontal: -4),
+                          ),
+                          AudioFadeProgressVisualizerContainer(
+                            key: const Key("AlbumArtAudioFadeProgressVisualizer"),
+                            width: 48,
+                            height: miniHeight,
+                            borderRadius: BorderRadius.circular(8.0),
+                            child: IconButton(
+                              tooltip: AppLocalizations.of(context)!.togglePlaybackButtonTooltip,
+                              onPressed: () {
+                                FeedbackHelper.feedback(FeedbackType.light);
+                                unawaited(audioHandler.togglePlayback());
+                              },
+                              color: textColor,
+                              iconSize: 30,
+                              icon: PlayerButtons.buildPlayPauseIcon(ref, shadow: false),
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                        ],
+                      ),
+                      // thin progress line, inset like Spotify's
+                      Positioned(
+                        left: 8,
+                        right: 8,
+                        bottom: 0,
+                        height: 2,
+                        child: StreamBuilder<Duration>(
+                          stream: AudioService.position,
+                          initialData: audioHandler.playbackState.value.position,
+                          builder: (context, snapshot) {
+                            playbackPosition = snapshot.data;
+                            final itemLength = currentTrack.item.duration;
+                            final progress = (itemLength == null || itemLength.inMilliseconds == 0)
+                                ? 0.0
+                                : (playbackPosition?.inMilliseconds ?? 0) / itemLength.inMilliseconds;
+                            return ClipRRect(
+                              borderRadius: BorderRadius.circular(1),
+                              child: LinearProgressIndicator(
+                                value: progress.clamp(0.0, 1.0),
+                                minHeight: 2,
+                                color: textColor,
+                                backgroundColor: textColor.withValues(alpha: 0.25),
+                              ),
+                            );
+                          },
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -529,6 +359,7 @@ class NowPlayingBar extends ConsumerWidget {
         // The now playing bar must be enclosed in a SafeArea at all times so that the enclosing scaffold properly adds
         // bottom padding, even if the now playing bar itself is empty.
         child: SafeArea(
+          bottom: safeAreaBottom,
           // use consumer to obtain ref of correct (player screen theme) ProviderContainer
           child: Consumer(
             builder: (context, ref, child) {
