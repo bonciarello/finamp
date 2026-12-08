@@ -1,0 +1,12 @@
+# Green Spotify-style launcher icon of this fork (Android only).
+# Regenerate with: dart run flutter_launcher_icons -f launcher_icons_spotify.yaml
+# Note: move flutter_launcher_icons-white-notification.yaml away while running it, otherwise the tool
+# switches to "flavor" mode; then restore the plain adaptive-icon XML (no inset) and keep the
+# PNG foreground (there is no drawable-v24 vector any more).
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: "assets/icon/icon_spotify_combined.png"
+  adaptive_icon_foreground: "assets/icon/icon_spotify_foreground.png"
+  adaptive_icon_background: "#000000"
+  adaptive_icon_monochrome: "assets/icon/icon_spotify_foreground.png"

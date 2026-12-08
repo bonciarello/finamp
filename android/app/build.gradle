@@ -60,7 +60,14 @@ android {
     }
     buildTypes {
         release {
-            signingConfig signingConfigs.release
+            // Without a release keystore (key.properties), sign with the debug key so the
+            // release build can still be installed for testing.
+            signingConfig keystoreProperties['storeFile'] ? signingConfigs.release : signingConfigs.debug
+            // Optional suffix to install this build next to the official Finamp:
+            //   ./gradlew assembleRelease -PfinampIdSuffix=.spotify
+            if (project.hasProperty('finampIdSuffix')) {
+                applicationIdSuffix project.property('finampIdSuffix')
+            }
             resValue "string", "app_name", "Finamp"
             // shrinkResources false
             // minifyEnabled false
