@@ -215,17 +215,12 @@ class ItemCollectionListTile extends ConsumerWidget {
               ),
               alignment: PlaceholderAlignment.middle,
             ),
-          WidgetSpan(
-            child: Padding(
-              padding: const EdgeInsets.only(right: 2.0),
-              child: Transform.translate(
-                offset: isOnDesktop ? Offset(-1.5, 1.7) : Offset(-1.5, 0.4),
-                child: downloadedIndicator,
-              ),
+          // Spotify's green arrow once the whole item is downloaded (green ring while downloading)
+          if (downloadedIndicator.isVisible(ref))
+            WidgetSpan(
+              child: Padding(padding: const EdgeInsets.only(right: 6.0), child: downloadedIndicator),
+              alignment: PlaceholderAlignment.middle,
             ),
-            alignment: PlaceholderAlignment.baseline,
-            baseline: TextBaseline.alphabetic,
-          ),
           if (item.isExplicit)
             WidgetSpan(
               child: Padding(
@@ -238,8 +233,7 @@ class ItemCollectionListTile extends ConsumerWidget {
               alignment: PlaceholderAlignment.baseline,
               baseline: TextBaseline.alphabetic,
             ),
-          if (downloadedIndicator.isVisible(ref) || item.isExplicit)
-            WidgetSpan(child: SizedBox(width: (additionalInfo != null) ? 5.0 : 2.0)),
+          if (item.isExplicit) WidgetSpan(child: SizedBox(width: (additionalInfo != null) ? 5.0 : 2.0)),
           if (additionalInfo != null) ...[
             if (additionalInfoIcon != null) additionalInfoIcon,
             additionalInfo,
