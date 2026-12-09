@@ -57,11 +57,14 @@ class _HomeScreenContentState extends ConsumerState<HomeScreenContent>
   void initState() {
     super.initState();
     _musicScreenRefreshSubscription = musicScreenRefreshStream.stream.listen((_) => _refresh());
+    // a new Home list starts at the top (e.g. coming back from Search), so no header fade yet
+    spotifyHomeHeaderFade.value = 0;
   }
 
   @override
   void dispose() {
     _musicScreenRefreshSubscription?.cancel();
+    spotifyHomeHeaderFade.value = 0;
     super.dispose();
   }
 
