@@ -8,6 +8,7 @@ import 'package:audio_service/audio_service.dart';
 import 'package:background_downloader/background_downloader.dart';
 import 'package:collection/collection.dart';
 import 'package:finamp/color_schemes.g.dart';
+import 'package:finamp/components/spotify_wide_shell.dart';
 import 'package:finamp/spotify_theme.dart';
 import 'package:finamp/components/Buttons/cta_medium.dart';
 import 'package:finamp/gen/assets.gen.dart';
@@ -1074,8 +1075,10 @@ class FinampApp extends ConsumerWidget {
         //ShowAllScreen.routeName: (context) => const ShowAllScreen(),
       },
       initialRoute: SplashScreen.routeName,
-      navigatorObservers: [SplitScreenNavigatorObserver(), KeepScreenOnObserver()],
-      builder: buildPlayerSplitScreenScaffold,
+      navigatorObservers: [SplitScreenNavigatorObserver(), KeepScreenOnObserver(), SpotifyPlayerRouteObserver()],
+      // Spotify-style: large screens get a side navigation column (SpotifyWideShell) and the
+      // full-screen player, instead of Finamp's split-screen player.
+      builder: (context, child) => SpotifyWideShell(child: child!),
       // Spotify-style fork: a single dark theme regardless of the system setting.
       theme: buildSpotifyTheme(pageTransitionsTheme: transitionBuilder, amoled: amoledTheme),
       darkTheme: buildSpotifyTheme(pageTransitionsTheme: transitionBuilder, amoled: amoledTheme),

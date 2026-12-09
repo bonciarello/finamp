@@ -1,3 +1,4 @@
+import 'package:finamp/components/spotify_download_button.dart';
 import 'package:finamp/extensions/localizations.dart';
 import 'package:finamp/models/finamp_models.dart';
 import 'package:finamp/models/jellyfin_models.dart';
@@ -66,6 +67,11 @@ class SpotifyLikedSongsTile extends StatelessWidget {
                   ),
                 ],
               ),
+            ),
+            // Spotify lets you download Liked Songs: Finamp's "favorites" collection
+            SpotifyDownloadButton(
+              size: 24,
+              stub: DownloadStub.fromFinampCollection(FinampCollection(type: FinampCollectionType.favorites)),
             ),
           ],
         ),

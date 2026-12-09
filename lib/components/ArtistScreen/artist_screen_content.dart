@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:finamp/components/AlbumScreen/download_button.dart';
 import 'package:finamp/components/ArtistScreen/artist_screen_content_flexible_space_bar.dart';
 import 'package:finamp/components/MusicScreen/item_wrapper.dart';
 import 'package:finamp/components/MusicScreen/sort_and_filter_row.dart';
@@ -21,6 +20,9 @@ import 'package:finamp/services/music_screen_provider.dart';
 import 'package:finamp/components/collapsed_only_title.dart';
 import 'package:finamp/extensions/localizations.dart';
 import 'package:finamp/components/spotify_skeleton.dart';
+import 'package:finamp/components/spotify_download_button.dart';
+import 'package:finamp/spotify_theme.dart';
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:get_it/get_it.dart';
@@ -281,34 +283,31 @@ class _ArtistScreenContentState extends ConsumerState<ArtistScreenContent> {
                   : (albumArtistAlbums.toList()..sort((a, b) => (b.premiereDate ?? '').compareTo(a.premiereDate ?? '')))
                         .first,
               controller: controller,
-            ),
-            // the "Follow" pill in the header replaces the favorite heart
-            actions: [
-              if (!isLoading)
-                DownloadButton(
-                  item: DownloadStub.fromFinampCollection(
-                    FinampCollection(
-                      type: FinampCollectionType.collectionWithLibraryFilter,
-                      library: library,
-                      item: widget.parent,
+              leadingActions: [
+                if (!isLoading)
+                  SpotifyDownloadButton(
+                    stub: DownloadStub.fromFinampCollection(
+                      FinampCollection(
+                        type: FinampCollectionType.collectionWithLibraryFilter,
+                        library: library,
+                        item: widget.parent,
+                      ),
                     ),
+                    childrenCount: downloadChildCount,
+                    disabled: disableDownloads,
+                    disabledMessage: disableDownloads
+                        ? AppLocalizations.of(context)!.downloadButtonDisabledGenreFilterTooltip
+                        : null,
                   ),
-                  childrenCount: downloadChildCount,
-                  // Includes guest appearances without enumerating track DTOs or
-                  // counting tracks twice through their album and direct link.
-                  getDownloadSizeTrackCount: () => ref.read(trackCountProvider.future),
-                  downloadDisabled: disableDownloads,
-                  customTooltip: disableDownloads
-                      ? AppLocalizations.of(context)!.downloadButtonDisabledGenreFilterTooltip
-                      : null,
+                IconButton(
+                  tooltip: AppLocalizations.of(context)!.menuButtonLabel,
+                  icon: const Icon(TablerIcons.dots_vertical, color: SpotifyColors.textSecondary, size: 26),
+                  onPressed: () => openItemMenu(context: context, item: widget.parent),
                 ),
-              IconButton(
-                icon: const Icon(Icons.more_vert),
-                onPressed: () {
-                  openItemMenu(context: context, item: widget.parent);
-                },
-              ),
-            ],
+              ],
+            ),
+            // Spotify: follow, download and menu live in the header, not in the app bar
+            actions: const [],
           ),
           if (!isLoading)
             ...artistItemSectionsOrder.map((type) {

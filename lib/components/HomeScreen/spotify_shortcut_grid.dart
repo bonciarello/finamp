@@ -167,21 +167,27 @@ class SpotifyShortcutGrid extends ConsumerWidget {
       return async.isLoading ? const SpotifyShortcutGridSkeleton() : const SizedBox.shrink();
     }
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
-      child: GridView.builder(
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        padding: EdgeInsets.zero,
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2,
-          mainAxisSpacing: 8,
-          crossAxisSpacing: 8,
-          mainAxisExtent: 56,
-        ),
-        itemCount: items.length,
-        itemBuilder: (context, index) => _ShortcutTile(item: items[index]),
-      ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // 2 columns on phones, up to 4 on large screens (like Spotify)
+        final columns = (constraints.maxWidth / 165).floor().clamp(2, 4);
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+          child: GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            padding: EdgeInsets.zero,
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: columns,
+              mainAxisSpacing: 8,
+              crossAxisSpacing: 8,
+              mainAxisExtent: 56,
+            ),
+            itemCount: items.length,
+            itemBuilder: (context, index) => _ShortcutTile(item: items[index]),
+          ),
+        );
+      },
     );
   }
 }

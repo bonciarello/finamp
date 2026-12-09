@@ -3750,5 +3750,14 @@
     "recentSearches": "Ricerche recenti",
     "clearRecentSearches": "Cancella ricerche recenti",
     "searchEmptyTitle": "Ascolta ciò che ami",
-    "searchEmptySubtitle": "Cerca artisti, brani, album e playlist."
+    "searchEmptySubtitle": "Cerca artisti, brani, album e playlist.",
+    "spotifyDownload": "Scarica",
+    "spotifyDownloading": "Download in corso…",
+    "spotifyDownloaded": "Scaricato",
+    "spotifyDownloadedViaParent": "Scaricato insieme a un altro elemento",
+    "spotifyRemoveDownloadTitle": "Rimuovere dai download?",
+    "spotifyRemoveDownloadBody": "Non potrai più ascoltarlo offline.",
+    "spotifyRemove": "Rimuovi",
+    "spotifyDownloadedFilter": "Scaricati",
+    "spotifyNothingPlaying": "Niente in riproduzione"
 }

@@ -32,8 +32,9 @@ ColorScheme spotifyColorScheme() => const ColorScheme(
   brightness: Brightness.dark,
   primary: SpotifyColors.green,
   onPrimary: Colors.black,
-  primaryContainer: SpotifyColors.green,
-  onPrimaryContainer: Colors.black,
+  // Spotify keeps menus and inputs neutral grey; green is only for accents
+  primaryContainer: SpotifyColors.highlight,
+  onPrimaryContainer: SpotifyColors.textPrimary,
   secondary: SpotifyColors.textPrimary,
   onSecondary: Colors.black,
   secondaryContainer: SpotifyColors.card,
@@ -251,7 +252,8 @@ ThemeData buildSpotifyTheme({PageTransitionsTheme? pageTransitionsTheme, bool am
       surfaceTintColor: Colors.transparent,
       modalBackgroundColor: SpotifyColors.card,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(12))),
-      showDragHandle: true,
+      // Finamp's sheets draw their own handle
+      showDragHandle: false,
       dragHandleColor: SpotifyColors.textSubdued,
     ),
     dialogTheme: DialogThemeData(

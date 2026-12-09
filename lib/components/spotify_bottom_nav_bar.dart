@@ -2,6 +2,7 @@ import 'package:finamp/components/now_playing_bar.dart';
 import 'package:finamp/extensions/localizations.dart';
 import 'package:finamp/screens/music_screen.dart';
 import 'package:finamp/spotify_theme.dart';
+import 'package:finamp/components/spotify_wide_shell.dart';
 import 'package:flutter/material.dart';
 import 'package:finamp/components/AddToPlaylistScreen/new_playlist_dialog.dart';
 import 'package:finamp/components/global_snackbar.dart';
@@ -48,6 +49,8 @@ class SpotifyBottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // large screens: navigation and mini player live in the side column
+    if (SpotifyWideScope.of(context)) return const SizedBox.shrink();
     final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
 
     return DecoratedBox(

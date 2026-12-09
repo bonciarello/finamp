@@ -96,3 +96,27 @@ class SpotifyFollowButton extends ConsumerWidget {
     );
   }
 }
+
+/// Spotify-style "save to library" toggle: outlined "+" circle, green check once saved
+/// (backed by Jellyfin favorites).
+class SpotifySaveButton extends ConsumerWidget {
+  const SpotifySaveButton({super.key, required this.item, this.size = 28});
+
+  final BaseItemDto item;
+  final double size;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isFav = ref.watch(isFavoriteProvider(item));
+    final isOffline = ref.watch(finampSettingsProvider.isOffline);
+    return IconButton(
+      tooltip: AppLocalizations.of(context)!.favorite,
+      icon: Icon(
+        isFav ? TablerIcons.circle_check_filled : TablerIcons.circle_plus,
+        size: size,
+        color: isFav ? SpotifyColors.green : SpotifyColors.textSecondary,
+      ),
+      onPressed: isOffline ? null : () => ref.read(isFavoriteProvider(item).notifier).updateFavorite(!isFav),
+    );
+  }
+}

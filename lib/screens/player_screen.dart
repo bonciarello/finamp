@@ -381,22 +381,27 @@ class _PlayerScreenContent extends ConsumerWidget {
                               SizedBox(
                                 width: controller.controlsSize.width,
                                 height: controller.controlsSize.height,
-                                child: Column(
-                                  children: [
-                                    const Spacer(flex: 4),
-                                    TrackNameContent(controller),
-                                    const Spacer(flex: 4),
-                                    ControlArea(controller),
-                                    if (controller.shouldShow(PlayerHideable.bottomActions)) const Spacer(flex: 10),
-                                    if (controller.shouldShow(PlayerHideable.bottomActions))
-                                      _buildBottomActions(
-                                        context,
-                                        controller,
-                                        isLyricsLoading: isLyricsLoading,
-                                        isLyricsAvailable: isLyricsAvailable,
-                                      ),
-                                    const Spacer(flex: 4),
-                                  ],
+                                // controls no longer carry inner padding (portrait aligns them to the cover);
+                                // keep a margin here so edge buttons stay on screen
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                                  child: Column(
+                                    children: [
+                                      const Spacer(flex: 4),
+                                      TrackNameContent(controller),
+                                      const Spacer(flex: 4),
+                                      ControlArea(controller),
+                                      if (controller.shouldShow(PlayerHideable.bottomActions)) const Spacer(flex: 10),
+                                      if (controller.shouldShow(PlayerHideable.bottomActions))
+                                        _buildBottomActions(
+                                          context,
+                                          controller,
+                                          isLyricsLoading: isLyricsLoading,
+                                          isLyricsAvailable: isLyricsAvailable,
+                                        ),
+                                      const Spacer(flex: 4),
+                                    ],
+                                  ),
                                 ),
                               ),
                               const Spacer(),

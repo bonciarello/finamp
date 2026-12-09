@@ -35,7 +35,11 @@ class ArtistScreenContentFlexibleSpaceBar extends ConsumerWidget {
     required this.albumCount,
     required this.controller,
     this.fallbackImageItem,
+    this.leadingActions = const [],
   });
+
+  /// Extra Spotify-style action icons next to the Follow pill (download, menu).
+  final List<Widget> leadingActions;
 
   /// Shown instead of the artist photo when the artist has none.
   final BaseItemDto? fallbackImageItem;
@@ -150,6 +154,8 @@ class ArtistScreenContentFlexibleSpaceBar extends ConsumerWidget {
                   child: Row(
                     children: [
                       SpotifyFollowButton(item: parentItem),
+                      const SizedBox(width: 4),
+                      ...leadingActions,
                       const Spacer(),
                       IconButton(
                         tooltip: context.l10n.shuffleButtonLabel,

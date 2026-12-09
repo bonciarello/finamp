@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:finamp/components/AlbumScreen/album_screen_content_flexible_space_bar.dart';
-import 'package:finamp/components/AlbumScreen/download_button.dart';
 import 'package:finamp/components/AlbumScreen/playlist_edit_button.dart';
 import 'package:finamp/components/AlbumScreen/track_list_tile.dart';
 import 'package:finamp/components/MusicScreen/item_wrapper.dart';
@@ -22,6 +21,8 @@ import 'package:finamp/services/finamp_settings_helper.dart';
 import 'package:finamp/services/permission_providers.dart';
 import 'package:finamp/services/queue_service.dart';
 import 'package:finamp/components/spotify_skeleton.dart';
+import 'package:finamp/components/spotify_download_button.dart';
+import 'package:finamp/spotify_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
@@ -123,25 +124,29 @@ class _AlbumScreenContentState extends ConsumerState<AlbumScreenContent> {
         SliverLayoutBuilder(
           builder: (context, constraints) {
             final maxActions = constraints.crossAxisExtent ~/ 48.0;
+            // Spotify: only playlist editing stays in the app bar; save, download and the
+            // menu live in the header's action row.
             final actions = [
               if (maxActions >= 9 &&
                   parentIsPlaylist &&
                   !ref.watch(finampSettingsProvider.isOffline) &&
                   ref.watch(canEditPlaylistProvider(widget.parent)))
                 PlaylistEditButton(playlist: widget.parent),
-              FavoriteButton(item: widget.parent, visualDensity: VisualDensity.standard),
-              if (maxActions >= 8 && !isLoading)
-                DownloadButton(
-                  item: downloadStub,
-                  children: displayChildren,
-                  downloadDisabled: disableDownloads,
-                  customTooltip: disableDownloads ? context.l10n.downloadButtonDisabledGenreFilterTooltip : null,
+            ];
+            final headerActions = <Widget>[
+              SpotifySaveButton(item: widget.parent),
+              if (!isLoading)
+                SpotifyDownloadButton(
+                  stub: downloadStub,
+                  childrenCount: displayChildren.length,
+                  trackCount: displayChildren.length,
+                  disabled: disableDownloads,
+                  disabledMessage: disableDownloads ? context.l10n.downloadButtonDisabledGenreFilterTooltip : null,
                 ),
               IconButton(
-                icon: const Icon(Icons.more_vert),
-                onPressed: () {
-                  openItemMenu(context: context, item: widget.parent);
-                },
+                tooltip: context.l10n.menuButtonLabel,
+                icon: const Icon(TablerIcons.dots_vertical, color: SpotifyColors.textSecondary, size: 26),
+                onPressed: () => openItemMenu(context: context, item: widget.parent),
               ),
             ];
 
@@ -149,7 +154,7 @@ class _AlbumScreenContentState extends ConsumerState<AlbumScreenContent> {
               title: CollapsedOnlyTitle(text: widget.parent.name ?? context.l10n.unknownName),
               expandedHeight:
                   kToolbarHeight +
-                  AlbumScreenContentFlexibleSpaceBar.headerContentHeight +
+                  AlbumScreenContentFlexibleSpaceBar.headerContentHeight(isPlaylist: parentIsPlaylist) +
                   12 +
                   (parentIsPlaylist ? SortAndFilterRow.height + 10 : 0),
               // collapsedHeight: kToolbarHeight + 125 + 80,
@@ -161,6 +166,7 @@ class _AlbumScreenContentState extends ConsumerState<AlbumScreenContent> {
                 parentItem: widget.parent,
                 items: isLoading ? null : queueChildren,
                 controller: sortAndFilterController,
+                leadingActions: headerActions,
               ),
               actions: actions,
             );

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:finamp/components/spotify_bottom_nav_bar.dart';
 import 'package:finamp/spotify_theme.dart';
 import 'package:finamp/components/MusicScreen/item_wrapper.dart';
 import 'package:finamp/components/finamp_app_bar_back_button.dart';
@@ -413,6 +414,14 @@ class FinampMusicScreenHeader extends ConsumerWidget implements PreferredSizeWid
                           onSearch!();
                         }
                       },
+                    ),
+                  // Spotify's library header has a "+" to create a playlist
+                  if (singleTabConfig == null)
+                    IconButtonWithSemantics(
+                      label: context.l10n.navCreate,
+                      icon: TablerIcons.plus,
+                      iconSize: 28.0,
+                      onPressed: () => showSpotifyCreateSheet(context),
                     ),
                   if (singleTabConfig?.base case CollectionHomeSection collection)
                     IconButtonWithSemantics(

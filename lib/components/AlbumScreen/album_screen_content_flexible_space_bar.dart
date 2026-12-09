@@ -33,15 +33,21 @@ class AlbumScreenContentFlexibleSpaceBar extends ConsumerWidget {
     required this.parentItem,
     required this.items,
     required this.controller,
+    this.leadingActions = const [],
   });
 
+  /// Spotify-style action icons left of shuffle/play (save, download, menu).
+  final List<Widget> leadingActions;
   final BaseItemDto parentItem;
   final List<BaseItemDto>? items;
   final SortAndFilterController controller;
 
   static const double artSize = 230;
-  // artwork + gap + title + info + gap
-  static const double headerContentHeight = artSize + 16 + 33 + 2 + 18 + 6 + 60;
+  static const double _artistRowHeight = 30;
+
+  /// artwork + gap + title + (artists) + meta line + gap + actions row
+  static double headerContentHeight({required bool isPlaylist}) =>
+      artSize + 16 + 33 + (isPlaylist ? 0 : _artistRowHeight) + 2 + 18 + 6 + 60;
 
   Future<void> _play(FinampPlaybackOrder order) => GetIt.instance<QueueService>().startPlayback(
     items: items!,
@@ -120,6 +126,20 @@ class AlbumScreenContentFlexibleSpaceBar extends ConsumerWidget {
                       color: Colors.white,
                     ),
                   ),
+                  // Spotify: artist (with picture) under the title, then the grey meta line
+                  if (!isPlaylist)
+                    SizedBox(
+                      height: AlbumScreenContentFlexibleSpaceBar._artistRowHeight,
+                      child: Transform.translate(
+                        offset: const Offset(-6, 0),
+                        child: ArtistChips(
+                          baseItem: parentItem,
+                          artistType: ArtistType.albumArtist,
+                          backgroundColor: Colors.transparent,
+                          color: SpotifyColors.textPrimary,
+                        ),
+                      ),
+                    ),
                   const SizedBox(height: 2),
                   Text(
                     _metaLine(context),
@@ -132,19 +152,12 @@ class AlbumScreenContentFlexibleSpaceBar extends ConsumerWidget {
                     height: 60,
                     child: Row(
                       children: [
-                        Expanded(
-                          child: isPlaylist
-                              ? const SizedBox.shrink()
-                              : Align(
-                                  alignment: Alignment.centerLeft,
-                                  child: ArtistChips(
-                                    baseItem: parentItem,
-                                    artistType: ArtistType.albumArtist,
-                                    backgroundColor: Colors.transparent,
-                                    color: SpotifyColors.textPrimary,
-                                  ),
-                                ),
+                        // icons start on the text edge (IconButton glyphs sit 8–12dp inside)
+                        Transform.translate(
+                          offset: const Offset(-10, 0),
+                          child: Row(mainAxisSize: MainAxisSize.min, children: leadingActions),
                         ),
+                        const Spacer(),
                         IconButton(
                           tooltip: context.l10n.shuffleAll,
                           iconSize: 28,

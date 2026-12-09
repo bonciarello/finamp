@@ -14,6 +14,8 @@ import 'package:finamp/screens/music_screen.dart';
 import 'package:finamp/services/finamp_user_helper.dart';
 import 'package:finamp/services/genre_screen_provider.dart';
 import 'package:finamp/components/spotify_skeleton.dart';
+import 'package:finamp/components/spotify_download_button.dart';
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:get_it/get_it.dart';
@@ -23,7 +25,6 @@ import '../../models/finamp_models.dart';
 import '../../models/jellyfin_models.dart';
 import '../../services/finamp_settings_helper.dart';
 import '../../services/jellyfin_api_helper.dart';
-import '../AlbumScreen/download_button.dart';
 import '../MusicScreen/sort_and_filter_row.dart';
 import '../padded_custom_scrollview.dart';
 
@@ -209,10 +210,12 @@ class _GenreScreenContentState extends ConsumerState<GenreScreenContent> {
           centerTitle: false,
           leading: FinampAppBarBackButton(),
           actions: [
-            FavoriteButton(item: widget.parent),
+            // Spotify-style save and download toggles
+            SpotifySaveButton(item: widget.parent, size: 26),
             if (!isLoading)
-              DownloadButton(
-                item: DownloadStub.fromFinampCollection(
+              SpotifyDownloadButton(
+                size: 26,
+                stub: DownloadStub.fromFinampCollection(
                   FinampCollection(
                     type: FinampCollectionType.collectionWithLibraryFilter,
                     library: library,
@@ -222,7 +225,7 @@ class _GenreScreenContentState extends ConsumerState<GenreScreenContent> {
                 childrenCount: albumCount,
               ),
             IconButton(
-              icon: const Icon(Icons.more_vert),
+              icon: const Icon(TablerIcons.dots_vertical),
               onPressed: () {
                 openItemMenu(context: context, item: widget.parent);
               },
