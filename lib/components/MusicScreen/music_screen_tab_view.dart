@@ -8,7 +8,6 @@ import 'package:finamp/components/MusicScreen/item_card.dart';
 import 'package:finamp/components/QueueRestoreScreen/queue_restore_tile.dart';
 import 'package:finamp/l10n/app_localizations.dart';
 import 'package:finamp/models/music_models.dart';
-import 'package:finamp/components/MusicScreen/spotify_liked_songs_tile.dart';
 import 'package:finamp/services/item_by_id_provider.dart';
 import 'package:finamp/services/spotify_pinned_favorites.dart';
 import 'package:flutter/material.dart';
@@ -318,8 +317,6 @@ class _MusicScreenTabViewState extends ConsumerState<MusicScreenTabView>
         : const <BaseItemDto>[];
     final pagingState = _visibleState(pinned);
     final pinnedRows = <Widget>[
-      // Spotify pins "Liked Songs" at the top of the playlists
-      if (_showPinned && widget.contentType == ContentType.playlists) const SpotifyLikedSongsTile(),
       for (final item in pinned)
         SpotifyPinnedScope(
           child: BaseItemDtoType.fromItem(item) == BaseItemDtoType.track
