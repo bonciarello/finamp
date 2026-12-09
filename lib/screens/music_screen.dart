@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:finamp/components/MusicScreen/spotify_liked_songs_tile.dart';
 import 'package:finamp/components/spotify_bottom_nav_bar.dart';
 import 'package:finamp/components/spotify_search_page.dart';
+import 'package:finamp/spotify_theme.dart';
 import 'package:finamp/extensions/localizations.dart';
 import 'package:finamp/components/HomeScreen/finamp_music_screen_header.dart';
 import 'package:finamp/components/HomeScreen/home_screen_content.dart';
@@ -316,15 +317,14 @@ class _MusicScreenState extends ConsumerState<MusicScreen> with TickerProviderSt
         appBar: showSearchPage && !isSearching
             ? AppBar(
                 automaticallyImplyLeading: false,
-                titleSpacing: 16,
+                // same row as Home and Your Library, so the profile picture does not move
+                toolbarHeight: spotifyTopRowHeight,
+                titleSpacing: spotifyTopRowAvatarInset,
                 title: Row(
                   children: [
-                    const SpotifyProfileAvatar(),
-                    const SizedBox(width: 12),
-                    Text(
-                      context.l10n.navSearch,
-                      style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, letterSpacing: -0.5),
-                    ),
+                    const SpotifyProfileAvatar(size: spotifyTopRowAvatarSize),
+                    const SizedBox(width: spotifyTopRowTitleGap),
+                    Text(context.l10n.navSearch, style: spotifyTopRowTitleStyle),
                   ],
                 ),
               )

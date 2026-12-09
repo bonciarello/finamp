@@ -14,6 +14,14 @@ const double spotifyRowSidePadding = 12;
 const double spotifyRowArtworkSize = 64;
 const double spotifyRowHeight = spotifyRowArtworkSize + 16;
 
+/// Top row shared by Home, Search and Your Library: same height, same profile picture position,
+/// same title style.
+const double spotifyTopRowHeight = 52;
+const double spotifyTopRowAvatarInset = 14;
+const double spotifyTopRowAvatarSize = 34;
+const double spotifyTopRowTitleGap = 12;
+const TextStyle spotifyTopRowTitleStyle = TextStyle(fontSize: 24, fontWeight: FontWeight.w800, letterSpacing: -0.5);
+
 class SpotifyColors {
   SpotifyColors._();
 

@@ -66,7 +66,11 @@ class FinampMusicScreenHeader extends ConsumerWidget implements PreferredSizeWid
 
   bool get backButtonInsteadOfTabs => singleTabConfig != null;
 
-  static const double _homeRowHeight = 52.0;
+  /// Height of the top row (profile picture + chips or title). Home, Search and Your Library share it,
+  /// so the profile picture stays in exactly the same place on all three.
+  static const double _homeRowHeight = spotifyTopRowHeight;
+
+  double get _libraryRowHeight => backButtonInsteadOfTabs ? _upperToolbarHeight : _homeRowHeight;
 
   bool get _isHomeRow =>
       !isSearching &&
@@ -79,7 +83,7 @@ class FinampMusicScreenHeader extends ConsumerWidget implements PreferredSizeWid
   Size get preferredSize => Size.fromHeight(
     (_isHomeRow
             ? _homeRowHeight
-            : _upperToolbarHeight +
+            : _libraryRowHeight +
                   ((Platform.isLinux || Platform.isWindows || Platform.isMacOS) ? 12.0 : 0) +
                   (backButtonInsteadOfTabs ? 0 : 42)) +
         // We cannot make this reactive ourselves because it is the surrounding scaffold that needs to rebuild, not
@@ -337,7 +341,7 @@ class FinampMusicScreenHeader extends ConsumerWidget implements PreferredSizeWid
                   height: _homeRowHeight,
                   child: Row(
                     children: [
-                      const SizedBox(width: 12.0),
+                      const SizedBox(width: spotifyTopRowAvatarInset - 2.0),
                       avatarButton,
                       const SizedBox(width: 4.0),
                       Expanded(child: tabBar),
@@ -358,163 +362,170 @@ class FinampMusicScreenHeader extends ConsumerWidget implements PreferredSizeWid
         SafeArea(
           child: Padding(
             padding: EdgeInsets.only(
-              left: 14.0,
+              left: backButtonInsteadOfTabs ? 14.0 : spotifyTopRowAvatarInset - 2.0,
               right: 6.0,
               top: (Platform.isLinux || Platform.isWindows || Platform.isMacOS) ? 9.0 : 0.0,
             ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              mainAxisSize: MainAxisSize.max,
-              children: [
-                if (backButtonInsteadOfTabs)
-                  SizedBox(width: _upperToolbarHeight + 6, height: _upperToolbarHeight, child: FinampAppBarBackButton())
-                else
-                  avatarButton,
-                const SizedBox(width: 9.0),
-                if (isSearching) ...[
-                  Expanded(
-                    child: TextField(
-                      controller: textEditingController,
-                      autocorrect: false, // avoid autocorrect
-                      enableSuggestions: true, // keep suggestions which can be manually selected
-                      autofocus: true,
-                      keyboardType: TextInputType.text,
-                      textInputAction: TextInputAction.search,
-                      onChanged: (value) {
-                        if (debounce?.isActive ?? false) debounce!.cancel();
-                        debounce = Timer(const Duration(milliseconds: 400), () {
-                          onUpdateSearchQuery?.call(value);
-                        });
-                      },
-                      onSubmitted: (value) => onUpdateSearchQuery?.call(value),
-                      decoration: InputDecoration(
-                        border: InputBorder.none,
-                        hintText: MaterialLocalizations.of(context).searchFieldLabel,
-                        contentPadding: EdgeInsets.only(left: 4.0, top: 8.0, bottom: 8.0),
-                        isDense: true,
+            child: SizedBox(
+              height: _libraryRowHeight,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                mainAxisSize: MainAxisSize.max,
+                children: [
+                  if (backButtonInsteadOfTabs)
+                    SizedBox(
+                      width: _upperToolbarHeight + 6,
+                      height: _upperToolbarHeight,
+                      child: FinampAppBarBackButton(),
+                    )
+                  else
+                    avatarButton,
+                  SizedBox(width: backButtonInsteadOfTabs ? 9.0 : spotifyTopRowTitleGap - 2.0),
+                  if (isSearching) ...[
+                    Expanded(
+                      child: TextField(
+                        controller: textEditingController,
+                        autocorrect: false, // avoid autocorrect
+                        enableSuggestions: true, // keep suggestions which can be manually selected
+                        autofocus: true,
+                        keyboardType: TextInputType.text,
+                        textInputAction: TextInputAction.search,
+                        onChanged: (value) {
+                          if (debounce?.isActive ?? false) debounce!.cancel();
+                          debounce = Timer(const Duration(milliseconds: 400), () {
+                            onUpdateSearchQuery?.call(value);
+                          });
+                        },
+                        onSubmitted: (value) => onUpdateSearchQuery?.call(value),
+                        decoration: InputDecoration(
+                          border: InputBorder.none,
+                          hintText: MaterialLocalizations.of(context).searchFieldLabel,
+                          contentPadding: EdgeInsets.only(left: 4.0, top: 8.0, bottom: 8.0),
+                          isDense: true,
+                        ),
                       ),
                     ),
-                  ),
-                  IconButtonWithSemantics(
-                    icon: TablerIcons.x,
-                    label: AppLocalizations.of(context)!.clear,
-                    onPressed: () {
-                      onStopSearch?.call();
-                    },
-                    visualDensity: VisualDensity(horizontal: 0, vertical: -4),
-                  ),
-                ] else ...[
-                  Expanded(
-                    child: GestureDetector(
-                      onTap: openMenu,
-                      child: FutureBuilder(
-                        future: PackageInfo.fromPlatform(),
-                        builder: (context, asyncSnapshot) {
-                          final onHome =
-                              tabController != null &&
-                              tabController!.index < sortedTabs.length &&
-                              sortedTabs[tabController!.index] == ContentType.home;
-                          // Spotify: no title on Home, "Your Library" elsewhere.
-                          return Text(
-                            singleTabConfig?.getTitle(context.l10n) ?? (onHome ? "" : context.l10n.navYourLibrary),
-                            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: -0.4),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          );
+                    IconButtonWithSemantics(
+                      icon: TablerIcons.x,
+                      label: AppLocalizations.of(context)!.clear,
+                      onPressed: () {
+                        onStopSearch?.call();
+                      },
+                      visualDensity: VisualDensity(horizontal: 0, vertical: -4),
+                    ),
+                  ] else ...[
+                    Expanded(
+                      child: GestureDetector(
+                        onTap: openMenu,
+                        child: FutureBuilder(
+                          future: PackageInfo.fromPlatform(),
+                          builder: (context, asyncSnapshot) {
+                            final onHome =
+                                tabController != null &&
+                                tabController!.index < sortedTabs.length &&
+                                sortedTabs[tabController!.index] == ContentType.home;
+                            // Spotify: no title on Home, "Your Library" elsewhere.
+                            return Text(
+                              singleTabConfig?.getTitle(context.l10n) ?? (onHome ? "" : context.l10n.navYourLibrary),
+                              style: spotifyTopRowTitleStyle,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            );
+                          },
+                        ),
+                      ),
+                    ),
+                    if (!Platform.isIOS && !Platform.isAndroid)
+                      IconButtonWithSemantics(
+                        label: context.l10n.refresh,
+                        icon: TablerIcons.refresh,
+                        iconSize: 28.0,
+                        onPressed: () {
+                          refreshTab();
                         },
                       ),
-                    ),
+                    if (singleTabConfig == null || singleTabConfig?.base is TabsHomeSection)
+                      IconButtonWithSemantics(
+                        label: context.l10n.search,
+                        icon: TablerIcons.search,
+                        iconSize: 28.0,
+                        onPressed: () {
+                          if (onSearch != null) {
+                            onSearch!();
+                          }
+                        },
+                      ),
+                    // download everything in the current music library at once
+                    if (singleTabConfig == null && finampUserHelper.currentUser?.currentView != null)
+                      SpotifyDownloadButton(
+                        size: 26,
+                        visualDensity: const VisualDensity(horizontal: -2, vertical: -4),
+                        stub: DownloadStub.fromItem(
+                          item: finampUserHelper.currentUser!.currentView!,
+                          type: DownloadItemType.collection,
+                        ),
+                        confirmTitle: context.l10n.spotifyDownloadLibraryTitle,
+                        confirmMessage: context.l10n.spotifyDownloadLibraryBody(
+                          finampUserHelper.currentUser!.currentView!.name ?? "",
+                        ),
+                      ),
+                    // Spotify's library header has a "+" to create a playlist
+                    if (singleTabConfig == null)
+                      IconButtonWithSemantics(
+                        label: context.l10n.navCreate,
+                        icon: TablerIcons.plus,
+                        iconSize: 28.0,
+                        onPressed: () => showSpotifyCreateSheet(context),
+                      ),
+                    if (singleTabConfig?.base case CollectionHomeSection collection)
+                      IconButtonWithSemantics(
+                        label: singleTabConfig!.getTitle(context.l10n),
+                        icon: TablerIcons.external_link,
+                        iconSize: 28.0,
+                        onPressed: () async {
+                          final item = await ref.read(itemByIdProvider(collection.itemId).future);
+                          if (item == null || !context.mounted) return;
+                          if (BaseItemDtoType.fromItem(item) == BaseItemDtoType.track) {
+                            return;
+                          } else if (BaseItemDtoType.fromItem(item) == BaseItemDtoType.collection) {
+                            // nop, we're already there
+                            return;
+                          }
+                          await Navigator.pushNamed(context, switch (BaseItemDtoType.fromItem(item)) {
+                            BaseItemDtoType.album => AlbumScreen.routeName,
+                            BaseItemDtoType.playlist => AlbumScreen.routeName,
+                            BaseItemDtoType.genre => GenreScreen.routeName,
+                            BaseItemDtoType.artist => ArtistScreen.routeName,
+                            _ => AlbumScreen.routeName,
+                          }, arguments: item);
+                        },
+                      ),
+                  ],
+                  Builder(
+                    builder: (context) => MediaQuery.widthOf(context) > 600
+                        ? IconButtonWithSemantics(
+                            label: context.l10n.settings,
+                            icon: TablerIcons.settings,
+                            iconSize: 28.0,
+                            onPressed: () => Navigator.pushNamed(context, SettingsScreen.routeName),
+                          )
+                        : SizedBox.shrink(),
                   ),
-                  if (!Platform.isIOS && !Platform.isAndroid)
+                  if (singleTabConfig != null)
                     IconButtonWithSemantics(
-                      label: context.l10n.refresh,
-                      icon: TablerIcons.refresh,
+                      label: context.l10n.globalMenu,
+                      icon: TablerIcons.dots,
                       iconSize: 28.0,
-                      onPressed: () {
-                        refreshTab();
-                      },
-                    ),
-                  if (singleTabConfig == null || singleTabConfig?.base is TabsHomeSection)
-                    IconButtonWithSemantics(
-                      label: context.l10n.search,
-                      icon: TablerIcons.search,
-                      iconSize: 28.0,
-                      onPressed: () {
-                        if (onSearch != null) {
-                          onSearch!();
-                        }
-                      },
-                    ),
-                  // download everything in the current music library at once
-                  if (singleTabConfig == null && finampUserHelper.currentUser?.currentView != null)
-                    SpotifyDownloadButton(
-                      size: 26,
-                      visualDensity: const VisualDensity(horizontal: -2, vertical: -4),
-                      stub: DownloadStub.fromItem(
-                        item: finampUserHelper.currentUser!.currentView!,
-                        type: DownloadItemType.collection,
-                      ),
-                      confirmTitle: context.l10n.spotifyDownloadLibraryTitle,
-                      confirmMessage: context.l10n.spotifyDownloadLibraryBody(
-                        finampUserHelper.currentUser!.currentView!.name ?? "",
-                      ),
-                    ),
-                  // Spotify's library header has a "+" to create a playlist
-                  if (singleTabConfig == null)
-                    IconButtonWithSemantics(
-                      label: context.l10n.navCreate,
-                      icon: TablerIcons.plus,
-                      iconSize: 28.0,
-                      onPressed: () => showSpotifyCreateSheet(context),
-                    ),
-                  if (singleTabConfig?.base case CollectionHomeSection collection)
-                    IconButtonWithSemantics(
-                      label: singleTabConfig!.getTitle(context.l10n),
-                      icon: TablerIcons.external_link,
-                      iconSize: 28.0,
-                      onPressed: () async {
-                        final item = await ref.read(itemByIdProvider(collection.itemId).future);
-                        if (item == null || !context.mounted) return;
-                        if (BaseItemDtoType.fromItem(item) == BaseItemDtoType.track) {
-                          return;
-                        } else if (BaseItemDtoType.fromItem(item) == BaseItemDtoType.collection) {
-                          // nop, we're already there
-                          return;
-                        }
-                        await Navigator.pushNamed(context, switch (BaseItemDtoType.fromItem(item)) {
-                          BaseItemDtoType.album => AlbumScreen.routeName,
-                          BaseItemDtoType.playlist => AlbumScreen.routeName,
-                          BaseItemDtoType.genre => GenreScreen.routeName,
-                          BaseItemDtoType.artist => ArtistScreen.routeName,
-                          _ => AlbumScreen.routeName,
-                        }, arguments: item);
-                      },
+                      onPressed: openMenu,
+                      onLongPress: singleTabConfig != null
+                          ? null
+                          : () {
+                              Navigator.pushNamed(context, SettingsScreen.routeName);
+                            },
                     ),
                 ],
-                Builder(
-                  builder: (context) => MediaQuery.widthOf(context) > 600
-                      ? IconButtonWithSemantics(
-                          label: context.l10n.settings,
-                          icon: TablerIcons.settings,
-                          iconSize: 28.0,
-                          onPressed: () => Navigator.pushNamed(context, SettingsScreen.routeName),
-                        )
-                      : SizedBox.shrink(),
-                ),
-                if (singleTabConfig != null)
-                  IconButtonWithSemantics(
-                    label: context.l10n.globalMenu,
-                    icon: TablerIcons.dots,
-                    iconSize: 28.0,
-                    onPressed: openMenu,
-                    onLongPress: singleTabConfig != null
-                        ? null
-                        : () {
-                            Navigator.pushNamed(context, SettingsScreen.routeName);
-                          },
-                  ),
-              ],
+              ),
             ),
           ),
         ),
