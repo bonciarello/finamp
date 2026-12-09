@@ -104,6 +104,12 @@ jobs:
             echo "keyPassword=$KEY_PASSWORD"
           } > android/key.properties
 
+      # integration_test is a dev dependency, but Flutter still registers it in the release
+      # plugin registrant while Gradle leaves it out, which breaks the release compile.
+      # The app never uses it, so drop it for this build only.
+      - name: Drop the test-only plugin
+        run: sed -i '/^  integration_test:$/{N;d;}' pubspec.yaml
+
       - run: flutter pub get
 
       - name: Build the APK
