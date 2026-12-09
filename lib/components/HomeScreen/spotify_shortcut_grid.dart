@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:convert';
+
 import 'package:finamp/components/album_image.dart';
 import 'package:finamp/models/finamp_models.dart';
 import 'package:finamp/models/jellyfin_models.dart';
@@ -13,30 +16,108 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hive_ce/hive.dart';
 
-/// The user's playlists and, for every track, the playlists that contain it.
-/// Cached for the session (refreshed with pull-to-refresh on Home): it costs
-/// one request per playlist.
-final spotifyPlaylistMembershipProvider =
-    FutureProvider<({List<BaseItemDto> playlists, Map<BaseItemId, Set<BaseItemId>> trackToPlaylists})>((ref) async {
-      final api = GetIt.instance<JellyfinApiHelper>();
-      await Future<void>.delayed(Duration.zero); // leave the current frame before calling the server
-      final playlists =
-          await api.getItems(includeItemTypes: "Playlist", recursive: true, sortBy: "SortName", limit: 100) ?? [];
-      final trackToPlaylists = <BaseItemId, Set<BaseItemId>>{};
-      await Future.wait(
-        playlists.map((playlist) async {
-          try {
-            final tracks = await api.getItems(parentItem: playlist, includeItemTypes: "Audio") ?? [];
-            for (final track in tracks) {
-              trackToPlaylists.putIfAbsent(track.id, () => {}).add(playlist.id);
-            }
-          } catch (_) {
-            // a broken playlist must not hide the others
-          }
-        }),
+typedef SpotifyPlaylistMembership = ({List<BaseItemDto> playlists, Map<BaseItemId, Set<BaseItemId>> trackToPlaylists});
+
+/// Reads every playlist and its tracks: one request per playlist, so it can take a while.
+Future<SpotifyPlaylistMembership> _scanPlaylistMembership() async {
+  final api = GetIt.instance<JellyfinApiHelper>();
+  final playlists =
+      await api.getItems(includeItemTypes: "Playlist", recursive: true, sortBy: "SortName", limit: 100) ?? [];
+  final trackToPlaylists = <BaseItemId, Set<BaseItemId>>{};
+  await Future.wait(
+    playlists.map((playlist) async {
+      try {
+        final tracks = await api.getItems(parentItem: playlist, includeItemTypes: "Audio") ?? [];
+        for (final track in tracks) {
+          trackToPlaylists.putIfAbsent(track.id, () => {}).add(playlist.id);
+        }
+      } catch (_) {
+        // a broken playlist must not hide the others
+      }
+    }),
+  );
+  return (playlists: playlists, trackToPlaylists: trackToPlaylists);
+}
+
+/// The last scan, saved on the device per user and library, so Home shows the right
+/// playlists straight away instead of showing albums first and swapping them later.
+class _PlaylistMembershipCache {
+  static const _boxName = "SpotifyPlaylistMembership";
+
+  static String? get _key {
+    final user = GetIt.instance<FinampUserHelper>().currentUser;
+    return user == null ? null : "${user.id}-${user.currentViewId?.raw}";
+  }
+
+  static Future<Box<String>> _box() async =>
+      Hive.isBoxOpen(_boxName) ? Hive.box<String>(_boxName) : await Hive.openBox<String>(_boxName);
+
+  static Future<SpotifyPlaylistMembership?> read() async {
+    final key = _key;
+    if (key == null) return null;
+    try {
+      final raw = (await _box()).get(key);
+      if (raw == null) return null;
+      final json = jsonDecode(raw) as Map<String, dynamic>;
+      return (
+        playlists: [
+          for (final playlist in json["playlists"] as List<dynamic>)
+            BaseItemDto.fromJson(playlist as Map<String, dynamic>),
+        ],
+        trackToPlaylists: {
+          for (final entry in (json["tracks"] as Map<String, dynamic>).entries)
+            BaseItemId(entry.key): {for (final id in entry.value as List<dynamic>) BaseItemId(id as String)},
+        },
       );
-      return (playlists: playlists, trackToPlaylists: trackToPlaylists);
-    });
+    } catch (_) {
+      return null; // an unreadable cache is just a cache miss
+    }
+  }
+
+  static Future<void> write(SpotifyPlaylistMembership membership) async {
+    final key = _key;
+    if (key == null) return;
+    await (await _box()).put(
+      key,
+      jsonEncode({
+        "playlists": [for (final playlist in membership.playlists) playlist.toJson()],
+        "tracks": {
+          for (final entry in membership.trackToPlaylists.entries)
+            entry.key.raw: [for (final id in entry.value) id.raw],
+        },
+      }),
+    );
+  }
+}
+
+/// Set by pull-to-refresh: the next read skips the saved scan.
+bool _forcePlaylistMembershipScan = false;
+
+/// Pull-to-refresh on Home: scan the playlists again now.
+void refreshSpotifyPlaylistMembership(WidgetRef ref) {
+  _forcePlaylistMembershipScan = true;
+  ref.invalidate(spotifyPlaylistMembershipProvider);
+}
+
+/// The user's playlists and, for every track, the playlists that contain it.
+/// Served from the saved scan when there is one (and re-scanned in the background for next
+/// time), so the Home grid does not change under the user while they move between pages.
+final spotifyPlaylistMembershipProvider = FutureProvider<SpotifyPlaylistMembership>((ref) async {
+  ref.watch(FinampUserHelper.finampCurrentUserProvider.select((user) => (user?.id, user?.currentViewId)));
+  await Future<void>.delayed(Duration.zero); // leave the current frame before calling the server
+  final force = _forcePlaylistMembershipScan;
+  _forcePlaylistMembershipScan = false;
+  if (!force) {
+    final cached = await _PlaylistMembershipCache.read();
+    if (cached != null) {
+      unawaited(_scanPlaylistMembership().then(_PlaylistMembershipCache.write).catchError((Object _) {}));
+      return cached;
+    }
+  }
+  final fresh = await _scanPlaylistMembership();
+  unawaited(_PlaylistMembershipCache.write(fresh));
+  return fresh;
+});
 
 /// Up to 8 recently played playlists/albums/artists for the Spotify-style grid.
 ///
@@ -45,10 +126,15 @@ final spotifyPlaylistMembershipProvider =
 /// together with other recently played tracks counts as a play of that
 /// playlist, otherwise of its album. Sources of queues started in this app are
 /// merged in, and recently added albums fill any remaining slots.
-final spotifyShortcutItemsProvider = FutureProvider.autoDispose<List<BaseItemDto>>((ref) async {
+final spotifyShortcutItemsProvider = FutureProvider<List<BaseItemDto>>((ref) async {
   if (ref.watch(finampSettingsProvider.isOffline)) return [];
-  // refresh whenever playback switches to another source
-  ref.watch(currentTrackProvider.select((track) => track.valueOrNull?.source.id));
+  // refresh when playback switches to another source, but not when the saved queue is restored
+  // at startup (no source -> restored source), which would reshuffle the grid right after it loaded
+  ref.listen(currentTrackProvider.select((track) => track.valueOrNull?.source.id), (previous, next) {
+    if (previous != null && next != null && previous != next) ref.invalidateSelf();
+  });
+  // kept alive across pages, so reload when the user or library changes
+  ref.watch(FinampUserHelper.finampCurrentUserProvider.select((user) => (user?.id, user?.currentViewId)));
   final api = GetIt.instance<JellyfinApiHelper>();
   final view = GetIt.instance<FinampUserHelper>().currentUser?.currentView;
   const maxItems = 8;
@@ -82,15 +168,16 @@ final spotifyShortcutItemsProvider = FutureProvider.autoDispose<List<BaseItemDto
         limit: 150,
       ) ??
       [];
-  // Don't wait for the (slow) playlist scan: show albums first, upgrade to playlists once it is done.
-  final membershipAsync = ref.watch(spotifyPlaylistMembershipProvider);
-  if (membershipAsync.hasError && !membershipAsync.isLoading) {
-    // e.g. server not reachable yet at startup: scan again a bit later
+  // Wait for the playlists (instant from the saved scan after the first launch), so the grid
+  // never shows albums first and swaps them for playlists later.
+  final SpotifyPlaylistMembership membership;
+  try {
+    membership = await ref.watch(spotifyPlaylistMembershipProvider.future);
+  } catch (_) {
+    // e.g. server not reachable yet at startup: albums only for now, scan again a bit later
     Future<void>.delayed(const Duration(seconds: 20), () => ref.invalidate(spotifyPlaylistMembershipProvider));
+    rethrow;
   }
-  final membership =
-      membershipAsync.valueOrNull ??
-      (playlists: const <BaseItemDto>[], trackToPlaylists: const <BaseItemId, Set<BaseItemId>>{});
   // how many of the recent tracks each playlist explains
   final playlistScore = <BaseItemId, int>{};
   for (final track in recentTracks) {

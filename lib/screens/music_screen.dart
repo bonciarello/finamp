@@ -365,9 +365,7 @@ class _MusicScreenState extends ConsumerState<MusicScreen> with TickerProviderSt
         ),
         body: Builder(
           builder: (context) {
-            if (showSearchPage && !isSearching) {
-              return const SpotifySearchPage();
-            }
+            final showSearch = showSearchPage && !isSearching;
             final child = TabBarView(
               controller: _tabController,
               // No swiping between tabs: Spotify switches with the chips and the navigation bar only.
@@ -451,8 +449,9 @@ class _MusicScreenState extends ConsumerState<MusicScreen> with TickerProviderSt
             // uses this variable and a check of the tab index to determine when to fire.
             bool tabbarScrolling = false;
 
+            Widget tabs = child;
             if (Platform.isAndroid || Platform.isIOS) {
-              return TransparentRightSwipeDetector(
+              tabs = TransparentRightSwipeDetector(
                 action: (wonArena) {
                   if (_tabController?.index == 0 &&
                       (wonArena || tabbarScrolling) &&
@@ -477,7 +476,17 @@ class _MusicScreenState extends ConsumerState<MusicScreen> with TickerProviderSt
               );
             }
 
-            return child;
+            // Search is laid over the tabs instead of replacing them, so Home (and its loaded content)
+            // stays alive while switching pages, like Spotify.
+            return Stack(
+              children: [
+                Offstage(
+                  offstage: showSearch,
+                  child: TickerMode(enabled: !showSearch, child: tabs),
+                ),
+                if (showSearch) const SpotifySearchPage(),
+              ],
+            );
           },
         ),
       ),

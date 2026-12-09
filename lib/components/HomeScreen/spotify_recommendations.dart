@@ -39,7 +39,7 @@ class SpotifyRecSection {
 /// - "Because you listened to X": albums Jellyfin considers similar to the
 ///   recently played albums (or to the main album of a recently played playlist);
 /// - "Your mixes": instant mixes of the artists heard most in recent plays.
-final spotifyRecommendationsProvider = FutureProvider.autoDispose<List<SpotifyRecSection>>((ref) async {
+final spotifyRecommendationsProvider = FutureProvider<List<SpotifyRecSection>>((ref) async {
   if (ref.watch(finampSettingsProvider.isOffline)) return [];
   final api = GetIt.instance<JellyfinApiHelper>();
   final view = GetIt.instance<FinampUserHelper>().currentUser?.currentView;

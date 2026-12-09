@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:math';
 import 'dart:ui';
 
-import 'package:balanced_text/balanced_text.dart';
 import 'package:finamp/components/AlbumScreen/download_button.dart';
 import 'package:finamp/components/Buttons/cta_small.dart';
 import 'package:finamp/components/HomeScreen/home_screen_quick_action_button.dart';
@@ -19,7 +18,6 @@ import 'package:finamp/menus/components/icon_button_with_semantics.dart';
 import 'package:finamp/menus/home_section_menu.dart';
 import 'package:finamp/models/finamp_models.dart';
 import 'package:finamp/models/music_models.dart';
-import 'package:finamp/screens/home_screen_settings_screen.dart';
 import 'package:finamp/screens/music_screen.dart';
 import 'package:finamp/services/finamp_settings_helper.dart';
 import 'package:finamp/services/music_screen_provider.dart';
@@ -73,7 +71,7 @@ class _HomeScreenContentState extends ConsumerState<HomeScreenContent>
   bool get wantKeepAlive => true;
 
   void _refresh() async {
-    ref.invalidate(spotifyPlaylistMembershipProvider);
+    refreshSpotifyPlaylistMembership(ref);
     ref.invalidate(spotifyShortcutItemsProvider);
     ref.invalidate(spotifyRecommendationsProvider);
     for (var section in ref.watch(finampSettingsProvider.homeScreenConfiguration).sections) {
@@ -164,31 +162,6 @@ class _HomeScreenContentState extends ConsumerState<HomeScreenContent>
                   .map((sectionInfo) => HomeScreenSection(sectionInfo: sectionInfo))
                   .toList(),
             ),
-            const SliverPadding(padding: EdgeInsets.only(top: 30)),
-            ...[
-              SliverToBoxAdapter(
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(maxWidth: 200),
-                    child: BalancedText(
-                      context.l10n.lookingForSomethingElse,
-                      textAlign: TextAlign.center,
-                      style: TextTheme.of(context).bodySmall,
-                    ),
-                  ),
-                ),
-              ),
-              const SliverPadding(padding: EdgeInsets.only(top: 12)),
-              SliverToBoxAdapter(
-                child: Center(
-                  child: CTASmall(
-                    text: context.l10n.customizeHomeScreen,
-                    icon: TablerIcons.settings,
-                    onPressed: () => Navigator.pushNamed(context, HomeScreenSettingsScreen.routeName),
-                  ),
-                ),
-              ),
-            ],
             /*const SliverPadding(padding: EdgeInsets.only(top: 60)),
           ...[
             // monochrome icon
