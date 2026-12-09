@@ -26,6 +26,7 @@ import 'package:finamp/services/music_screen_provider.dart';
 import 'package:finamp/services/queue_service.dart';
 import 'package:finamp/services/quick_actions_service.dart';
 import 'package:finamp/utils/platform_helper.dart';
+import 'package:finamp/components/HomeScreen/finamp_music_screen_header.dart' show spotifyHomeHeaderFade;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
@@ -85,99 +86,107 @@ class _HomeScreenContentState extends ConsumerState<HomeScreenContent>
     widget.refresh?.callback = _refresh;
     // The header is drawn over the content (see MusicScreen), so leave room for it.
     final headerHeight = MediaQuery.paddingOf(context).top;
-    return RefreshIndicator(
-      onRefresh: () async => _refresh(),
-      edgeOffset: headerHeight,
-      child: CustomScrollView(
-        slivers: [
-          SliverPadding(padding: EdgeInsets.only(top: headerHeight)),
-          // Spotify-style grid of recently played albums
-          const SliverToBoxAdapter(child: SpotifyShortcutGrid()),
-          // Spotify-style recommendations based on what is being listened to
-          const SliverToBoxAdapter(child: SpotifyRecommendations()),
-          if (ref.watch(finampSettingsProvider.homeScreenConfiguration).actions.isNotEmpty)
-            SliverPadding(padding: const EdgeInsets.only(top: 10.0)),
-          SliverLayoutBuilder(
-            builder: (context, constraints) {
-              final double maxWidth = isDesktop ? 800.0 : 600.0;
-              final viewPadding = MediaQuery.paddingOf(context);
-              final usableWidth = constraints.crossAxisExtent - viewPadding.left - viewPadding.right;
-              // center action buttons
-              // Mandatory padding should be enough to clear scrollbar
-              final horizontalPadding = quickActionsHorizontalPadding(usableWidth: usableWidth, maxWidth: maxWidth);
-              final configuredQuickActions = ref.watch(finampSettingsProvider.homeScreenConfiguration).actions;
-              return SliverPadding(
-                padding: EdgeInsets.only(
-                  left: horizontalPadding + viewPadding.left,
-                  right: horizontalPadding + viewPadding.right,
-                ),
-                sliver: SliverToBoxAdapter(
-                  child: Wrap(
-                    spacing: isDesktop ? 4.0 : 0,
-                    runSpacing: 8,
-                    direction: Axis.horizontal,
-                    alignment: WrapAlignment.spaceBetween,
-                    runAlignment: WrapAlignment.center,
-                    crossAxisAlignment: WrapCrossAlignment.start,
-                    children: configuredQuickActions.indexed.map((indexedAction) {
-                      final (index, action) = indexedAction;
-                      //!!! custom adaptive grid
-                      final button = quickActionButtonLayout(
-                        usableWidth: usableWidth,
-                        maxWidth: maxWidth,
-                        actionCount: configuredQuickActions.length,
-                        index: index,
-                      );
-                      //TODO possibly use CustomMultiChildLayout instead of Wrap to allow actions to stretch in height to fill each row, in case of multi-line actions
-                      return HomeScreenQuickActionButton(
-                        width: button.width,
-                        text: action.getTitle(context.l10n),
-                        label: action.action.getDescription(context),
-                        icon: action.action.getIcon(),
-                        vertical: button.vertical,
-                        onPressed: () async => QuickActionsService.handleAction(action, context),
-                        onSecondaryPressed: () => editQuickAction(context, index),
-                      );
-                    }).toList(),
+    return NotificationListener<ScrollNotification>(
+      onNotification: (notification) {
+        if (notification.depth == 0 && notification.metrics.axis == Axis.vertical) {
+          // fade in over the first 24 pixels of scrolling
+          spotifyHomeHeaderFade.value = (notification.metrics.pixels / 24).clamp(0.0, 1.0);
+        }
+        return false;
+      },
+      child: RefreshIndicator(
+        onRefresh: () async => _refresh(),
+        edgeOffset: headerHeight,
+        child: CustomScrollView(
+          slivers: [
+            SliverPadding(padding: EdgeInsets.only(top: headerHeight)),
+            // Spotify-style grid of recently played albums
+            const SliverToBoxAdapter(child: SpotifyShortcutGrid()),
+            // Spotify-style recommendations based on what is being listened to
+            const SliverToBoxAdapter(child: SpotifyRecommendations()),
+            if (ref.watch(finampSettingsProvider.homeScreenConfiguration).actions.isNotEmpty)
+              SliverPadding(padding: const EdgeInsets.only(top: 10.0)),
+            SliverLayoutBuilder(
+              builder: (context, constraints) {
+                final double maxWidth = isDesktop ? 800.0 : 600.0;
+                final viewPadding = MediaQuery.paddingOf(context);
+                final usableWidth = constraints.crossAxisExtent - viewPadding.left - viewPadding.right;
+                // center action buttons
+                // Mandatory padding should be enough to clear scrollbar
+                final horizontalPadding = quickActionsHorizontalPadding(usableWidth: usableWidth, maxWidth: maxWidth);
+                final configuredQuickActions = ref.watch(finampSettingsProvider.homeScreenConfiguration).actions;
+                return SliverPadding(
+                  padding: EdgeInsets.only(
+                    left: horizontalPadding + viewPadding.left,
+                    right: horizontalPadding + viewPadding.right,
                   ),
-                ),
-              );
-            },
-          ),
-          const SliverPadding(padding: EdgeInsets.only(top: 4.0)),
-          SliverMainAxisGroup(
-            slivers: ref
-                .watch(finampSettingsProvider.homeScreenConfiguration)
-                .sections
-                .map((sectionInfo) => HomeScreenSection(sectionInfo: sectionInfo))
-                .toList(),
-          ),
-          const SliverPadding(padding: EdgeInsets.only(top: 30)),
-          ...[
-            SliverToBoxAdapter(
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: 200),
-                  child: BalancedText(
-                    context.l10n.lookingForSomethingElse,
-                    textAlign: TextAlign.center,
-                    style: TextTheme.of(context).bodySmall,
+                  sliver: SliverToBoxAdapter(
+                    child: Wrap(
+                      spacing: isDesktop ? 4.0 : 0,
+                      runSpacing: 8,
+                      direction: Axis.horizontal,
+                      alignment: WrapAlignment.spaceBetween,
+                      runAlignment: WrapAlignment.center,
+                      crossAxisAlignment: WrapCrossAlignment.start,
+                      children: configuredQuickActions.indexed.map((indexedAction) {
+                        final (index, action) = indexedAction;
+                        //!!! custom adaptive grid
+                        final button = quickActionButtonLayout(
+                          usableWidth: usableWidth,
+                          maxWidth: maxWidth,
+                          actionCount: configuredQuickActions.length,
+                          index: index,
+                        );
+                        //TODO possibly use CustomMultiChildLayout instead of Wrap to allow actions to stretch in height to fill each row, in case of multi-line actions
+                        return HomeScreenQuickActionButton(
+                          width: button.width,
+                          text: action.getTitle(context.l10n),
+                          label: action.action.getDescription(context),
+                          icon: action.action.getIcon(),
+                          vertical: button.vertical,
+                          onPressed: () async => QuickActionsService.handleAction(action, context),
+                          onSecondaryPressed: () => editQuickAction(context, index),
+                        );
+                      }).toList(),
+                    ),
+                  ),
+                );
+              },
+            ),
+            const SliverPadding(padding: EdgeInsets.only(top: 4.0)),
+            SliverMainAxisGroup(
+              slivers: ref
+                  .watch(finampSettingsProvider.homeScreenConfiguration)
+                  .sections
+                  .map((sectionInfo) => HomeScreenSection(sectionInfo: sectionInfo))
+                  .toList(),
+            ),
+            const SliverPadding(padding: EdgeInsets.only(top: 30)),
+            ...[
+              SliverToBoxAdapter(
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: 200),
+                    child: BalancedText(
+                      context.l10n.lookingForSomethingElse,
+                      textAlign: TextAlign.center,
+                      style: TextTheme.of(context).bodySmall,
+                    ),
                   ),
                 ),
               ),
-            ),
-            const SliverPadding(padding: EdgeInsets.only(top: 12)),
-            SliverToBoxAdapter(
-              child: Center(
-                child: CTASmall(
-                  text: context.l10n.customizeHomeScreen,
-                  icon: TablerIcons.settings,
-                  onPressed: () => Navigator.pushNamed(context, HomeScreenSettingsScreen.routeName),
+              const SliverPadding(padding: EdgeInsets.only(top: 12)),
+              SliverToBoxAdapter(
+                child: Center(
+                  child: CTASmall(
+                    text: context.l10n.customizeHomeScreen,
+                    icon: TablerIcons.settings,
+                    onPressed: () => Navigator.pushNamed(context, HomeScreenSettingsScreen.routeName),
+                  ),
                 ),
               ),
-            ),
-          ],
-          /*const SliverPadding(padding: EdgeInsets.only(top: 60)),
+            ],
+            /*const SliverPadding(padding: EdgeInsets.only(top: 60)),
           ...[
             // monochrome icon
             SliverToBoxAdapter(
@@ -197,8 +206,9 @@ class _HomeScreenContentState extends ConsumerState<HomeScreenContent>
               ),
             ),
           ],*/
-          SliverSafeArea(top: false, sliver: SliverPadding(padding: const EdgeInsets.only(bottom: 40.0))),
-        ],
+            SliverSafeArea(top: false, sliver: SliverPadding(padding: const EdgeInsets.only(bottom: 40.0))),
+          ],
+        ),
       ),
     );
   }

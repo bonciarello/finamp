@@ -318,17 +318,22 @@ class FinampMusicScreenHeader extends ConsumerWidget implements PreferredSizeWid
             bottom: -27,
             height: 28,
             child: IgnorePointer(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      SpotifyColors.background,
-                      SpotifyColors.background.withValues(alpha: 0.6),
-                      SpotifyColors.background.withValues(alpha: 0),
-                    ],
-                    stops: const [0.0, 0.45, 1.0],
+              // like Spotify: no fade while the list is at the top, it appears once content scrolls under
+              child: ValueListenableBuilder(
+                valueListenable: spotifyHomeHeaderFade,
+                builder: (context, fade, child) => Opacity(opacity: fade, child: child),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        SpotifyColors.background,
+                        SpotifyColors.background.withValues(alpha: 0.6),
+                        SpotifyColors.background.withValues(alpha: 0),
+                      ],
+                      stops: const [0.0, 0.45, 1.0],
+                    ),
                   ),
                 ),
               ),
@@ -536,6 +541,10 @@ class FinampMusicScreenHeader extends ConsumerWidget implements PreferredSizeWid
     );
   }
 }
+
+/// How much of the Home header's bottom fade is shown: 0 at the top of the list, 1 once
+/// content has scrolled under the header. Updated by HomeScreenContent.
+final spotifyHomeHeaderFade = ValueNotifier<double>(0);
 
 final isDownloadingOrSyncingPollingProvider = Provider((Ref ref) {
   final downloadsService = GetIt.instance<DownloadsService>();
