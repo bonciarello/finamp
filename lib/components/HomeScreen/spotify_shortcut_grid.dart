@@ -247,7 +247,10 @@ final spotifyShortcutItemsProvider = FutureProvider<List<BaseItemDto>>((ref) asy
       known[item.id] = item;
     }
   }
-  final result = [for (final id in ids) ?known[id]];
+  final result = [
+    for (final id in ids)
+      if (known[id] != null) known[id]!,
+  ];
 
   // 3. recently added albums
   if (result.length < maxItems) {

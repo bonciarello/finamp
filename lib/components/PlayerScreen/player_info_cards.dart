@@ -105,7 +105,7 @@ class _Card extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              ?header,
+              if (header != null) header!,
               Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(

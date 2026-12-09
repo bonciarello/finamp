@@ -11,7 +11,7 @@ part of 'favorite_provider.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$isFavoriteHash() => r'10d88c0ff1284e7390cc2c052b11fca67fecf560';
+String _$isFavoriteHash() => r'f1a9d017dad4b46a6bfd76e1bd6e607af5578ef8';
 
 /// Copied from Dart SDK
 class _SystemHash {

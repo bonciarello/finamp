@@ -458,7 +458,7 @@ class FinampSettingsAdapter extends TypeAdapter<FinampSettings> {
             : fields[159] as bool,
         perTabContentViewType: fields[160] == null
             ? {
-                ContentType.albums: ContentViewType.grid,
+                ContentType.albums: ContentViewType.list,
                 ContentType.genericArtists: ContentViewType.list,
                 ContentType.albumArtists: ContentViewType.list,
                 ContentType.performingArtists: ContentViewType.list,
@@ -475,7 +475,7 @@ class FinampSettingsAdapter extends TypeAdapter<FinampSettings> {
       ..sortOrder = fields[8] as SortOrder?
       ..contentViewType = fields[10] as ContentViewType?
       ..disableGesture = fields[19] == null ? false : fields[19] as bool
-      ..showFastScroller = fields[25] == null ? true : fields[25] as bool
+      ..showFastScroller = fields[25] == null ? false : fields[25] as bool
       ..defaultDownloadLocation = fields[58] as String?
       ..lastUsedDownloadLocationId = fields[85] as String?
       ..playlistTracksSortBy = fields[113] as SortBy?
