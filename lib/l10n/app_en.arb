@@ -4115,5 +4115,13 @@
     "spotifyUpdateCheckFailed": "Couldn't check for updates",
     "@spotifyUpdateCheckFailed": {"description": "In-app update check"},
     "spotifyUpdateAvailableBody": "Finamp {version} is ready to install.",
-    "@spotifyUpdateAvailableBody": {"description": "In-app update check", "placeholders": {"version": {"type": "String"}}}
+    "@spotifyUpdateAvailableBody": {"description": "In-app update check", "placeholders": {"version": {"type": "String"}}},
+    "spotifyDownloadedAlbums": "Downloaded albums",
+    "@spotifyDownloadedAlbums": {"description": "Offline Home row of downloaded items"},
+    "spotifyDownloadedPlaylists": "Downloaded playlists",
+    "@spotifyDownloadedPlaylists": {"description": "Offline Home row of downloaded items"},
+    "spotifyOfflineEmptyTitle": "You're offline",
+    "@spotifyOfflineEmptyTitle": {"description": "Offline Home with nothing downloaded"},
+    "spotifyOfflineEmptyBody": "Download music to listen to it without a connection. Downloaded albums and playlists show up here.",
+    "@spotifyOfflineEmptyBody": {"description": "Offline Home with nothing downloaded"}
 }

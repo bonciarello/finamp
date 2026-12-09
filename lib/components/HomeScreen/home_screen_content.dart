@@ -4,9 +4,6 @@ import 'dart:ui';
 
 import 'package:finamp/components/AlbumScreen/download_button.dart';
 import 'package:finamp/components/Buttons/cta_small.dart';
-import 'package:finamp/components/HomeScreen/home_screen_quick_action_button.dart';
-import 'package:finamp/components/HomeScreen/quick_action_layout.dart';
-import 'package:finamp/components/HomeScreen/quick_action_editor.dart';
 import 'package:finamp/components/HomeScreen/spotify_recommendations.dart';
 import 'package:finamp/components/HomeScreen/spotify_shortcut_grid.dart';
 import 'package:finamp/components/MusicScreen/item_card.dart';
@@ -22,8 +19,6 @@ import 'package:finamp/screens/music_screen.dart';
 import 'package:finamp/services/finamp_settings_helper.dart';
 import 'package:finamp/services/music_screen_provider.dart';
 import 'package:finamp/services/queue_service.dart';
-import 'package:finamp/services/quick_actions_service.dart';
-import 'package:finamp/utils/platform_helper.dart';
 import 'package:finamp/components/HomeScreen/finamp_music_screen_header.dart' show spotifyHomeHeaderFade;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -74,10 +69,7 @@ class _HomeScreenContentState extends ConsumerState<HomeScreenContent>
     refreshSpotifyPlaylistMembership(ref);
     ref.invalidate(spotifyShortcutItemsProvider);
     ref.invalidate(spotifyRecommendationsProvider);
-    for (var section in ref.watch(finampSettingsProvider.homeScreenConfiguration).sections) {
-      final displayable = await ref.watch(resolveSectionProvider(section).future);
-      ref.read(pagedContentProvider(displayable).notifier).refresh();
-    }
+    ref.invalidate(spotifyOfflineDownloadsProvider);
     ref.invalidate(UserInfoProviders.userInfoProvider);
   }
 
@@ -105,63 +97,8 @@ class _HomeScreenContentState extends ConsumerState<HomeScreenContent>
             const SliverToBoxAdapter(child: SpotifyShortcutGrid()),
             // Spotify-style recommendations based on what is being listened to
             const SliverToBoxAdapter(child: SpotifyRecommendations()),
-            if (ref.watch(finampSettingsProvider.homeScreenConfiguration).actions.isNotEmpty)
-              SliverPadding(padding: const EdgeInsets.only(top: 10.0)),
-            SliverLayoutBuilder(
-              builder: (context, constraints) {
-                final double maxWidth = isDesktop ? 800.0 : 600.0;
-                final viewPadding = MediaQuery.paddingOf(context);
-                final usableWidth = constraints.crossAxisExtent - viewPadding.left - viewPadding.right;
-                // center action buttons
-                // Mandatory padding should be enough to clear scrollbar
-                final horizontalPadding = quickActionsHorizontalPadding(usableWidth: usableWidth, maxWidth: maxWidth);
-                final configuredQuickActions = ref.watch(finampSettingsProvider.homeScreenConfiguration).actions;
-                return SliverPadding(
-                  padding: EdgeInsets.only(
-                    left: horizontalPadding + viewPadding.left,
-                    right: horizontalPadding + viewPadding.right,
-                  ),
-                  sliver: SliverToBoxAdapter(
-                    child: Wrap(
-                      spacing: isDesktop ? 4.0 : 0,
-                      runSpacing: 8,
-                      direction: Axis.horizontal,
-                      alignment: WrapAlignment.spaceBetween,
-                      runAlignment: WrapAlignment.center,
-                      crossAxisAlignment: WrapCrossAlignment.start,
-                      children: configuredQuickActions.indexed.map((indexedAction) {
-                        final (index, action) = indexedAction;
-                        //!!! custom adaptive grid
-                        final button = quickActionButtonLayout(
-                          usableWidth: usableWidth,
-                          maxWidth: maxWidth,
-                          actionCount: configuredQuickActions.length,
-                          index: index,
-                        );
-                        //TODO possibly use CustomMultiChildLayout instead of Wrap to allow actions to stretch in height to fill each row, in case of multi-line actions
-                        return HomeScreenQuickActionButton(
-                          width: button.width,
-                          text: action.getTitle(context.l10n),
-                          label: action.action.getDescription(context),
-                          icon: action.action.getIcon(),
-                          vertical: button.vertical,
-                          onPressed: () async => QuickActionsService.handleAction(action, context),
-                          onSecondaryPressed: () => editQuickAction(context, index),
-                        );
-                      }).toList(),
-                    ),
-                  ),
-                );
-              },
-            ),
-            const SliverPadding(padding: EdgeInsets.only(top: 4.0)),
-            SliverMainAxisGroup(
-              slivers: ref
-                  .watch(finampSettingsProvider.homeScreenConfiguration)
-                  .sections
-                  .map((sectionInfo) => HomeScreenSection(sectionInfo: sectionInfo))
-                  .toList(),
-            ),
+            // Only Spotify's sections: Finamp's quick actions and configurable sections are gone.
+            const SliverPadding(padding: EdgeInsets.only(top: 24)),
             /*const SliverPadding(padding: EdgeInsets.only(top: 60)),
           ...[
             // monochrome icon

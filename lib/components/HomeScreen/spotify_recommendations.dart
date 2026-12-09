@@ -21,8 +21,22 @@ final _recsLogger = Logger("SpotifyRecommendations");
 
 /// One horizontal row of recommendations on Home.
 class SpotifyRecSection {
-  const SpotifyRecSection.because({required this.seed, required this.items}) : isMixes = false, covers = const {};
-  const SpotifyRecSection.mixes({required this.items, this.covers = const {}}) : seed = null, isMixes = true;
+  const SpotifyRecSection.because({required this.seed, required this.items})
+    : isMixes = false,
+      covers = const {},
+      downloadedType = null;
+  const SpotifyRecSection.mixes({required this.items, this.covers = const {}})
+    : seed = null,
+      isMixes = true,
+      downloadedType = null;
+
+  /// Offline Home: a row of the downloaded albums or playlists ([downloadedType]).
+  const SpotifyRecSection.downloaded({required this.downloadedType, required this.items})
+    : seed = null,
+      isMixes = false,
+      covers = const {};
+
+  final BaseItemDtoType? downloadedType;
 
   /// For mixes: an item whose artwork stands in for artists without a photo.
   final Map<BaseItemId, BaseItemDto> covers;
@@ -40,7 +54,17 @@ class SpotifyRecSection {
 ///   recently played albums (or to the main album of a recently played playlist);
 /// - "Your mixes": instant mixes of the artists heard most in recent plays.
 final spotifyRecommendationsProvider = FutureProvider<List<SpotifyRecSection>>((ref) async {
-  if (ref.watch(finampSettingsProvider.isOffline)) return [];
+  if (ref.watch(finampSettingsProvider.isOffline)) {
+    // offline: rows of what is downloaded (the server cannot suggest anything)
+    final downloaded = await ref.watch(spotifyOfflineDownloadsProvider.future);
+    final albums = downloaded.where((item) => BaseItemDtoType.fromItem(item) == BaseItemDtoType.album).toList();
+    final playlists = downloaded.where((item) => BaseItemDtoType.fromItem(item) == BaseItemDtoType.playlist).toList();
+    return [
+      if (albums.isNotEmpty) SpotifyRecSection.downloaded(downloadedType: BaseItemDtoType.album, items: albums),
+      if (playlists.isNotEmpty)
+        SpotifyRecSection.downloaded(downloadedType: BaseItemDtoType.playlist, items: playlists),
+    ];
+  }
   final api = GetIt.instance<JellyfinApiHelper>();
   final view = GetIt.instance<FinampUserHelper>().currentUser?.currentView;
   final recents = await ref.watch(spotifyShortcutItemsProvider.future);
@@ -154,10 +178,11 @@ class _RecRow extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: seed == null
-                ? Text(
-                    context.l10n.yourMixes,
-                    style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w800, letterSpacing: -0.4),
-                  )
+                ? Text(switch (section.downloadedType) {
+                    BaseItemDtoType.album => context.l10n.spotifyDownloadedAlbums,
+                    BaseItemDtoType.playlist => context.l10n.spotifyDownloadedPlaylists,
+                    _ => context.l10n.yourMixes,
+                  }, style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w800, letterSpacing: -0.4))
                 : Row(
                     children: [
                       SizedBox.square(

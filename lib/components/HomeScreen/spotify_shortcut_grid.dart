@@ -6,11 +6,14 @@ import 'package:finamp/models/finamp_models.dart';
 import 'package:finamp/models/jellyfin_models.dart';
 import 'package:finamp/services/current_album_image_provider.dart';
 import 'package:finamp/services/finamp_settings_helper.dart';
+import 'package:finamp/services/downloads_service.dart';
 import 'package:finamp/services/finamp_user_helper.dart';
 import 'package:finamp/services/item_helper.dart';
 import 'package:finamp/services/jellyfin_api_helper.dart';
 import 'package:finamp/spotify_theme.dart';
 import 'package:finamp/components/spotify_skeleton.dart';
+import 'package:finamp/extensions/localizations.dart';
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:get_it/get_it.dart';
@@ -126,8 +129,41 @@ final spotifyPlaylistMembershipProvider = FutureProvider<SpotifyPlaylistMembersh
 /// together with other recently played tracks counts as a play of that
 /// playlist, otherwise of its album. Sources of queues started in this app are
 /// merged in, and recently added albums fill any remaining slots.
+/// Fully downloaded albums and playlists of the current library, most recently played first.
+/// Offline, Home is built from these; the list follows downloads as they finish or are removed.
+final spotifyOfflineDownloadsProvider = FutureProvider<List<BaseItemDto>>((ref) async {
+  final downloadsService = GetIt.instance<DownloadsService>();
+  // refresh when a download is added or removed, and whenever downloads finish
+  ref.watch(downloadsService.userDownloadedItemsProvider(DownloadsScreenCategory.albums));
+  ref.watch(downloadsService.userDownloadedItemsProvider(DownloadsScreenCategory.playlists));
+  ref.watch(_completedDownloadsCountProvider);
+  ref.watch(FinampUserHelper.finampCurrentUserProvider.select((user) => (user?.id, user?.currentViewId)));
+  final stubs = await downloadsService.getAllCollections(
+    includeItemTypes: [BaseItemDtoType.album, BaseItemDtoType.playlist],
+    fullyDownloaded: true,
+    viewFilter: GetIt.instance<FinampUserHelper>().currentUser?.currentViewId,
+  );
+  final items = [
+    for (final stub in stubs)
+      if (stub.baseItem case final item?) item,
+  ];
+  // ISO 8601 dates sort correctly as text
+  items.sort((a, b) {
+    final byPlayed = (b.userData?.lastPlayedDate ?? "").compareTo(a.userData?.lastPlayedDate ?? "");
+    return byPlayed != 0 ? byPlayed : (a.name ?? "").compareTo(b.name ?? "");
+  });
+  return items;
+});
+
+final _completedDownloadsCountProvider = StreamProvider<int>(
+  (ref) => GetIt.instance<DownloadsService>().getDownloadList(DownloadItemState.complete).map((list) => list.length),
+);
+
 final spotifyShortcutItemsProvider = FutureProvider<List<BaseItemDto>>((ref) async {
-  if (ref.watch(finampSettingsProvider.isOffline)) return [];
+  if (ref.watch(finampSettingsProvider.isOffline)) {
+    // offline: the downloaded albums and playlists
+    return (await ref.watch(spotifyOfflineDownloadsProvider.future)).take(8).toList();
+  }
   // refresh when playback switches to another source, but not when the saved queue is restored
   // at startup (no source -> restored source), which would reshuffle the grid right after it loaded
   ref.listen(currentTrackProvider.select((track) => track.valueOrNull?.source.id), (previous, next) {
@@ -251,7 +287,31 @@ class SpotifyShortcutGrid extends ConsumerWidget {
     }
     final items = async.valueOrNull ?? const [];
     if (items.isEmpty) {
-      return async.isLoading ? const SpotifyShortcutGridSkeleton() : const SizedBox.shrink();
+      if (async.isLoading) return const SpotifyShortcutGridSkeleton();
+      // offline with nothing downloaded: say so, like Spotify
+      if (ref.watch(finampSettingsProvider.isOffline)) {
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(32, 80, 32, 0),
+          child: Column(
+            children: [
+              const Icon(TablerIcons.cloud_off, size: 48, color: SpotifyColors.textSecondary),
+              const SizedBox(height: 16),
+              Text(
+                context.l10n.spotifyOfflineEmptyTitle,
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                context.l10n.spotifyOfflineEmptyBody,
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 14, color: SpotifyColors.textSecondary),
+              ),
+            ],
+          ),
+        );
+      }
+      return const SizedBox.shrink();
     }
 
     return LayoutBuilder(

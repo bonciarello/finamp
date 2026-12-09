@@ -3784,5 +3784,9 @@
     "spotifyUpdateChecking": "Controllo degli aggiornamenti…",
     "spotifyUpdateUpToDate": "Hai già l'ultima versione",
     "spotifyUpdateCheckFailed": "Impossibile controllare gli aggiornamenti",
-    "spotifyUpdateAvailableBody": "Finamp {version} è pronta da installare."
+    "spotifyUpdateAvailableBody": "Finamp {version} è pronta da installare.",
+    "spotifyDownloadedAlbums": "Album scaricati",
+    "spotifyDownloadedPlaylists": "Playlist scaricate",
+    "spotifyOfflineEmptyTitle": "Sei offline",
+    "spotifyOfflineEmptyBody": "Scarica musica per ascoltarla senza connessione. Album e playlist scaricati compaiono qui."
 }
