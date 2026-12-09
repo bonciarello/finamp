@@ -29,7 +29,16 @@ class SpotifyDownloadButton extends ConsumerWidget {
     this.disabled = false,
     this.disabledMessage,
     this.size = 28,
+    this.confirmTitle,
+    this.confirmMessage,
+    this.visualDensity,
   });
+
+  final VisualDensity? visualDensity;
+
+  /// When set, a confirmation is asked before starting the download (e.g. a whole library).
+  final String? confirmTitle;
+  final String? confirmMessage;
 
   final DownloadStub stub;
 
@@ -94,6 +103,7 @@ class SpotifyDownloadButton extends ConsumerWidget {
     return Opacity(
       opacity: disabled || (isOffline && !downloaded) ? 0.4 : 1,
       child: IconButton(
+        visualDensity: visualDensity,
         tooltip: tooltip,
         icon: icon,
         onPressed: () async {
@@ -116,6 +126,26 @@ class SpotifyDownloadButton extends ConsumerWidget {
           if (failed) {
             await downloads.resync(stub, viewId);
             return;
+          }
+          if (confirmMessage != null) {
+            final ok = await showDialog<bool>(
+              context: context,
+              builder: (dialogContext) => AlertDialog(
+                title: confirmTitle == null ? null : Text(confirmTitle!),
+                content: Text(confirmMessage!),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.of(dialogContext).pop(false),
+                    child: Text(MaterialLocalizations.of(dialogContext).cancelButtonLabel),
+                  ),
+                  FilledButton(
+                    onPressed: () => Navigator.of(dialogContext).pop(true),
+                    child: Text(dialogContext.l10n.spotifyDownload),
+                  ),
+                ],
+              ),
+            );
+            if (ok != true || !context.mounted) return;
           }
           if (!_startDirectDownload(downloads, viewId)) {
             if (!context.mounted) return;

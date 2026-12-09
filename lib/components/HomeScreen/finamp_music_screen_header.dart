@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:finamp/components/spotify_bottom_nav_bar.dart';
+import 'package:finamp/components/spotify_download_button.dart';
 import 'package:finamp/spotify_theme.dart';
 import 'package:finamp/components/MusicScreen/item_wrapper.dart';
 import 'package:finamp/components/finamp_app_bar_back_button.dart';
@@ -414,6 +415,20 @@ class FinampMusicScreenHeader extends ConsumerWidget implements PreferredSizeWid
                           onSearch!();
                         }
                       },
+                    ),
+                  // download everything in the current music library at once
+                  if (singleTabConfig == null && finampUserHelper.currentUser?.currentView != null)
+                    SpotifyDownloadButton(
+                      size: 26,
+                      visualDensity: const VisualDensity(horizontal: -2, vertical: -4),
+                      stub: DownloadStub.fromItem(
+                        item: finampUserHelper.currentUser!.currentView!,
+                        type: DownloadItemType.collection,
+                      ),
+                      confirmTitle: context.l10n.spotifyDownloadLibraryTitle,
+                      confirmMessage: context.l10n.spotifyDownloadLibraryBody(
+                        finampUserHelper.currentUser!.currentView!.name ?? "",
+                      ),
                     ),
                   // Spotify's library header has a "+" to create a playlist
                   if (singleTabConfig == null)

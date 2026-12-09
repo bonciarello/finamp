@@ -3759,5 +3759,7 @@
     "spotifyRemoveDownloadBody": "Non potrai più ascoltarlo offline.",
     "spotifyRemove": "Rimuovi",
     "spotifyDownloadedFilter": "Scaricati",
-    "spotifyNothingPlaying": "Niente in riproduzione"
+    "spotifyNothingPlaying": "Niente in riproduzione",
+    "spotifyDownloadLibraryTitle": "Scaricare tutta la libreria?",
+    "spotifyDownloadLibraryBody": "Tutto il contenuto di \"{libraryName}\" verrà scaricato e tenuto aggiornato, anche ciò che aggiungerai dopo. Può occupare molto spazio."
 }

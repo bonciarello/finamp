@@ -4065,5 +4065,9 @@
     "spotifyDownloadedFilter": "Downloaded",
     "@spotifyDownloadedFilter": {"description": "Library chip showing only downloaded items"},
     "spotifyNothingPlaying": "Nothing playing",
-    "@spotifyNothingPlaying": {"description": "Now-playing card on large screens when nothing is playing"}
+    "@spotifyNothingPlaying": {"description": "Now-playing card on large screens when nothing is playing"},
+    "spotifyDownloadLibraryTitle": "Download your whole library?",
+    "@spotifyDownloadLibraryTitle": {"description": "Confirmation before downloading the whole library"},
+    "spotifyDownloadLibraryBody": "Everything in \"{libraryName}\" will be downloaded and kept in sync, including what you add later. It can take a lot of space.",
+    "@spotifyDownloadLibraryBody": {"description": "Confirmation before downloading the whole library", "placeholders": {"libraryName": {"type": "String"}}}
 }
