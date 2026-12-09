@@ -208,14 +208,9 @@ class CustomHeadersTile extends StatelessWidget {
             initialValue: customHeaders[index]!.key,
             decoration: InputDecoration(
               filled: true,
-              fillColor: Color.alphaBlend(
-                ColorScheme.of(context).onSurface.withValues(alpha: 0.1),
-                ColorScheme.of(context).surface,
-              ),
               contentPadding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
               floatingLabelBehavior: FloatingLabelBehavior.never,
               label: Text(context.l10n.customHeaderNameLabel),
-              border: OutlineInputBorder(borderSide: BorderSide.none, borderRadius: BorderRadius.circular(8)),
             ),
             onSaved: (newString) {
               customHeaders[index] = MapEntry(newString ?? "", customHeaders[index]!.value);
@@ -238,14 +233,9 @@ class CustomHeadersTile extends StatelessWidget {
           initialValue: customHeaders[index]!.value,
           decoration: InputDecoration(
             filled: true,
-            fillColor: Color.alphaBlend(
-              ColorScheme.of(context).onSurface.withValues(alpha: 0.1),
-              ColorScheme.of(context).surface,
-            ),
             contentPadding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
             floatingLabelBehavior: FloatingLabelBehavior.never,
             label: Text(context.l10n.customHeaderValueLabel),
-            border: OutlineInputBorder(borderSide: BorderSide.none, borderRadius: BorderRadius.circular(8)),
           ),
           validator: (newString) {
             if (newString == null || newString == "") return context.l10n.required;

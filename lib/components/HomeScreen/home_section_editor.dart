@@ -531,13 +531,8 @@ class _HomeScreenSectionConfigurationMenuState extends ConsumerState<HomeScreenS
               decoration: InputDecoration(
                 hintText: context.l10n.egFavoriteTracks,
                 filled: true,
-                fillColor: Color.alphaBlend(
-                  ColorScheme.of(context).onSurface.withValues(alpha: 0.1),
-                  ColorScheme.of(context).surface,
-                ),
                 contentPadding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
                 floatingLabelBehavior: FloatingLabelBehavior.never,
-                border: OutlineInputBorder(borderSide: BorderSide.none, borderRadius: BorderRadius.circular(8)),
               ),
               onChanged: (newValue) {
                 setState(() {

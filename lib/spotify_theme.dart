@@ -282,7 +282,8 @@ ThemeData buildSpotifyTheme({PageTransitionsTheme? pageTransitionsTheme, bool am
       dragHandleColor: SpotifyColors.textSubdued,
     ),
     dialogTheme: DialogThemeData(
-      backgroundColor: SpotifyColors.card,
+      // a step darker than the grey text fields, so fields in dialogs stand out
+      backgroundColor: SpotifyColors.elevated,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
     ),
@@ -314,14 +315,35 @@ ThemeData buildSpotifyTheme({PageTransitionsTheme? pageTransitionsTheme, bool am
       ),
     ),
     inputDecorationTheme: InputDecorationThemeData(
+      // Spotify's text fields: flat grey box, small radius, no outline; bold grey placeholder
       filled: true,
       fillColor: SpotifyColors.card,
-      hintStyle: const TextStyle(fontFamily: spotifyFontFamily, color: SpotifyColors.textSecondary),
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(6), borderSide: BorderSide.none),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(6),
-        borderSide: const BorderSide(color: SpotifyColors.textPrimary, width: 1.5),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+      hintStyle: const TextStyle(
+        fontFamily: spotifyFontFamily,
+        color: SpotifyColors.textSecondary,
+        fontWeight: FontWeight.w600,
       ),
+      labelStyle: const TextStyle(fontFamily: spotifyFontFamily, color: SpotifyColors.textSecondary),
+      floatingLabelStyle: const TextStyle(fontFamily: spotifyFontFamily, color: SpotifyColors.textPrimary),
+      prefixIconColor: SpotifyColors.textSecondary,
+      suffixIconColor: SpotifyColors.textSecondary,
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(4), borderSide: BorderSide.none),
+      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(4), borderSide: BorderSide.none),
+      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(4), borderSide: BorderSide.none),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(4),
+        borderSide: const BorderSide(color: SpotifyColors.error),
+      ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(4),
+        borderSide: const BorderSide(color: SpotifyColors.error),
+      ),
+    ),
+    textSelectionTheme: TextSelectionThemeData(
+      cursorColor: SpotifyColors.green,
+      selectionColor: SpotifyColors.green.withValues(alpha: 0.35),
+      selectionHandleColor: SpotifyColors.green,
     ),
     snackBarTheme: const SnackBarThemeData(
       backgroundColor: SpotifyColors.textPrimary,

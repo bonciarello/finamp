@@ -10,6 +10,7 @@ import 'package:finamp/models/jellyfin_models.dart';
 import 'package:finamp/services/feedback_helper.dart';
 import 'package:finamp/services/finamp_settings_helper.dart';
 import 'package:finamp/services/item_by_id_provider.dart';
+import 'package:finamp/spotify_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
@@ -396,13 +397,8 @@ class _GlobalSearchBoxState extends ConsumerState<GlobalSearchBox> {
           decoration: InputDecoration(
             hintText: MaterialLocalizations.of(context).searchFieldLabel,
             filled: true,
-            fillColor: Color.alphaBlend(
-              ColorScheme.of(context).onSurface.withValues(alpha: 0.1),
-              ColorScheme.of(context).surface,
-            ),
             contentPadding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
             floatingLabelBehavior: FloatingLabelBehavior.never,
-            border: OutlineInputBorder(borderSide: BorderSide.none, borderRadius: BorderRadius.circular(8)),
           ),
           onSubmitted: (value) => setState(() {
             searchTerm = value;
@@ -501,14 +497,12 @@ class _GlobalSearchBoxState extends ConsumerState<GlobalSearchBox> {
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(8.0), borderSide: BorderSide.none),
-        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8.0), borderSide: BorderSide.none),
-        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8.0), borderSide: BorderSide.none),
         filled: true,
-        fillColor: Color.alphaBlend(
-          ColorScheme.of(context).primary.withValues(alpha: 0.075),
-          ColorScheme.of(context).onSurface.withValues(alpha: 0.1),
-        ),
+        // Spotify's flat grey field
+        fillColor: SpotifyColors.card,
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(4), borderSide: BorderSide.none),
+        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(4), borderSide: BorderSide.none),
+        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(4), borderSide: BorderSide.none),
         visualDensity: VisualDensity(horizontal: -4.0, vertical: -4.0),
         errorBorder: InputBorder.none,
         disabledBorder: InputBorder.none,

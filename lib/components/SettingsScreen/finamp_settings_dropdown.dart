@@ -54,12 +54,12 @@ class FinampSettingsDropdown<T> extends StatelessWidget {
             backgroundColor: WidgetStateProperty.all<Color>(SpotifyColors.highlight),
           ),
           inputDecorationTheme: InputDecorationTheme(
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(8.0), borderSide: BorderSide.none),
-            enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8.0), borderSide: BorderSide.none),
-            focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8.0), borderSide: BorderSide.none),
             filled: true,
-            // neutral grey field, like Spotify's inputs
+            // Spotify's flat grey field
             fillColor: SpotifyColors.card,
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(4), borderSide: BorderSide.none),
+            enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(4), borderSide: BorderSide.none),
+            focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(4), borderSide: BorderSide.none),
             visualDensity: VisualDensity(horizontal: -4.0, vertical: -4.0),
             errorBorder: InputBorder.none,
             disabledBorder: InputBorder.none,

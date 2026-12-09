@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:finamp/services/feedback_helper.dart';
+import 'package:finamp/spotify_theme.dart';
 import 'package:flutter/material.dart';
 
 class CTAMedium extends StatelessWidget {
@@ -25,9 +26,8 @@ class CTAMedium extends StatelessWidget {
     final minWidth = this.minWidth ?? screenSize.width * 0.25;
     final paddingHorizontal = screenSize.width * 0.015;
     final paddingVertical = screenSize.height * 0.015;
-    final accentColor = disabled
-        ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.5)
-        : Theme.of(context).colorScheme.primary;
+    // Spotify's primary button: green pill, black label (grey when disabled)
+    final accentColor = disabled ? SpotifyColors.textSubdued : Colors.black;
 
     return FilledButton(
       onPressed: disabled
@@ -37,20 +37,11 @@ class CTAMedium extends StatelessWidget {
               onPressed();
             },
       style: ButtonStyle(
-        shape: WidgetStateProperty.all<RoundedRectangleBorder>(
-          RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-        ),
+        shape: WidgetStateProperty.all<OutlinedBorder>(const StadiumBorder()),
         padding: WidgetStateProperty.all<EdgeInsetsGeometry>(
           EdgeInsets.only(left: 8 + paddingHorizontal, right: 8, top: paddingVertical, bottom: paddingVertical),
         ),
-        backgroundColor: WidgetStateProperty.all<Color>(
-          Theme.brightnessOf(context) == Brightness.dark
-              ? accentColor.withValues(alpha: disabled ? 0.05 : 0.15)
-              : Color.alphaBlend(
-                  accentColor.withValues(alpha: 0.2),
-                  Colors.white,
-                ).withValues(alpha: disabled ? 0.5 : 1.0),
-        ),
+        backgroundColor: WidgetStateProperty.all<Color>(disabled ? SpotifyColors.highlight : SpotifyColors.green),
       ),
       child: Container(
         constraints: BoxConstraints(minWidth: minWidth + paddingHorizontal),
@@ -63,15 +54,7 @@ class CTAMedium extends StatelessWidget {
             const SizedBox(width: 8),
             Text(
               text,
-              style: TextStyle(
-                color:
-                    (Theme.brightnessOf(context) == Brightness.light
-                            ? Color.alphaBlend(accentColor.withValues(alpha: 0.33), Colors.black)
-                            : Colors.white)
-                        .withValues(alpha: disabled ? 0.5 : 1.0),
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
-              ),
+              style: TextStyle(color: accentColor, fontSize: 14, fontWeight: FontWeight.w700),
             ),
           ],
         ),
