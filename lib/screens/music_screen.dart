@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:finamp/components/MusicScreen/spotify_liked_songs_tile.dart';
 import 'package:finamp/components/spotify_bottom_nav_bar.dart';
 import 'package:finamp/components/spotify_search_page.dart';
+import 'package:finamp/services/spotify_update_service.dart';
 import 'package:finamp/spotify_theme.dart';
 import 'package:finamp/extensions/localizations.dart';
 import 'package:finamp/components/HomeScreen/finamp_music_screen_header.dart';
@@ -158,7 +159,13 @@ class _MusicScreenState extends ConsumerState<MusicScreen> with TickerProviderSt
   @override
   void initState() {
     super.initState();
-    if (widget.showHeader) spotifyNavRequest.addListener(_onNavRequest);
+    if (widget.showHeader) {
+      spotifyNavRequest.addListener(_onNavRequest);
+      // offer a newer APK from this fork's GitHub releases (release builds only)
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(SpotifyUpdateService.checkOnStartup(context));
+      });
+    }
   }
 
   /// Tabs as last built, so navigation requests from sub-pages can be applied.

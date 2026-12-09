@@ -65,8 +65,10 @@ android {
             signingConfig keystoreProperties['storeFile'] ? signingConfigs.release : signingConfigs.debug
             // Optional suffix to install this build next to the official Finamp:
             //   ./gradlew assembleRelease -PfinampIdSuffix=.spotify
-            if (project.hasProperty('finampIdSuffix')) {
-                applicationIdSuffix project.property('finampIdSuffix')
+            // or FINAMP_ID_SUFFIX=.spotify flutter build apk --release (used by the release workflow)
+            def idSuffix = project.findProperty('finampIdSuffix') ?: System.getenv('FINAMP_ID_SUFFIX')
+            if (idSuffix) {
+                applicationIdSuffix idSuffix
             }
             resValue "string", "app_name", "Finamp"
             // shrinkResources false

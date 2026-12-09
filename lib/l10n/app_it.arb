@@ -3775,5 +3775,14 @@
     "spotifySettingsAccessibilitySubtitle": "Gesti • Vibrazione • Contrasto elevato",
     "spotifySettingsServerSharingSubtitle": "Condividi questo server con un altro dispositivo",
     "spotifySettingsQuickConnectSubtitle": "Accedi su un altro dispositivo con un codice",
-    "spotifySettingsAboutSubtitle": "Versione {version} • Codice sorgente"
+    "spotifySettingsAboutSubtitle": "Versione {version} • Codice sorgente",
+    "spotifyUpdateAvailableTitle": "Aggiornamento disponibile",
+    "spotifyUpdateNow": "Aggiorna",
+    "spotifyUpdateLater": "Più tardi",
+    "spotifyUpdateCheckTitle": "Aggiornamenti",
+    "spotifyUpdateCheckSubtitle": "Cerca una nuova versione",
+    "spotifyUpdateChecking": "Controllo degli aggiornamenti…",
+    "spotifyUpdateUpToDate": "Hai già l'ultima versione",
+    "spotifyUpdateCheckFailed": "Impossibile controllare gli aggiornamenti",
+    "spotifyUpdateAvailableBody": "Finamp {version} è pronta da installare."
 }

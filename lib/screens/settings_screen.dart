@@ -5,6 +5,7 @@ import 'package:finamp/extensions/localizations.dart';
 import 'package:finamp/models/finamp_models.dart';
 import 'package:finamp/services/finamp_user_helper.dart';
 import 'package:finamp/services/music_player_background_task.dart';
+import 'package:finamp/services/spotify_update_service.dart';
 import 'package:finamp/spotify_theme.dart';
 import 'package:get_it/get_it.dart';
 import 'package:finamp/l10n/app_localizations.dart';
@@ -271,6 +272,26 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             enabled: ClientCertificateInstaller.isSupported,
             onTap: () => showClientCertificateMenu(context: context),
           ),
+          if (SpotifyUpdateService.isSupported)
+            _SettingsRow(
+              icon: TablerIcons.refresh_alert,
+              title: l10n.spotifyUpdateCheckTitle,
+              subtitle: l10n.spotifyUpdateCheckSubtitle,
+              onTap: () async {
+                final messenger = ScaffoldMessenger.of(context);
+                messenger.showSnackBar(SnackBar(content: Text(l10n.spotifyUpdateChecking)));
+                final result = await SpotifyUpdateService.checkNow(context);
+                messenger.hideCurrentSnackBar();
+                if (result == UpdateCheckResult.available) return;
+                messenger.showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      result == UpdateCheckResult.upToDate ? l10n.spotifyUpdateUpToDate : l10n.spotifyUpdateCheckFailed,
+                    ),
+                  ),
+                );
+              },
+            ),
           FutureBuilder(
             future: PackageInfo.fromPlatform(),
             builder: (context, snapshot) => _SettingsRow(
