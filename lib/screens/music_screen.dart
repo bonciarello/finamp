@@ -135,7 +135,7 @@ class _MusicScreenState extends ConsumerState<MusicScreen> with TickerProviderSt
     _tabController?.dispose();
 
     if (widget.singleTabConfig != null) {
-      _tabController = TabController(length: 1, vsync: this, initialIndex: 0);
+      _tabController = TabController(length: 1, vsync: this, initialIndex: 0, animationDuration: Duration.zero);
     } else {
       final tabs = ref
           .watch(finampSettingsProvider.tabOrder)
@@ -146,6 +146,8 @@ class _MusicScreenState extends ConsumerState<MusicScreen> with TickerProviderSt
         length: tabs.length,
         vsync: this,
         initialIndex: widget.initialTab == null ? 0 : tabs.toList().indexOf(widget.initialTab!),
+        // Like Spotify, Home and the library tabs switch instantly instead of sliding.
+        animationDuration: Duration.zero,
       );
     }
 
@@ -305,6 +307,12 @@ class _MusicScreenState extends ConsumerState<MusicScreen> with TickerProviderSt
       },
       child: Scaffold(
         extendBody: true,
+        // Home scrolls under its header, which fades from the background into transparent.
+        extendBodyBehindAppBar:
+            !showSearchPage &&
+            !isSearching &&
+            widget.singleTabConfig == null &&
+            sortedTabs.elementAt(_tabController!.index) == ContentType.home,
         appBar: showSearchPage && !isSearching
             ? AppBar(
                 automaticallyImplyLeading: false,
@@ -355,11 +363,8 @@ class _MusicScreenState extends ConsumerState<MusicScreen> with TickerProviderSt
             }
             final child = TabBarView(
               controller: _tabController,
-              physics: ref.watch(finampSettingsProvider.disableGesture) || MediaQuery.disableAnimationsOf(context)
-                  ? const NeverScrollableScrollPhysics()
-                  : widget.singleTabConfig != null
-                  ? NeverScrollableScrollPhysics()
-                  : AlwaysScrollableScrollPhysics(),
+              // No swiping between tabs: Spotify switches with the chips and the navigation bar only.
+              physics: const NeverScrollableScrollPhysics(),
               dragStartBehavior: DragStartBehavior.down,
               children: sortedTabs.map((tabType) {
                 if (tabType == ContentType.home && widget.singleTabConfig == null) {

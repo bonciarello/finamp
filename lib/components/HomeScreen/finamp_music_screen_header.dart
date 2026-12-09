@@ -302,22 +302,52 @@ class FinampMusicScreenHeader extends ConsumerWidget implements PreferredSizeWid
 
     // Spotify Home: profile picture with the filter chips right next to it.
     if (homeRow) {
-      return Column(
+      // Drawn over the scrolling content: solid background behind the status bar and the chips,
+      // then a fade into transparent just below, like the gradient behind the bottom navigation.
+      return Stack(
+        clipBehavior: Clip.none,
         children: [
-          SafeArea(
-            child: SizedBox(
-              height: _homeRowHeight,
-              child: Row(
-                children: [
-                  const SizedBox(width: 12.0),
-                  avatarButton,
-                  const SizedBox(width: 4.0),
-                  Expanded(child: tabBar),
-                ],
+          Positioned.fill(child: ColoredBox(color: SpotifyColors.background)),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: -27,
+            height: 28,
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      SpotifyColors.background,
+                      SpotifyColors.background.withValues(alpha: 0.6),
+                      SpotifyColors.background.withValues(alpha: 0),
+                    ],
+                    stops: const [0.0, 0.45, 1.0],
+                  ),
+                ),
               ),
             ),
           ),
-          if (ref.watch(finampSettingsProvider.showQuickActionsBanner)) quickActionsBanner,
+          Column(
+            children: [
+              SafeArea(
+                child: SizedBox(
+                  height: _homeRowHeight,
+                  child: Row(
+                    children: [
+                      const SizedBox(width: 12.0),
+                      avatarButton,
+                      const SizedBox(width: 4.0),
+                      Expanded(child: tabBar),
+                    ],
+                  ),
+                ),
+              ),
+              if (ref.watch(finampSettingsProvider.showQuickActionsBanner)) quickActionsBanner,
+            ],
+          ),
         ],
       );
     }

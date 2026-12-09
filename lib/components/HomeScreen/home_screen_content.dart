@@ -83,10 +83,14 @@ class _HomeScreenContentState extends ConsumerState<HomeScreenContent>
   Widget build(BuildContext context) {
     super.build(context);
     widget.refresh?.callback = _refresh;
+    // The header is drawn over the content (see MusicScreen), so leave room for it.
+    final headerHeight = MediaQuery.paddingOf(context).top;
     return RefreshIndicator(
       onRefresh: () async => _refresh(),
+      edgeOffset: headerHeight,
       child: CustomScrollView(
         slivers: [
+          SliverPadding(padding: EdgeInsets.only(top: headerHeight)),
           // Spotify-style grid of recently played albums
           const SliverToBoxAdapter(child: SpotifyShortcutGrid()),
           // Spotify-style recommendations based on what is being listened to
