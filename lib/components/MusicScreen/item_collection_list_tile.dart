@@ -260,66 +260,53 @@ class ItemCollectionListTile extends ConsumerWidget {
       ),
     );
 
-    final unthemedListTile = Builder(
-      // get updated context after the theme is applied
-      builder: (context) {
-        return Container(
-          padding: const EdgeInsets.only(left: 8.0, right: 8.0, top: 6.0),
-          constraints: const BoxConstraints(maxHeight: TrackListItemTile.defaultTileHeight),
-          child: ListTile(
-            horizontalTitleGap: TrackListItemTile.defaultTitleGap,
-            textColor: Theme.of(context).textTheme.bodyLarge?.color,
-            visualDensity: const VisualDensity(horizontal: 0.0, vertical: 1.0),
-            minVerticalPadding: 0.0,
-            contentPadding: EdgeInsets.symmetric(horizontal: 0.0, vertical: 0.0),
-            onTap: onTap,
-            leading: AlbumImage(
-              item: item,
-              // Spotify shows artists as circles
-              borderRadius: BorderRadius.circular(
-                itemType == BaseItemDtoType.artist ? 9999 : TrackListItemTile.albumCoverBorderRadius,
-              ),
-            ),
-            title: ConstrainedBox(
-              constraints: const BoxConstraints(maxHeight: TrackListItemTile.defaultTileHeight),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                mainAxisSize: MainAxisSize.max,
-                children: [
-                  Flexible(fit: FlexFit.loose, flex: 3, child: titleText),
-                  if (showSubtitle) Flexible(fit: FlexFit.loose, flex: 2, child: subtitleText),
-                ],
-              ),
-            ),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(TrackListItemTile.albumCoverBorderRadius),
-            ),
-            trailing: Padding(
-              padding: const EdgeInsets.only(right: 4.0),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.end,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  if ((itemType == BaseItemDtoType.artist
-                          ? jellyfinApiHelper.selectedMixArtists
-                          : (itemType == BaseItemDtoType.genre)
-                          ? jellyfinApiHelper.selectedMixGenres
-                          : jellyfinApiHelper.selectedMixAlbums)
-                      .contains(item))
-                    const Icon(Icons.explore),
-                  FavoriteButton(
-                    item: item,
-                    onlyIfFav: true,
-                    showFavoriteIconOnlyWhenFilterDisabled: showFavoriteIconOnlyWhenFilterDisabled,
+    // Spotify library row: 12dp side margin, 64dp artwork, 12dp gap, 80dp per row.
+    // Built by hand because ListTile caps the leading widget below 64dp.
+    final unthemedListTile = InkWell(
+      onTap: onTap,
+      child: SizedBox(
+        height: spotifyRowHeight,
+        child: Padding(
+          padding: const EdgeInsets.only(left: spotifyRowSidePadding, right: 12.0),
+          child: Row(
+            children: [
+              SizedBox.square(
+                dimension: spotifyRowArtworkSize,
+                child: AlbumImage(
+                  item: item,
+                  // Spotify shows artists as circles
+                  borderRadius: BorderRadius.circular(
+                    itemType == BaseItemDtoType.artist ? 9999 : TrackListItemTile.albumCoverBorderRadius,
                   ),
-                ],
+                ),
               ),
-            ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    titleText,
+                    if (showSubtitle) ...[const SizedBox(height: 4), subtitleText],
+                  ],
+                ),
+              ),
+              if ((itemType == BaseItemDtoType.artist
+                      ? jellyfinApiHelper.selectedMixArtists
+                      : (itemType == BaseItemDtoType.genre)
+                      ? jellyfinApiHelper.selectedMixGenres
+                      : jellyfinApiHelper.selectedMixAlbums)
+                  .contains(item))
+                const Icon(Icons.explore),
+              FavoriteButton(
+                item: item,
+                onlyIfFav: true,
+                showFavoriteIconOnlyWhenFilterDisabled: showFavoriteIconOnlyWhenFilterDisabled,
+              ),
+            ],
           ),
-        );
-      },
+        ),
+      ),
     );
 
     // Spotify does not tint the playing row; the green title is enough.

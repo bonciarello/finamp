@@ -66,10 +66,13 @@ class SkeletonBox extends StatelessWidget {
 /// Skeleton of a list of rows (artwork + two lines of text).
 /// Built from plain columns so it works in any parent (slivers, paged lists, intrinsic layouts).
 class SpotifyListSkeleton extends StatelessWidget {
-  const SpotifyListSkeleton({super.key, this.rows = 8, this.roundArtwork = false});
+  const SpotifyListSkeleton({super.key, this.rows = 8, this.roundArtwork = false, this.libraryRows = false});
 
   final int rows;
   final bool roundArtwork;
+
+  /// Library geometry (12dp margin, 64dp artwork, 80dp rows) instead of track rows.
+  final bool libraryRows;
 
   @override
   Widget build(BuildContext context) {
@@ -82,13 +85,19 @@ class SpotifyListSkeleton extends StatelessWidget {
           for (var index = 0; index < rows; index++)
             Padding(
               // the first real row sits a few dp lower (list padding)
-              padding: EdgeInsets.only(left: 8, right: 8, top: index == 0 ? 9 : 6),
+              padding: libraryRows
+                  ? const EdgeInsets.fromLTRB(spotifyRowSidePadding, 8, 12, 8)
+                  : EdgeInsets.only(left: 8, right: 8, top: index == 0 ? 9 : 6),
               child: SizedBox(
-                height: 54,
+                height: libraryRows ? spotifyRowArtworkSize : 54,
                 child: Row(
                   children: [
-                    SkeletonBox(width: 54, height: 54, radius: roundArtwork ? 27 : 4),
-                    const SizedBox(width: 10),
+                    SkeletonBox(
+                      width: libraryRows ? spotifyRowArtworkSize : 54,
+                      height: libraryRows ? spotifyRowArtworkSize : 54,
+                      radius: roundArtwork ? 32 : 4,
+                    ),
+                    SizedBox(width: libraryRows ? 12 : 10),
                     Expanded(
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,

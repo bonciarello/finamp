@@ -30,12 +30,12 @@ class SpotifyLikedSongsTile extends StatelessWidget {
     return InkWell(
       onTap: () => open(context),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(8, 8, 8, 2),
+        padding: const EdgeInsets.fromLTRB(spotifyRowSidePadding, 8, 4, 8),
         child: Row(
           children: [
             Container(
-              width: 56,
-              height: 56,
+              width: spotifyRowArtworkSize,
+              height: spotifyRowArtworkSize,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(4),
                 gradient: const LinearGradient(

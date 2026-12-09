@@ -4062,8 +4062,6 @@
     "@spotifyRemoveDownloadBody": {"description": "Spotify-style download button"},
     "spotifyRemove": "Remove",
     "@spotifyRemove": {"description": "Spotify-style download button"},
-    "spotifyDownloadedFilter": "Downloaded",
-    "@spotifyDownloadedFilter": {"description": "Library chip showing only downloaded items"},
     "spotifyNothingPlaying": "Nothing playing",
     "@spotifyNothingPlaying": {"description": "Now-playing card on large screens when nothing is playing"},
     "spotifyDownloadLibraryTitle": "Download your whole library?",

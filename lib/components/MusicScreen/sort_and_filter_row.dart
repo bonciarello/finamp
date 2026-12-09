@@ -266,33 +266,6 @@ class SortAndFilterRow extends ConsumerWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              // Spotify's "Downloaded" chip: quick toggle of the fully-downloaded filter
-              if (!removeOnly && (customContentViewTypes.contains(contentType) || contentType == ContentType.tracks))
-                Builder(
-                  builder: (context) {
-                    final active = currentConfig.filters.any((f) => f.type == ItemFilterType.isFullyDownloaded);
-                    return Padding(
-                      padding: const EdgeInsets.only(left: 4, right: 4),
-                      child: FilterChip(
-                        label: Text(context.l10n.spotifyDownloadedFilter),
-                        selected: active,
-                        onSelected: (_) => controller._updateConfiguration(
-                          currentConfig.copyWith(
-                            filters: active
-                                ? currentConfig.filters.where((f) => f.type != ItemFilterType.isFullyDownloaded).toSet()
-                                : {...currentConfig.filters, ItemFilter(type: ItemFilterType.isFullyDownloaded)},
-                          ),
-                        ),
-                        labelStyle: TextStyle(
-                          color: active ? Colors.black : null,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 13,
-                        ),
-                        visualDensity: VisualDensity.compact,
-                      ),
-                    );
-                  },
-                ),
               Expanded(
                 child: LayoutBuilder(
                   builder: (context, constraints) {

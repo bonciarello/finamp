@@ -9,6 +9,11 @@ import 'package:flutter/services.dart';
 /// Open-source typeface close to Spotify's own (bundled in assets/fonts).
 const spotifyFontFamily = "Figtree";
 
+/// Geometry of Spotify's library rows.
+const double spotifyRowSidePadding = 12;
+const double spotifyRowArtworkSize = 64;
+const double spotifyRowHeight = spotifyRowArtworkSize + 16;
+
 class SpotifyColors {
   SpotifyColors._();
 

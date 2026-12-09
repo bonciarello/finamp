@@ -489,7 +489,8 @@ class FinampMusicScreenHeader extends ConsumerWidget implements PreferredSizeWid
           ),
         ),
         if (ref.watch(finampSettingsProvider.showQuickActionsBanner)) quickActionsBanner,
-        if (!backButtonInsteadOfTabs) tabBar,
+        // Spotify's library chips (Playlist, Album, Artists…) don't include Home
+        if (!backButtonInsteadOfTabs) _LibraryChips(tabController: tabController, sortedTabs: sortedTabs),
       ],
     );
   }
@@ -569,4 +570,53 @@ class DrawerOpenBorder extends ShapeBorder {
 extension on Path {
   void cubicToPoints(Offset p1, Offset p2, Offset p3) => cubicTo(p1.dx, p1.dy, p2.dx, p2.dy, p3.dx, p3.dy);
   void lineToPoint(Offset p1) => lineTo(p1.dx, p1.dy);
+}
+
+/// Filter chips of "Your Library": every tab except Home, left-aligned, the
+/// selected one green — like Spotify's library chips.
+class _LibraryChips extends StatelessWidget {
+  const _LibraryChips({required this.tabController, required this.sortedTabs});
+
+  /// Fits the header's preferred height (toolbar + 5dp spacing + chips).
+  static const double _height = 37;
+
+  final TabController? tabController;
+  final List<ContentType> sortedTabs;
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = tabController;
+    if (controller == null) return const SizedBox(height: _height);
+    return AnimatedBuilder(
+      animation: controller,
+      builder: (context, _) => SizedBox(
+        height: _height,
+        child: ListView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.only(left: 12, right: 12, top: 2),
+          children: [
+            for (final (index, tab) in sortedTabs.indexed)
+              if (tab != ContentType.home)
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: GestureDetector(
+                    onLongPress: () => Navigator.pushNamed(context, TabsSettingsScreen.routeName),
+                    child: ChoiceChip(
+                      label: Text(tab.toLocalisedString(context.l10n)),
+                      selected: controller.index == index,
+                      onSelected: (_) => controller.animateTo(index),
+                      labelStyle: TextStyle(
+                        color: controller.index == index ? Colors.black : SpotifyColors.textPrimary,
+                        fontWeight: controller.index == index ? FontWeight.w600 : FontWeight.w500,
+                        fontSize: 14,
+                      ),
+                      visualDensity: VisualDensity.compact,
+                    ),
+                  ),
+                ),
+          ],
+        ),
+      ),
+    );
+  }
 }
