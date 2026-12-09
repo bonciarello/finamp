@@ -21,6 +21,12 @@ enum SpotifyNavDestination {
   create,
 }
 
+/// The "Create" tab is shown but disabled for now (greyed out, not tappable).
+const bool spotifyCreateEnabled = false;
+
+bool spotifyNavEnabled(SpotifyNavDestination destination) =>
+    destination != SpotifyNavDestination.create || spotifyCreateEnabled;
+
 /// The destination currently shown by the root [MusicScreen]; sub-pages use it
 /// to highlight the tab they were opened from, like Spotify.
 final ValueNotifier<SpotifyNavDestination> spotifyNavCurrent = ValueNotifier(SpotifyNavDestination.home);
@@ -105,37 +111,43 @@ class SpotifyBottomNavBar extends StatelessWidget {
           children: [
             for (final (dest, label) in items)
               Expanded(
-                child: InkResponse(
-                  onTap: () =>
-                      dest == SpotifyNavDestination.create ? showSpotifyCreateSheet(context) : onSelected(dest),
-                  radius: 36,
-                  highlightShape: BoxShape.circle,
-                  child: Semantics(
-                    selected: dest == selected,
-                    button: true,
-                    label: label,
-                    excludeSemantics: true,
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        SpotifyNavIcon(
-                          destination: dest,
-                          active: dest == selected,
-                          color: dest == selected ? SpotifyColors.textPrimary : SpotifyColors.textSecondary,
-                        ),
-                        const SizedBox(height: 5),
-                        Text(
-                          label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 10.5,
-                            letterSpacing: 0.1,
-                            fontWeight: dest == selected ? FontWeight.w700 : FontWeight.w400,
+                child: Opacity(
+                  opacity: spotifyNavEnabled(dest) ? 1 : 0.4,
+                  child: InkResponse(
+                    onTap: !spotifyNavEnabled(dest)
+                        ? null
+                        : () =>
+                              dest == SpotifyNavDestination.create ? showSpotifyCreateSheet(context) : onSelected(dest),
+                    radius: 36,
+                    highlightShape: BoxShape.circle,
+                    child: Semantics(
+                      selected: dest == selected,
+                      button: true,
+                      enabled: spotifyNavEnabled(dest),
+                      label: label,
+                      excludeSemantics: true,
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          SpotifyNavIcon(
+                            destination: dest,
+                            active: dest == selected,
                             color: dest == selected ? SpotifyColors.textPrimary : SpotifyColors.textSecondary,
                           ),
-                        ),
-                      ],
+                          const SizedBox(height: 5),
+                          Text(
+                            label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 10.5,
+                              letterSpacing: 0.1,
+                              fontWeight: dest == selected ? FontWeight.w700 : FontWeight.w400,
+                              color: dest == selected ? SpotifyColors.textPrimary : SpotifyColors.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),

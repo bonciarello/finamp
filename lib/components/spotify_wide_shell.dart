@@ -174,11 +174,14 @@ class _SpotifySideNav extends StatelessWidget {
                     builder: (context, current, _) => Column(
                       children: [
                         for (final (dest, label) in items)
-                          _SideNavItem(
-                            destination: dest,
-                            label: label,
-                            selected: dest == current,
-                            onTap: () => _go(dest),
+                          Opacity(
+                            opacity: spotifyNavEnabled(dest) ? 1 : 0.4,
+                            child: _SideNavItem(
+                              destination: dest,
+                              label: label,
+                              selected: dest == current,
+                              onTap: spotifyNavEnabled(dest) ? () => _go(dest) : null,
+                            ),
                           ),
                       ],
                     ),
@@ -202,7 +205,7 @@ class _SideNavItem extends StatelessWidget {
   final SpotifyNavDestination destination;
   final String label;
   final bool selected;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
