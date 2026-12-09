@@ -1,5 +1,6 @@
 import 'package:finamp/services/music_player_background_task.dart';
 import 'package:finamp/services/queue_service.dart';
+import 'package:finamp/services/spotify_pinned_favorites.dart';
 import 'package:finamp/l10n/app_localizations.dart';
 import 'package:get_it/get_it.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -83,6 +84,8 @@ class IsFavorite extends _$IsFavorite {
           newUserData = await jellyfinApiHelper.removeFavorite(item!.id);
         }
         state = newUserData.isFavorite;
+        // pinned favorites at the top of the library sections follow the hearts
+        ref.read(spotifyFavoritesVersionProvider.notifier).state++;
 
         FeedbackHelper.feedback(FeedbackType.heavy);
       } catch (e) {

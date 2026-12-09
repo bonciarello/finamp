@@ -8,6 +8,7 @@ import 'package:finamp/models/jellyfin_models.dart';
 import 'package:finamp/services/datetime_helper.dart';
 import 'package:finamp/services/finamp_settings_helper.dart';
 import 'package:finamp/services/generate_subtitle.dart';
+import 'package:finamp/services/spotify_pinned_favorites.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -137,9 +138,22 @@ class _ItemCollectionCardText extends StatelessWidget {
               style: Theme.of(context).textTheme.bodySmall!.copyWith(fontWeight: FontWeight.w500),
               textAlign: onImage ? TextAlign.center : TextAlign.left,
             ),
-            if (subtitle != null)
-              Text(
-                subtitle,
+            if (subtitle != null || SpotifyPinnedScope.of(context))
+              Text.rich(
+                TextSpan(
+                  children: [
+                    // Spotify's green pin on pinned items
+                    if (SpotifyPinnedScope.of(context))
+                      WidgetSpan(
+                        alignment: PlaceholderAlignment.middle,
+                        child: Padding(
+                          padding: const EdgeInsets.only(right: 4),
+                          child: SpotifyPinIcon(size: Theme.of(context).textTheme.bodySmall!.fontSize! + 2),
+                        ),
+                      ),
+                    if (subtitle != null) TextSpan(text: subtitle),
+                  ],
+                ),
                 overflow: TextOverflow.ellipsis,
                 maxLines: 1,
                 style: Theme.of(context).textTheme.bodySmall,

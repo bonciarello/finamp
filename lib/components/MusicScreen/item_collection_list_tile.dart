@@ -16,6 +16,7 @@ import 'package:finamp/services/generate_subtitle.dart';
 import 'package:finamp/services/jellyfin_api_helper.dart';
 import 'package:finamp/spotify_theme.dart';
 import 'package:finamp/services/process_artist.dart';
+import 'package:finamp/services/spotify_pinned_favorites.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
@@ -192,8 +193,10 @@ class ItemCollectionListTile extends ConsumerWidget {
       }
     })();
 
+    final pinned = SpotifyPinnedScope.of(context);
     final showSubtitle =
-        (spotifySubtitle.isNotEmpty ||
+        (pinned ||
+        spotifySubtitle.isNotEmpty ||
         (itemType == BaseItemDtoType.album && albumShowsYearAndDurationInstead) ||
         (additionalInfo != null) ||
         downloadedIndicator.isVisible(ref) ||
@@ -204,6 +207,15 @@ class ItemCollectionListTile extends ConsumerWidget {
       maxLines: 1,
       TextSpan(
         children: [
+          // Spotify's green pin on pinned rows
+          if (pinned)
+            WidgetSpan(
+              child: Padding(
+                padding: const EdgeInsets.only(right: 6.0),
+                child: SpotifyPinIcon(size: Theme.of(context).textTheme.bodyMedium!.fontSize! + 2),
+              ),
+              alignment: PlaceholderAlignment.middle,
+            ),
           WidgetSpan(
             child: Padding(
               padding: const EdgeInsets.only(right: 2.0),

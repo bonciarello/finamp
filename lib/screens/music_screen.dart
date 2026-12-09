@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:finamp/components/MusicScreen/spotify_liked_songs_tile.dart';
 import 'package:finamp/components/spotify_bottom_nav_bar.dart';
 import 'package:finamp/components/spotify_search_page.dart';
 import 'package:finamp/services/spotify_update_service.dart';
@@ -424,11 +423,6 @@ class _MusicScreenState extends ConsumerState<MusicScreen> with TickerProviderSt
                       refreshTab: refreshTab,
                       singleTabConfig: widget.singleTabConfig,
                     ),
-                    // Spotify pins "Liked Songs" at the top of the library playlists
-                    if (contentTabType == ContentType.playlists &&
-                        widget.singleTabConfig == null &&
-                        searchQuery == null)
-                      const SpotifyLikedSongsTile(),
                     Expanded(
                       // Prevent track highlight background from showing on header
                       child: Material(
