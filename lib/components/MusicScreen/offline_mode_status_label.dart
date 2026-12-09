@@ -1,5 +1,6 @@
 import 'package:finamp/l10n/app_localizations.dart';
 import 'package:finamp/models/finamp_models.dart';
+import 'package:finamp/spotify_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -27,7 +28,7 @@ class OfflineModeStatusLabel extends ConsumerWidget {
         child: ListTile(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
           contentPadding: const EdgeInsets.symmetric(vertical: 2.0, horizontal: 8.0),
-          tileColor: ColorScheme.of(context).tertiary.withValues(alpha: 0.2),
+          tileColor: SpotifyColors.card,
           autofocus: false,
           title: Text(AppLocalizations.of(context)!.automaticOfflineModeOverrideActiveTitle),
           subtitle: Text(AppLocalizations.of(context)!.automaticOfflineModeOverrideActiveSubtitle),
