@@ -3760,5 +3760,20 @@
     "spotifyRemove": "Rimuovi",
     "spotifyNothingPlaying": "Niente in riproduzione",
     "spotifyDownloadLibraryTitle": "Scaricare tutta la libreria?",
-    "spotifyDownloadLibraryBody": "Tutto il contenuto di \"{libraryName}\" verrà scaricato e tenuto aggiornato, anche ciò che aggiungerai dopo. Può occupare molto spazio."
+    "spotifyDownloadLibraryBody": "Tutto il contenuto di \"{libraryName}\" verrà scaricato e tenuto aggiornato, anche ciò che aggiungerai dopo. Può occupare molto spazio.",
+    "spotifySettingsOn": "On",
+    "spotifySettingsOff": "Off",
+    "spotifySettingsHomeSubtitle": "Azioni rapide • Sezioni",
+    "spotifySettingsTranscodingSubtitle": "Formato • Bitrate • Download transcodificati",
+    "spotifySettingsDownloadsSubtitle": "Preferiti • Posizioni di download",
+    "spotifySettingsNetworkSubtitle": "Modalità offline automatica • Indirizzi del server",
+    "spotifySettingsAudioSubtitle": "Dissolvenze • Buffer • Coda all'avvio",
+    "spotifySettingsReportingSubtitle": "Riproduci su • Report della coda",
+    "spotifySettingsNormalizationSubtitle": "Modalità • Guadagno",
+    "spotifySettingsInteractionsSubtitle": "Azioni di scorrimento • Mix istantanei",
+    "spotifySettingsLayoutSubtitle": "Schede • Schermate • Dimensione griglia",
+    "spotifySettingsAccessibilitySubtitle": "Gesti • Vibrazione • Contrasto elevato",
+    "spotifySettingsServerSharingSubtitle": "Condividi questo server con un altro dispositivo",
+    "spotifySettingsQuickConnectSubtitle": "Accedi su un altro dispositivo con un codice",
+    "spotifySettingsAboutSubtitle": "Versione {version} • Codice sorgente"
 }

@@ -38,6 +38,7 @@ class SpotifyColors {
   static const Color textSecondary = Color(0xFFB3B3B3);
   static const Color textSubdued = Color(0xFF6A6A6A);
   static const Color divider = Color(0xFF282828);
+  static const Color settingsBar = Color(0xFF282828);
   static const Color error = Color(0xFFF15E6C);
 }
 
@@ -178,15 +179,20 @@ ThemeData buildSpotifyTheme({PageTransitionsTheme? pageTransitionsTheme, bool am
       ),
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
     ),
+    // No textColor here: it would also paint subtitles white. Spotify's subtitles are grey.
     listTileTheme: const ListTileThemeData(
       iconColor: SpotifyColors.textSecondary,
-      textColor: SpotifyColors.textPrimary,
-      subtitleTextStyle: TextStyle(fontFamily: spotifyFontFamily, color: SpotifyColors.textSecondary, fontSize: 13),
+      subtitleTextStyle: TextStyle(
+        fontFamily: spotifyFontFamily,
+        color: SpotifyColors.textSecondary,
+        fontSize: 14,
+        height: 1.35,
+      ),
       titleTextStyle: TextStyle(
         fontFamily: spotifyFontFamily,
         color: SpotifyColors.textPrimary,
         fontSize: 16,
-        fontWeight: FontWeight.w500,
+        fontWeight: FontWeight.w400,
       ),
     ),
     filledButtonTheme: FilledButtonThemeData(
@@ -238,14 +244,20 @@ ThemeData buildSpotifyTheme({PageTransitionsTheme? pageTransitionsTheme, bool am
       color: SpotifyColors.green,
       linearTrackColor: SpotifyColors.highlight,
     ),
+    // Spotify's switch: green track with a dark thumb when on; dark track, grey outline and
+    // small grey thumb when off.
     switchTheme: SwitchThemeData(
       thumbColor: WidgetStateProperty.resolveWith(
-        (states) => states.contains(WidgetState.selected) ? Colors.black : SpotifyColors.textSecondary,
+        (states) => states.contains(WidgetState.selected) ? SpotifyColors.background : SpotifyColors.textSecondary,
       ),
       trackColor: WidgetStateProperty.resolveWith(
-        (states) => states.contains(WidgetState.selected) ? SpotifyColors.green : SpotifyColors.highlight,
+        (states) => states.contains(WidgetState.selected) ? SpotifyColors.green : SpotifyColors.card,
       ),
-      trackOutlineColor: WidgetStateProperty.all(Colors.transparent),
+      trackOutlineColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected) ? Colors.transparent : SpotifyColors.textSecondary,
+      ),
+      trackOutlineWidth: WidgetStateProperty.all(2),
+      thumbIcon: WidgetStateProperty.all(null),
     ),
     checkboxTheme: CheckboxThemeData(
       fillColor: WidgetStateProperty.resolveWith(

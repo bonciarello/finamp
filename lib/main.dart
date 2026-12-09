@@ -9,6 +9,7 @@ import 'package:background_downloader/background_downloader.dart';
 import 'package:collection/collection.dart';
 import 'package:finamp/color_schemes.g.dart';
 import 'package:finamp/components/spotify_wide_shell.dart';
+import 'package:finamp/components/SettingsScreen/spotify_settings_frame.dart';
 import 'package:finamp/spotify_theme.dart';
 import 'package:finamp/components/Buttons/cta_medium.dart';
 import 'package:finamp/gen/assets.gen.dart';
@@ -1047,31 +1048,40 @@ class FinampApp extends ConsumerWidget {
         PlaybackHistoryScreen.routeName: (context) => const PlaybackHistoryScreen(),
         LogsScreen.routeName: (context) => const LogsScreen(),
         QueueRestoreScreen.routeName: (context) => const QueueRestoreScreen(),
-        SettingsScreen.routeName: (context) => const SettingsScreen(),
-        HomeScreenSettingsScreen.routeName: (context) => const HomeScreenSettingsScreen(),
-        TranscodingSettingsScreen.routeName: (context) => const TranscodingSettingsScreen(),
-        DownloadsLocationScreen.routeName: (context) => const DownloadsLocationScreen(),
-        DownloadsSettingsScreen.routeName: (context) => const DownloadsSettingsScreen(),
-        AddDownloadLocationScreen.routeName: (context) => const AddDownloadLocationScreen(),
-        PlaybackReportingSettingsScreen.routeName: (context) => const PlaybackReportingSettingsScreen(),
-        AudioServiceSettingsScreen.routeName: (context) => const AudioServiceSettingsScreen(),
-        VolumeNormalizationSettingsScreen.routeName: (context) => const VolumeNormalizationSettingsScreen(),
-        InteractionSettingsScreen.routeName: (context) => const InteractionSettingsScreen(),
-        TabsSettingsScreen.routeName: (context) => const TabsSettingsScreen(),
-        ContentViewTypeSettingsScreen.routeName: (context) => const ContentViewTypeSettingsScreen(),
-        LayoutSettingsScreen.routeName: (context) => const LayoutSettingsScreen(),
-        CustomizationSettingsScreen.routeName: (context) => const CustomizationSettingsScreen(),
-        PlayerSettingsScreen.routeName: (context) => const PlayerSettingsScreen(),
-        LyricsSettingsScreen.routeName: (context) => const LyricsSettingsScreen(),
-        LanguageSelectionScreen.routeName: (context) => const LanguageSelectionScreen(),
-        AlbumSettingsScreen.routeName: (context) => const AlbumSettingsScreen(),
-        ArtistSettingsScreen.routeName: (context) => const ArtistSettingsScreen(),
-        GenreSettingsScreen.routeName: (context) => const GenreSettingsScreen(),
-        NetworkSettingsScreen.routeName: (context) => const NetworkSettingsScreen(),
-        AccessibilitySettingsScreen.routeName: (context) => const AccessibilitySettingsScreen(),
+        SettingsScreen.routeName: (context) => const SpotifySettingsFrame(child: SettingsScreen()),
+        HomeScreenSettingsScreen.routeName: (context) => const SpotifySettingsFrame(child: HomeScreenSettingsScreen()),
+        TranscodingSettingsScreen.routeName: (context) =>
+            const SpotifySettingsFrame(child: TranscodingSettingsScreen()),
+        DownloadsLocationScreen.routeName: (context) => const SpotifySettingsFrame(child: DownloadsLocationScreen()),
+        DownloadsSettingsScreen.routeName: (context) => const SpotifySettingsFrame(child: DownloadsSettingsScreen()),
+        AddDownloadLocationScreen.routeName: (context) =>
+            const SpotifySettingsFrame(child: AddDownloadLocationScreen()),
+        PlaybackReportingSettingsScreen.routeName: (context) =>
+            const SpotifySettingsFrame(child: PlaybackReportingSettingsScreen()),
+        AudioServiceSettingsScreen.routeName: (context) =>
+            const SpotifySettingsFrame(child: AudioServiceSettingsScreen()),
+        VolumeNormalizationSettingsScreen.routeName: (context) =>
+            const SpotifySettingsFrame(child: VolumeNormalizationSettingsScreen()),
+        InteractionSettingsScreen.routeName: (context) =>
+            const SpotifySettingsFrame(child: InteractionSettingsScreen()),
+        TabsSettingsScreen.routeName: (context) => const SpotifySettingsFrame(child: TabsSettingsScreen()),
+        ContentViewTypeSettingsScreen.routeName: (context) =>
+            const SpotifySettingsFrame(child: ContentViewTypeSettingsScreen()),
+        LayoutSettingsScreen.routeName: (context) => const SpotifySettingsFrame(child: LayoutSettingsScreen()),
+        CustomizationSettingsScreen.routeName: (context) =>
+            const SpotifySettingsFrame(child: CustomizationSettingsScreen()),
+        PlayerSettingsScreen.routeName: (context) => const SpotifySettingsFrame(child: PlayerSettingsScreen()),
+        LyricsSettingsScreen.routeName: (context) => const SpotifySettingsFrame(child: LyricsSettingsScreen()),
+        LanguageSelectionScreen.routeName: (context) => const SpotifySettingsFrame(child: LanguageSelectionScreen()),
+        AlbumSettingsScreen.routeName: (context) => const SpotifySettingsFrame(child: AlbumSettingsScreen()),
+        ArtistSettingsScreen.routeName: (context) => const SpotifySettingsFrame(child: ArtistSettingsScreen()),
+        GenreSettingsScreen.routeName: (context) => const SpotifySettingsFrame(child: GenreSettingsScreen()),
+        NetworkSettingsScreen.routeName: (context) => const SpotifySettingsFrame(child: NetworkSettingsScreen()),
+        AccessibilitySettingsScreen.routeName: (context) =>
+            const SpotifySettingsFrame(child: AccessibilitySettingsScreen()),
         PlaylistEditScreen.routeName: (context) =>
             PlaylistEditScreen(playlist: ModalRoute.settingsOf(context)!.arguments as BaseItemDto),
-        QuickSettingsScreen.routeName: (context) => const QuickSettingsScreen(),
+        QuickSettingsScreen.routeName: (context) => const SpotifySettingsFrame(child: QuickSettingsScreen()),
         //ShowAllScreen.routeName: (context) => const ShowAllScreen(),
       },
       initialRoute: SplashScreen.routeName,

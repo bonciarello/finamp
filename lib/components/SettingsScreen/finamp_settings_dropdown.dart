@@ -1,3 +1,4 @@
+import 'package:finamp/spotify_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 
@@ -50,22 +51,15 @@ class FinampSettingsDropdown<T> extends StatelessWidget {
             shape: WidgetStateProperty.all<RoundedRectangleBorder>(
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.0)),
             ),
-            backgroundColor: WidgetStateProperty.all<Color>(
-              Color.alphaBlend(
-                ColorScheme.of(context).onSurface.withValues(alpha: 0.2),
-                ColorScheme.of(context).surface,
-              ),
-            ),
+            backgroundColor: WidgetStateProperty.all<Color>(SpotifyColors.highlight),
           ),
           inputDecorationTheme: InputDecorationTheme(
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(8.0), borderSide: BorderSide.none),
             enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8.0), borderSide: BorderSide.none),
             focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8.0), borderSide: BorderSide.none),
             filled: true,
-            fillColor: Color.alphaBlend(
-              ColorScheme.of(context).primary.withValues(alpha: 0.075),
-              ColorScheme.of(context).onSurface.withValues(alpha: 0.1),
-            ),
+            // neutral grey field, like Spotify's inputs
+            fillColor: SpotifyColors.card,
             visualDensity: VisualDensity(horizontal: -4.0, vertical: -4.0),
             errorBorder: InputBorder.none,
             disabledBorder: InputBorder.none,

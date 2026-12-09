@@ -17,7 +17,8 @@ class FinampAppBarBackButton extends StatelessWidget {
         case AxisDirection.down:
           return TablerIcons.chevron_down;
         case AxisDirection.left:
-          return TablerIcons.chevron_left;
+          // Spotify's back arrow
+          return TablerIcons.arrow_left;
         case AxisDirection.right:
           return TablerIcons.chevron_right;
         case AxisDirection.up:
