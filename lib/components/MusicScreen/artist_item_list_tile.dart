@@ -1,4 +1,3 @@
-import 'package:finamp/components/favorite_button.dart';
 import 'package:finamp/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
@@ -59,7 +58,6 @@ class ArtistItemListTile extends StatelessWidget {
           if ((item.type == "MusicArtist" ? jellyfinApiHelper.selectedMixArtists : jellyfinApiHelper.selectedMixAlbums)
               .contains(item))
             const Icon(Icons.explore),
-          FavoriteButton(item: item, onlyIfFav: true),
         ],
       ),
     );

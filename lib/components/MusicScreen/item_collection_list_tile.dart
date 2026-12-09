@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:finamp/components/AlbumScreen/downloaded_indicator.dart';
 import 'package:finamp/components/AlbumScreen/track_list_tile.dart';
 import 'package:finamp/components/album_image.dart';
-import 'package:finamp/components/favorite_button.dart';
 import 'package:finamp/components/print_duration.dart';
 import 'package:finamp/l10n/app_localizations.dart';
 import 'package:finamp/models/finamp_models.dart';
@@ -310,11 +309,7 @@ class ItemCollectionListTile extends ConsumerWidget {
                       : jellyfinApiHelper.selectedMixAlbums)
                   .contains(item))
                 const Icon(Icons.explore),
-              FavoriteButton(
-                item: item,
-                onlyIfFav: true,
-                showFavoriteIconOnlyWhenFilterDisabled: showFavoriteIconOnlyWhenFilterDisabled,
-              ),
+              // favorites show Spotify's pin instead of a check mark
             ],
           ),
         ),
