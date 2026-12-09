@@ -1,4 +1,4 @@
-import 'package:finamp/services/finamp_settings_helper.dart';
+import 'package:finamp/spotify_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
@@ -12,10 +12,8 @@ class FinampIcon extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final icon = SvgPicture.asset("images/finamp_cropped.svg", width: width, height: height);
-    final useMonochromeIcon = ref.watch(finampSettingsProvider.useMonochromeIcon);
-    if (!useMonochromeIcon && overrideColor == null) return icon;
-
-    final color = overrideColor ?? Theme.of(context).colorScheme.primary;
+    // The logo is drawn in Spotify green (callers may still override the colour, e.g. greyed out offline)
+    final color = overrideColor ?? SpotifyColors.green;
 
     // Basically this uses the icon as a mask on top of a solid color
     return ColorFiltered(colorFilter: ColorFilter.mode(color, BlendMode.srcIn), child: icon);

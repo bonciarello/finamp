@@ -3,12 +3,13 @@
 # - darkColorScheme.background = #101315
 flutter_native_splash:
   android: true
-  ios: true
+  ios: false # this fork ships Android only; iOS keeps the original splash
   web: false
 
-  color: "#FCFDFE"
-  color_dark: "#101315"
-  image: assets/icon/icon_foreground.png
+  # Spotify-style: dark background, green logo
+  color: "#121212"
+  color_dark: "#121212"
+  image: assets/icon/icon_spotify_glyph_splash.png
   image_ios: assets/icon/splash_ios_light.png
   android_gravity: center
   ios_content_mode: center
@@ -20,6 +21,6 @@ flutter_native_splash:
     - ios/Runner/Info-Release.plist
 
   android_12:
-    color: "#FCFDFE"
-    color_dark: "#101315"
-    image: assets/icon/icon_foreground.png
+    color: "#121212"
+    color_dark: "#121212"
+    image: assets/icon/icon_spotify_glyph_splash.png
