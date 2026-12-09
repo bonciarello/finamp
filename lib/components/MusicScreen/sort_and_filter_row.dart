@@ -9,7 +9,6 @@ import 'package:finamp/l10n/app_localizations.dart';
 import 'package:finamp/models/finamp_models.dart';
 import 'package:finamp/models/jellyfin_models.dart';
 import 'package:finamp/services/finamp_settings_helper.dart';
-import 'package:finamp/screens/content_view_type_settings_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_sticky_header/flutter_sticky_header.dart';
@@ -330,24 +329,6 @@ class SortAndFilterRow extends ConsumerWidget {
                           : SortOrder.ascending,
                     ),
                   ),
-                ),
-              // Spotify-style list/grid toggle next to the sort button.
-              if (!removeOnly && customContentViewTypes.contains(contentType))
-                Builder(
-                  builder: (context) {
-                    final isGrid =
-                        ref.watch(finampSettingsProvider.perTabContentViewType(contentType)) == ContentViewType.grid;
-                    return IconButton(
-                      visualDensity: VisualDensity.compact,
-                      tooltip: context.l10n.viewType,
-                      icon: Icon(isGrid ? TablerIcons.list : TablerIcons.layout_grid, size: 22),
-                      color: TextTheme.of(context).bodyMedium?.color,
-                      onPressed: () => FinampSetters.setPerTabContentViewType(
-                        contentType,
-                        isGrid ? ContentViewType.list : ContentViewType.grid,
-                      ),
-                    );
-                  },
                 ),
             ],
           ),

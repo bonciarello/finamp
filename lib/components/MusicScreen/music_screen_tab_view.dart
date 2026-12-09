@@ -311,10 +311,6 @@ class _MusicScreenTabViewState extends ConsumerState<MusicScreenTabView>
         ),
       );
     }
-    final itemPadding = calculateItemCollectionCardWidth(ref).$2;
-    final useListMode = widget.contentType == null || widget.contentType == ContentType.tracks
-        ? true
-        : ref.watch(finampSettingsProvider.perTabContentViewType(widget.contentType!)) != ContentViewType.grid;
     // Spotify-style pinned rows: the section's favorites (items with the heart) sit at the top,
     // and are left out of the list below them.
     final pinned = _showPinned
@@ -324,197 +320,113 @@ class _MusicScreenTabViewState extends ConsumerState<MusicScreenTabView>
     final pinnedRows = <Widget>[
       // Spotify pins "Liked Songs" at the top of the playlists
       if (_showPinned && widget.contentType == ContentType.playlists) const SpotifyLikedSongsTile(),
-      if (useListMode)
-        for (final item in pinned)
-          SpotifyPinnedScope(
-            child: BaseItemDtoType.fromItem(item) == BaseItemDtoType.track
-                ? TrackListTile(
-                    key: ValueKey(("pinned", item.id)),
-                    item: item,
-                    parentPlayable: Track.fromItem(item),
-                    allowDismiss: false,
-                  )
-                : ItemWrapper(
-                    key: ValueKey(("pinned", item.id)),
-                    item: item,
-                    adaptiveAdditionalInfoSortBy: widget.sortConfig.sortBy,
-                    showFavoriteIconOnlyWhenFilterDisabled: true,
-                  ),
-          ),
+      for (final item in pinned)
+        SpotifyPinnedScope(
+          child: BaseItemDtoType.fromItem(item) == BaseItemDtoType.track
+              ? TrackListTile(
+                  key: ValueKey(("pinned", item.id)),
+                  item: item,
+                  parentPlayable: Track.fromItem(item),
+                  allowDismiss: false,
+                )
+              : ItemWrapper(
+                  key: ValueKey(("pinned", item.id)),
+                  item: item,
+                  adaptiveAdditionalInfoSortBy: widget.sortConfig.sortBy,
+                  showFavoriteIconOnlyWhenFilterDisabled: true,
+                ),
+        ),
     ];
-    var tabContent = useListMode
-        ? SafeArea(
-            top: false,
-            bottom: false,
-            child: CustomScrollView(
-              controller: controller,
-              physics: _DeferredLoadingAlwaysScrollableScrollPhysics(tabState: this),
-              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              slivers: [
-                if (pinnedRows.isNotEmpty) SliverList(delegate: SliverChildListDelegate(pinnedRows)),
-                PagedSliverList<int, FinampDisplayableOrPlayable>.separated(
-                  state: pagingState,
-                  fetchNextPage: () {
-                    ref.read(pageControl.notifier).newPage();
-                  },
-                  builderDelegate: PagedChildBuilderDelegate<FinampDisplayableOrPlayable>(
-                    itemBuilder: (context, item, index) {
-                      // Use right padding inherited from fast scroller minus
-                      // built-in icon padding
-                      return Padding(
-                        padding: EdgeInsets.only(right: max(0, MediaQuery.paddingOf(context).right - 20)),
-                        child: CachedBuilder(
-                          key: ValueKey(item.id),
-                          cacheKey: (item.id, index),
-                          builder: (context) {
-                            return AutoScrollTag(
-                              key: ValueKey(index),
-                              controller: controller,
-                              index: index,
-                              child: switch (item) {
-                                Track() => Consumer(
-                                  builder: (context, ref, _) {
-                                    return TrackListTile(
-                                      key: ValueKey(item.item.id),
-                                      item: item.item,
-                                      index: index,
-                                      // when the tabBar was filtered and we only have the tracks tab,
-                                      // we can allow Dismiss gestures in the track list
-                                      allowDismiss: widget.allowTrackGestures,
-                                      parentItem: switch (true) {
-                                        _ when widget.sortConfig.genreFilter != null =>
-                                          ref.watch(itemByIdProvider(widget.sortConfig.genreFilter!.id)).value,
-                                        _ when widget.sortConfig.artistFilter != null =>
-                                          ref.watch(itemByIdProvider(widget.sortConfig.artistFilter!.id)).value,
-                                        _ => null,
-                                      },
-                                      forceAlbumArtists: (widget.sortConfig.sortBy == SortBy.albumArtist),
-                                      adaptiveAdditionalInfoSortBy: widget.sortConfig.sortBy,
-                                      parentPlayable:
-                                          ref.watch(finampSettingsProvider.startInstantMixForIndividualTracks) &&
-                                              !ref.watch(finampSettingsProvider.isOffline)
-                                          ? InstantMix(item.item)
-                                          : widget.displayable is FinampPlayable
-                                          ? (widget.displayable as FinampPlayable)
-                                          : item,
-                                    );
-                                  },
-                                ),
-                                FinampPlayableDto() => ItemWrapper(
-                                  key: ValueKey(item.item.id),
-                                  item: item.item,
-                                  genreFilter: widget.sortConfig.genreFilter,
-                                  adaptiveAdditionalInfoSortBy: widget.sortConfig.sortBy,
-                                  showFavoriteIconOnlyWhenFilterDisabled: true,
-                                ),
-                                PlayableQueue() => QueueRestoreTile(info: item.queue),
-                                LatestQueues() ||
-                                PrecalculatedPlayable() ||
-                                MusicScreenPlayable<FinampPlayableDto>() ||
-                                UnavailableHomeSectionPlayable() => throw UnsupportedError("Unsupported type $item"),
-                              },
-                            );
-                          },
-                        ),
-                      );
-                    },
-                    firstPageProgressIndicatorBuilder: (_) =>
-                        FirstPageProgressIndicator(libraryRows: widget.contentType != ContentType.tracks),
-                    newPageProgressIndicatorBuilder: (_) => const NewPageProgressIndicator(),
-                    noItemsFoundIndicatorBuilder: (_) => emptyListIndicator,
-                    newPageErrorIndicatorBuilder: (_) => NewPageErrorIndicator(onTap: _retry),
-                    firstPageErrorIndicatorBuilder: (_) => FirstPageErrorIndicator(onTap: _retry),
-                    noMoreItemsIndicatorBuilder: (_) => SizedBox(height: TrackListItemTile.defaultTileHeight / 2),
-                    invisibleItemsThreshold: 70,
-                  ),
-                  separatorBuilder: (context, index) => const SizedBox.shrink(),
-                ),
-              ],
-            ),
-          )
-        : CustomScrollView(
-            controller: controller,
-            physics: _DeferredLoadingAlwaysScrollableScrollPhysics(tabState: this),
-            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            slivers: [
-              if (pinnedRows.isNotEmpty) SliverList(delegate: SliverChildListDelegate(pinnedRows)),
-              if (pinned.isNotEmpty)
-                SliverPadding(
-                  padding: EdgeInsets.only(
-                    top: itemPadding,
-                    left: MediaQuery.paddingOf(context).left + itemPadding,
-                    right: MediaQuery.paddingOf(context).right,
-                  ),
-                  sliver: SliverGrid(
-                    gridDelegate: MusicScreenGridLayout(ref: ref, contentType: widget.contentType!),
-                    delegate: SliverChildListDelegate([
-                      for (final item in pinned)
-                        SpotifyPinnedScope(
-                          child: ItemWrapper(
-                            key: ValueKey(("pinned", item.id)),
-                            item: item,
-                            isGrid: true,
-                            genreFilter: widget.sortConfig.genreFilter,
+    // Like Spotify, the library is always a list (no grid view).
+    final tabContent = SafeArea(
+      top: false,
+      bottom: false,
+      child: CustomScrollView(
+        controller: controller,
+        physics: _DeferredLoadingAlwaysScrollableScrollPhysics(tabState: this),
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        slivers: [
+          if (pinnedRows.isNotEmpty) SliverList(delegate: SliverChildListDelegate(pinnedRows)),
+          PagedSliverList<int, FinampDisplayableOrPlayable>.separated(
+            state: pagingState,
+            fetchNextPage: () {
+              ref.read(pageControl.notifier).newPage();
+            },
+            builderDelegate: PagedChildBuilderDelegate<FinampDisplayableOrPlayable>(
+              itemBuilder: (context, item, index) {
+                // Use right padding inherited from fast scroller minus
+                // built-in icon padding
+                return Padding(
+                  padding: EdgeInsets.only(right: max(0, MediaQuery.paddingOf(context).right - 20)),
+                  child: CachedBuilder(
+                    key: ValueKey(item.id),
+                    cacheKey: (item.id, index),
+                    builder: (context) {
+                      return AutoScrollTag(
+                        key: ValueKey(index),
+                        controller: controller,
+                        index: index,
+                        child: switch (item) {
+                          Track() => Consumer(
+                            builder: (context, ref, _) {
+                              return TrackListTile(
+                                key: ValueKey(item.item.id),
+                                item: item.item,
+                                index: index,
+                                // when the tabBar was filtered and we only have the tracks tab,
+                                // we can allow Dismiss gestures in the track list
+                                allowDismiss: widget.allowTrackGestures,
+                                parentItem: switch (true) {
+                                  _ when widget.sortConfig.genreFilter != null =>
+                                    ref.watch(itemByIdProvider(widget.sortConfig.genreFilter!.id)).value,
+                                  _ when widget.sortConfig.artistFilter != null =>
+                                    ref.watch(itemByIdProvider(widget.sortConfig.artistFilter!.id)).value,
+                                  _ => null,
+                                },
+                                forceAlbumArtists: (widget.sortConfig.sortBy == SortBy.albumArtist),
+                                adaptiveAdditionalInfoSortBy: widget.sortConfig.sortBy,
+                                parentPlayable:
+                                    ref.watch(finampSettingsProvider.startInstantMixForIndividualTracks) &&
+                                        !ref.watch(finampSettingsProvider.isOffline)
+                                    ? InstantMix(item.item)
+                                    : widget.displayable is FinampPlayable
+                                    ? (widget.displayable as FinampPlayable)
+                                    : item,
+                              );
+                            },
                           ),
-                        ),
-                    ]),
-                  ),
-                ),
-              SliverPadding(
-                padding: EdgeInsets.only(
-                  top: pinned.isEmpty ? itemPadding : 0,
-                  bottom: itemPadding,
-                  left: MediaQuery.paddingOf(context).left + itemPadding,
-                  // Grid is automatically adding one itemPadding to the right of all elements
-                  right: MediaQuery.paddingOf(context).right,
-                ),
-                sliver: PagedSliverGrid<int, FinampDisplayableOrPlayable>(
-                  // If we made it here, we must be in a non-track music screen, so pageControl should only return FinampPlayableItem
-                  state: pagingState,
-                  fetchNextPage: () {
-                    ref.read(pageControl.notifier).newPage();
-                  },
-                  showNewPageProgressIndicatorAsGridChild: false,
-                  showNewPageErrorIndicatorAsGridChild: false,
-                  showNoMoreItemsIndicatorAsGridChild: false,
-                  builderDelegate: PagedChildBuilderDelegate<FinampDisplayableOrPlayable>(
-                    itemBuilder: (context, item, index) {
-                      // We only allow grid mode for FinampDisplayable<FinampPlayableItem>
-                      final baseItem = (item as FinampPlayableDto).item;
-                      return CachedBuilder(
-                        key: ValueKey(baseItem.id),
-                        cacheKey: (baseItem.id, index),
-                        builder: (context) {
-                          return AutoScrollTag(
-                            key: ValueKey(index),
-                            controller: controller,
-                            index: index,
-                            child: ItemWrapper(
-                              key: ValueKey(baseItem.id),
-                              item: baseItem,
-                              isGrid: true,
-                              genreFilter: widget.sortConfig.genreFilter,
-                            ),
-                          );
+                          FinampPlayableDto() => ItemWrapper(
+                            key: ValueKey(item.item.id),
+                            item: item.item,
+                            genreFilter: widget.sortConfig.genreFilter,
+                            adaptiveAdditionalInfoSortBy: widget.sortConfig.sortBy,
+                            showFavoriteIconOnlyWhenFilterDisabled: true,
+                          ),
+                          PlayableQueue() => QueueRestoreTile(info: item.queue),
+                          LatestQueues() ||
+                          PrecalculatedPlayable() ||
+                          MusicScreenPlayable<FinampPlayableDto>() ||
+                          UnavailableHomeSectionPlayable() => throw UnsupportedError("Unsupported type $item"),
                         },
                       );
                     },
-                    firstPageProgressIndicatorBuilder: (_) => const FirstPageProgressIndicator(grid: true),
-                    newPageProgressIndicatorBuilder: (_) => const NewPageProgressIndicator(),
-                    noItemsFoundIndicatorBuilder: (_) => emptyListIndicator,
-                    noMoreItemsIndicatorBuilder: (_) => SizedBox(
-                      height:
-                          MediaQuery.paddingOf(context).bottom + ref.watch(finampSettingsProvider.gridImageSize) / 2,
-                    ),
-                    newPageErrorIndicatorBuilder: (_) => NewPageErrorIndicator(onTap: _retry),
-                    firstPageErrorIndicatorBuilder: (_) => FirstPageErrorIndicator(onTap: _retry),
-                    invisibleItemsThreshold: 70,
                   ),
-                  gridDelegate: MusicScreenGridLayout(ref: ref, contentType: widget.contentType!),
-                ),
-              ),
-            ],
-          );
+                );
+              },
+              firstPageProgressIndicatorBuilder: (_) =>
+                  FirstPageProgressIndicator(libraryRows: widget.contentType != ContentType.tracks),
+              newPageProgressIndicatorBuilder: (_) => const NewPageProgressIndicator(),
+              noItemsFoundIndicatorBuilder: (_) => emptyListIndicator,
+              newPageErrorIndicatorBuilder: (_) => NewPageErrorIndicator(onTap: _retry),
+              firstPageErrorIndicatorBuilder: (_) => FirstPageErrorIndicator(onTap: _retry),
+              noMoreItemsIndicatorBuilder: (_) => SizedBox(height: TrackListItemTile.defaultTileHeight / 2),
+              invisibleItemsThreshold: 70,
+            ),
+            separatorBuilder: (context, index) => const SizedBox.shrink(),
+          ),
+        ],
+      ),
+    );
 
     var showFastScroller = ref.watch(finampSettingsProvider.showFastScroller);
     return RefreshIndicator(
@@ -526,7 +438,7 @@ class _MusicScreenTabViewState extends ConsumerState<MusicScreenTabView>
               callback: scrollToLetter,
               scrollController: controller,
               sortOrder: widget.sortConfig.sortOrder,
-              inGridMode: !useListMode,
+              inGridMode: false,
               child: tabContent,
             )
           : tabContent,
