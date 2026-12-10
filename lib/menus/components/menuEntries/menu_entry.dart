@@ -1,3 +1,4 @@
+import 'package:finamp/spotify_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -19,14 +20,15 @@ class MenuEntry extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    var iconColor = Theme.of(context).colorScheme.primary;
+    // Spotify's menu rows: light grey outlined icons, white titles
+    const iconColor = SpotifyColors.textSecondary;
 
     final entry = Material(
       color: Colors.transparent,
       child: ListTile(
         enabled: enabled,
         leading: Icon(icon, color: enabled ? iconColor : iconColor.withValues(alpha: 0.5)),
-        title: Text(title),
+        title: Text(title, style: const TextStyle(fontSize: 16)),
         onTap: onTap,
       ),
     );

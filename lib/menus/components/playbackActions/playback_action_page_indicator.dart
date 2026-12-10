@@ -1,4 +1,5 @@
 import 'package:finamp/models/finamp_models.dart';
+import 'package:finamp/spotify_theme.dart';
 import 'package:flutter/material.dart';
 
 import '../../../extensions/localizations.dart';
@@ -19,8 +20,8 @@ class PlaybackActionPageIndicator extends StatelessWidget {
   Widget build(BuildContext context) {
     final textColorSelected = TextStyle(fontSize: 13.0, color: Theme.of(context).colorScheme.onPrimary);
     final textColor = TextStyle(fontSize: 13.0, color: Theme.of(context).colorScheme.onSurface);
-    final buttonColorSelected = Theme.of(context).colorScheme.primary.withValues(alpha: 0.9);
-    final buttonColor = Theme.of(context).colorScheme.primary.withValues(alpha: 0.1);
+    final buttonColorSelected = SpotifyColors.textPrimary;
+    final buttonColor = SpotifyColors.highlight;
 
     return Padding(
       padding: compactLayout ? EdgeInsets.only(top: 4.0) : EdgeInsets.only(bottom: 4.0),

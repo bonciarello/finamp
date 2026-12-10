@@ -2,7 +2,6 @@ import 'package:collection/collection.dart';
 import 'package:finamp/components/AddToPlaylistScreen/add_to_playlist_button.dart';
 import 'package:finamp/components/PlayerScreen/album_chip.dart';
 import 'package:finamp/components/PlayerScreen/artist_chip.dart';
-import 'package:finamp/components/PlayerScreen/genre_chip.dart';
 import 'package:finamp/components/PlayerScreen/item_amount.dart';
 import 'package:finamp/components/album_image.dart';
 import 'package:finamp/components/icon_and_text.dart';
@@ -170,6 +169,7 @@ class TrackInfo extends ConsumerWidget {
           textAlign: TextAlign.start,
           style: TextStyle(
             fontSize: condensed ? 16 : 18,
+            fontWeight: FontWeight.w700,
             height: 1.1,
             color: Theme.of(context).textTheme.bodyMedium?.color ?? Colors.white,
           ),
@@ -181,23 +181,16 @@ class TrackInfo extends ConsumerWidget {
           padding: condensed ? const EdgeInsets.only(top: 6.0) : const EdgeInsets.only(top: 2.0),
           child: ArtistChips(
             baseItem: item,
-            backgroundColor:
-                IconTheme.of(context).color?.withValues(alpha: 0.1) ??
-                Theme.of(context).textTheme.bodyMedium?.color ??
-                Colors.white,
+            backgroundColor: Colors.transparent,
             color: Theme.of(context).textTheme.bodyMedium?.color ?? Colors.white,
           ),
         ),
         if (!condensed) ...[
           AlbumChips(
             baseItem: item,
-            backgroundColor:
-                IconTheme.of(context).color?.withValues(alpha: 0.1) ??
-                Theme.of(context).textTheme.bodyMedium?.color ??
-                Colors.white,
+            backgroundColor: Colors.transparent,
             key: item.album == null ? null : ValueKey("${item.album}-album"),
           ),
-          GenreIconAndText(parent: item),
         ],
       ],
     );
@@ -247,6 +240,7 @@ class AlbumInfo extends ConsumerWidget {
           textAlign: TextAlign.start,
           style: TextStyle(
             fontSize: condensed ? 16 : 18,
+            fontWeight: FontWeight.w700,
             height: 1.2,
             color: Theme.of(context).textTheme.bodyMedium?.color ?? Colors.white,
           ),
@@ -259,15 +253,11 @@ class AlbumInfo extends ConsumerWidget {
           child: ArtistChips(
             artistType: ArtistType.albumArtist, // show only album artist for albums
             baseItem: baseItem,
-            backgroundColor:
-                IconTheme.of(context).color?.withValues(alpha: 0.1) ??
-                Theme.of(context).textTheme.bodyMedium?.color ??
-                Colors.white,
+            backgroundColor: Colors.transparent,
             color: Theme.of(context).textTheme.bodyMedium?.color ?? Colors.white,
           ),
         ),
         if (!condensed) ...[
-          GenreIconAndText(parent: baseItem),
           IconAndText(
             iconData: Icons.event,
             textSpan: TextSpan(
@@ -301,6 +291,7 @@ class PlaylistInfo extends ConsumerWidget {
           textAlign: TextAlign.start,
           style: TextStyle(
             fontSize: condensed ? 16 : 18,
+            fontWeight: FontWeight.w700,
             height: 1.2,
             color: Theme.of(context).textTheme.bodyMedium?.color ?? Colors.white,
           ),
@@ -308,12 +299,7 @@ class PlaylistInfo extends ConsumerWidget {
           softWrap: true,
           maxLines: 2,
         ),
-        if (!condensed) ...[
-          const SizedBox(height: 4),
-          GenreIconAndText(parent: item),
-          const SizedBox(height: 4),
-          ItemAmount(baseItem: item),
-        ],
+        if (!condensed) ...[const SizedBox(height: 4), const SizedBox(height: 4), ItemAmount(baseItem: item)],
       ],
     );
   }
@@ -347,6 +333,7 @@ class ArtistInfo extends ConsumerWidget {
           textAlign: TextAlign.start,
           style: TextStyle(
             fontSize: condensed ? 16 : 18,
+            fontWeight: FontWeight.w700,
             height: 1.2,
             color: Theme.of(context).textTheme.bodyMedium?.color ?? Colors.white,
           ),
@@ -354,12 +341,7 @@ class ArtistInfo extends ConsumerWidget {
           softWrap: true,
           maxLines: 2,
         ),
-        if (!condensed) ...[
-          const SizedBox(height: 4),
-          GenreIconAndText(parent: item),
-          const SizedBox(height: 6),
-          ItemAmount(baseItem: item),
-        ],
+        if (!condensed) ...[const SizedBox(height: 4), const SizedBox(height: 6), ItemAmount(baseItem: item)],
       ],
     );
   }
@@ -386,6 +368,7 @@ class GenreInfo extends ConsumerWidget {
           textAlign: TextAlign.start,
           style: TextStyle(
             fontSize: condensed ? 16 : 18,
+            fontWeight: FontWeight.w700,
             height: 1.2,
             color: Theme.of(context).textTheme.bodyMedium?.color ?? Colors.white,
           ),
@@ -420,6 +403,7 @@ class CollectionInfo extends ConsumerWidget {
           textAlign: TextAlign.start,
           style: TextStyle(
             fontSize: condensed ? 16 : 18,
+            fontWeight: FontWeight.w700,
             height: 1.2,
             color: Theme.of(context).textTheme.bodyMedium?.color ?? Colors.white,
           ),
@@ -689,15 +673,11 @@ Widget _getGenericMenuInfo(
     color: Colors.transparent,
     child: Center(
       child: Container(
-        margin: EdgeInsets.symmetric(horizontal: condensed ? 28.0 : 12.0),
+        margin: EdgeInsets.symmetric(horizontal: condensed ? 28.0 : 16.0),
         height: condensed ? infoHeaderCondensedInternalHeight : infoHeaderFullInternalHeight,
         clipBehavior: Clip.antiAlias,
-        decoration: ShapeDecoration(
-          color: Theme.brightnessOf(context) == Brightness.dark
-              ? Colors.black.withValues(alpha: 0.25)
-              : Colors.white.withValues(alpha: 0.15),
-          shape: shape,
-        ),
+        // Spotify: no card behind the header, just artwork and text
+        decoration: const BoxDecoration(),
         child: GestureDetector(
           onTap: onOpen,
           child: Stack(
@@ -728,9 +708,12 @@ Widget _getGenericMenuInfo(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   if (features.contains(MenuItemInfoHeaderFeatures.artwork) && featureImage != null)
-                    AspectRatio(aspectRatio: 1.0, child: featureImage),
+                    AspectRatio(
+                      aspectRatio: 1.0,
+                      child: ClipRRect(borderRadius: BorderRadius.circular(4), child: featureImage),
+                    ),
                   Expanded(
-                    child: Container(padding: const EdgeInsets.only(left: 8.0, right: 26.0), child: child),
+                    child: Container(padding: const EdgeInsets.only(left: 14.0, right: 26.0), child: child),
                   ),
                 ],
               ),

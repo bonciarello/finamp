@@ -36,6 +36,7 @@ import 'package:finamp/services/metadata_provider.dart';
 import 'package:finamp/services/music_player_background_task.dart';
 import 'package:finamp/services/queue_service.dart';
 import 'package:finamp/services/radio_service_helper.dart';
+import 'package:finamp/spotify_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -269,7 +270,7 @@ class _TrackMenuState extends ConsumerState<TrackMenu> with TickerProviderStateM
 
   // All track menu slivers, including headers
   List<Widget> menu(BuildContext context, List<Widget> menuEntries, MetadataProvider? metadata) {
-    var iconColor = Theme.of(context).colorScheme.primary;
+    const iconColor = SpotifyColors.textPrimary;
     final menuHeight = switch (activeMenu) {
       SubMenu.speed => speedMenuHeight,
       SubMenu.sleepTimer => sleepTimerMenuHeight,
@@ -498,14 +499,7 @@ class _TrackMenuState extends ConsumerState<TrackMenu> with TickerProviderStateM
         SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.only(top: 8.0, bottom: 4.0),
-            child: Divider(
-              color: Theme.brightnessOf(context) == Brightness.light
-                  ? Color.alphaBlend(Theme.of(context).primaryColor.withValues(alpha: 0.6), Colors.black26)
-                  : Color.alphaBlend(Theme.of(context).primaryColor.withValues(alpha: 0.8), Colors.white),
-              indent: 24.0,
-              endIndent: 24.0,
-              height: 2.0,
-            ),
+            child: const Divider(color: SpotifyColors.highlight, height: 1.0, thickness: 1.0),
           ),
         ),
       ],

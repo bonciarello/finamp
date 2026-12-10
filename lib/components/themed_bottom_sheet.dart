@@ -5,8 +5,8 @@ import 'dart:math';
 import 'package:finamp/components/padded_custom_scrollview.dart';
 import 'package:finamp/menus/components/menu_item_info_header.dart';
 import 'package:finamp/menus/components/playbackActions/playback_action_row.dart';
-import 'package:finamp/screens/blurred_player_screen_background.dart';
 import 'package:finamp/services/theme_provider.dart';
+import 'package:finamp/spotify_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,7 +14,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../menus/components/menuEntries/menu_entry.dart';
 import '../models/jellyfin_models.dart';
 import '../services/feedback_helper.dart';
-import '../services/finamp_settings_helper.dart';
 
 typedef SliverBuilder = (double, List<Widget>) Function(BuildContext);
 
@@ -32,7 +31,6 @@ Future<T?> showThemedBottomSheet<T>({
   bool useRootNavigator = false,
 }) async {
   FeedbackHelper.feedback(FeedbackType.selection);
-  bool useDefaultTheme = false;
   final menu = ThemedBottomSheet(
     key: ValueKey((item?.id.raw ?? "") + routeName),
     buildSlivers: buildSlivers,
@@ -42,7 +40,7 @@ Future<T?> showThemedBottomSheet<T>({
   );
   return await showModalBottomSheet<T>(
     context: context,
-    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20.0))),
+    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(12.0))),
     isScrollControlled: true,
     clipBehavior: Clip.hardEdge,
     constraints: BoxConstraints(
@@ -59,11 +57,8 @@ Future<T?> showThemedBottomSheet<T>({
     anchorPoint: Offset(double.maxFinite, double.maxFinite),
     builder: (BuildContext context) {
       return ProviderScope(
-        overrides: [
-          if (useDefaultTheme || item == null) localThemeProvider.overrideWith((_) => ColorScheme.of(context)),
-          if (!useDefaultTheme && item != null)
-            localThemeInfoProvider.overrideWithValue(ThemeInfo(item, useIsolate: false)),
-        ],
+        // Spotify-style menus use the app's dark theme, not colours taken from the artwork
+        overrides: [localThemeProvider.overrideWith((_) => ColorScheme.of(context))],
         child: menu,
       );
     },
@@ -116,7 +111,7 @@ class _ThemedBottomSheetState extends ConsumerState<ThemedBottomSheet> {
     assert(widget.buildSlivers == null || widget.buildWrapper == null);
     assert(widget.buildSlivers != null || widget.buildWrapper != null);
     return Theme(
-      data: ThemeData(colorScheme: ref.watch(localThemeProvider)),
+      data: Theme.of(context).copyWith(colorScheme: ref.watch(localThemeProvider)),
       child: Builder(
         builder: (BuildContext context) {
           Widget child;
@@ -126,11 +121,7 @@ class _ThemedBottomSheetState extends ConsumerState<ThemedBottomSheet> {
             var (height, slivers) = widget.buildSlivers!(context);
             child = buildInternal(height, slivers);
           }
-          final colorScheme = ColorScheme.of(context);
-          return Material(
-            color: ElevationOverlay.applySurfaceTint(colorScheme.surface, colorScheme.surfaceTint, 1),
-            child: child,
-          );
+          return Material(color: SpotifyColors.elevated, child: child);
         },
       ),
     );
@@ -176,21 +167,19 @@ class _ThemedBottomSheetState extends ConsumerState<ThemedBottomSheet> {
     var scrollview = PaddedCustomScrollview(controller: scrollController, slivers: slivers);
     return Stack(
       children: [
-        if (ref.watch(finampSettingsProvider.useCoverAsBackground)) const BlurredPlayerScreenBackground(),
         widget.showDragHandle
             ? Column(
                 children: [
                   Padding(
-                    padding: const EdgeInsets.only(top: 16.0, bottom: 10.0),
-                    child: Builder(
-                      builder: (context) {
-                        var textColor = Theme.of(context).textTheme.bodySmall!.color!;
-                        return Container(
-                          width: 40,
-                          height: 3.5,
-                          decoration: BoxDecoration(color: textColor, borderRadius: BorderRadius.circular(3.5)),
-                        );
-                      },
+                    padding: const EdgeInsets.only(top: 14.0, bottom: 12.0),
+                    // Spotify's small grey handle
+                    child: Container(
+                      width: 36,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: SpotifyColors.textSubdued,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
                     ),
                   ),
                   Expanded(child: scrollview),
