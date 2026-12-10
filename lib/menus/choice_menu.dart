@@ -1,4 +1,5 @@
 import 'package:finamp/services/feedback_helper.dart';
+import 'package:finamp/spotify_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
@@ -39,8 +40,9 @@ class ChoiceMenuListTile extends ConsumerWidget {
       padding: const EdgeInsets.only(left: 8.0, right: 8.0),
       child: Container(
         decoration: ShapeDecoration(
-          color: themeColor.withValues(alpha: state ? 0.3 : 0.1),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          // Spotify-style neutral greys: lighter when selected
+          color: state ? SpotifyColors.highlight : SpotifyColors.card,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         ),
         clipBehavior: Clip.antiAlias,
         padding: EdgeInsets.only(left: 10.0, bottom: compact ? 4.0 : 6.0),
@@ -139,7 +141,7 @@ class ChoiceMenuOption extends StatelessWidget {
       child: ListTile(
         leading: Padding(
           padding: const EdgeInsets.only(right: 2.0),
-          child: Icon(icon, size: 32.0, color: enabled ? ColorScheme.of(context).primary : null),
+          child: Icon(icon, size: 32.0, color: enabled ? SpotifyColors.textPrimary : null),
         ),
         title: Text(title, maxLines: 1, overflow: TextOverflow.clip),
         subtitle: badges.isNotEmpty || description != null

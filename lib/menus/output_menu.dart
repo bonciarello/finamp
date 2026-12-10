@@ -17,6 +17,7 @@ import 'package:finamp/services/output_route_provider.dart';
 import 'package:finamp/services/queue_service.dart';
 import 'package:finamp/services/theme_provider.dart';
 import 'package:finamp/utils/platform_helper.dart';
+import 'package:finamp/spotify_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_sticky_header/flutter_sticky_header.dart';
@@ -158,11 +159,7 @@ class OutputMenuHeader extends ConsumerWidget {
             child: Text(
               AppLocalizations.of(context)!.outputMenuTitle,
               // AppLocalizations.of(context)!.outputMenuTitle,
-              style: TextStyle(
-                color: Theme.of(context).textTheme.bodyLarge!.color!,
-                fontSize: 18,
-                fontWeight: FontWeight.w400,
-              ),
+              style: const TextStyle(color: SpotifyColors.textPrimary, fontSize: 17, fontWeight: FontWeight.w700),
             ),
           ),
           if (Platform.isIOS || Platform.isMacOS)
@@ -175,7 +172,7 @@ class OutputMenuHeader extends ConsumerWidget {
                   builder: (context, ref, child) {
                     return AirPlayRoutePickerView(
                       key: ValueKey(ref.watch(localThemeProvider).primary),
-                      tintColor: ref.watch(localThemeProvider).primary,
+                      tintColor: SpotifyColors.textPrimary,
                       activeTintColor: jellyfinBlueColor,
                       onShowPickerView: () => FeedbackHelper.feedback(FeedbackType.selection),
                     );
@@ -302,7 +299,7 @@ class OutputSelectorTile extends StatelessWidget {
       // subtitle: AppLocalizations.of(context)!.songCount(childCount ?? 0),
       leading: Container(
         padding: const EdgeInsets.all(16.0),
-        color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.3),
+        color: SpotifyColors.highlight,
         child: Icon(switch (routeInfo.deviceType) {
           1 => TablerIcons.device_tv,
           3 => TablerIcons.bluetooth,
@@ -363,7 +360,8 @@ class _VolumeSliderState extends ConsumerState<VolumeSlider> {
 
   @override
   Widget build(BuildContext context) {
-    var themeColor = Theme.of(context).colorScheme.primary;
+    // Spotify-style volume: grey track, green fill
+    const themeColor = SpotifyColors.green;
     double sliderHeight = 56.0;
     return Padding(
       padding: const EdgeInsets.only(left: 12.0, right: 12.0, top: 4.0, bottom: 4.0),
@@ -371,8 +369,8 @@ class _VolumeSliderState extends ConsumerState<VolumeSlider> {
         opacity: widget.enabled ? 1.0 : 0.6,
         child: Container(
           decoration: ShapeDecoration(
-            color: themeColor.withValues(alpha: 0.3),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            color: SpotifyColors.highlight,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
           ),
           clipBehavior: Clip.antiAlias,
           padding: EdgeInsets.zero,
@@ -396,7 +394,7 @@ class _VolumeSliderState extends ConsumerState<VolumeSlider> {
                     ),
                     thumbColor: Colors.white,
                     activeTrackColor: themeColor,
-                    inactiveTrackColor: themeColor.withValues(alpha: 0.3),
+                    inactiveTrackColor: SpotifyColors.highlight,
                     overlayShape: SliderComponentShape.noOverlay,
                   ),
                   child: Slider(

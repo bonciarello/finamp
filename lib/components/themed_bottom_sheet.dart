@@ -58,7 +58,7 @@ Future<T?> showThemedBottomSheet<T>({
     builder: (BuildContext context) {
       return ProviderScope(
         // Spotify-style menus use the app's dark theme, not colours taken from the artwork
-        overrides: [localThemeProvider.overrideWith((_) => ColorScheme.of(context))],
+        overrides: [localThemeProvider.overrideWith((_) => spotifyColorScheme())],
         child: menu,
       );
     },
@@ -111,7 +111,8 @@ class _ThemedBottomSheetState extends ConsumerState<ThemedBottomSheet> {
     assert(widget.buildSlivers == null || widget.buildWrapper == null);
     assert(widget.buildSlivers != null || widget.buildWrapper != null);
     return Theme(
-      data: Theme.of(context).copyWith(colorScheme: ref.watch(localThemeProvider)),
+      // always the app's Spotify theme, even when opened from the player (whose theme follows the artwork)
+      data: buildSpotifyTheme(),
       child: Builder(
         builder: (BuildContext context) {
           Widget child;

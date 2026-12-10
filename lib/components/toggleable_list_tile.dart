@@ -1,5 +1,6 @@
 import 'package:finamp/components/global_snackbar.dart';
 import 'package:finamp/services/feedback_helper.dart';
+import 'package:finamp/spotify_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -52,16 +53,11 @@ class ToggleableListTile extends ConsumerWidget {
           : const EdgeInsets.only(left: 12.0, right: 12.0, top: 4.0, bottom: 4.0),
       child: Container(
         decoration: ShapeDecoration(
-          color: themeColor.withValues(
-            alpha: lowContrast
-                ? state
-                      ? 0.1
-                      : 0.0
-                : state
-                ? 0.3
-                : 0.1,
-          ),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          // Spotify-style neutral greys: lighter when on
+          color: lowContrast
+              ? (state ? SpotifyColors.card : Colors.transparent)
+              : (state ? SpotifyColors.highlight : SpotifyColors.card),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         ),
         clipBehavior: Clip.antiAlias,
         padding: EdgeInsets.zero,
