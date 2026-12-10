@@ -50,10 +50,12 @@ class _PlaybackHistoryListTileState extends ConsumerState<PlaybackHistoryListTil
       onLongPressStart: (details) => menuCallback(),
       onSecondaryTapDown: (details) => menuCallback(),
       child: Card(
+        // Spotify rows: no card behind them
+        color: Colors.transparent,
         margin: const EdgeInsets.all(0.0),
         elevation: 0,
         clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.0)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4.0)),
         child: ListTile(
           visualDensity: VisualDensity.standard,
           minVerticalPadding: 0.0,

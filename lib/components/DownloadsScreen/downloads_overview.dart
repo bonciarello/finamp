@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:finamp/l10n/app_localizations.dart';
+import 'package:finamp/spotify_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 
@@ -71,12 +72,12 @@ class DownloadsOverview extends StatelessWidget {
                                   countSnapshot.data?["sync"] ?? -1,
                                   countSnapshot.data?[repairStepTrackingName] ?? 0,
                                 ),
-                                style: const TextStyle(color: Colors.grey),
+                                style: const TextStyle(color: SpotifyColors.textSecondary),
                               ),
                               if (downloadsService.serverMissingBlurhash)
                                 Text(
                                   AppLocalizations.of(context)!.missingBlurhashWarning,
-                                  style: const TextStyle(color: Colors.red),
+                                  style: const TextStyle(color: SpotifyColors.error),
                                 ),
                             ],
                           ),
@@ -91,26 +92,26 @@ class DownloadsOverview extends StatelessWidget {
                                   (snapshot.data?[DownloadItemState.complete] ?? -1) +
                                       (snapshot.data?[DownloadItemState.needsRedownloadComplete] ?? -1),
                                 ),
-                                style: const TextStyle(color: Colors.blue),
+                                style: const TextStyle(color: SpotifyColors.green),
                               ),
                               Text(
                                 AppLocalizations.of(context)!.dlFailed(
                                   (snapshot.data?[DownloadItemState.syncFailed] ?? 0) +
                                       (snapshot.data?[DownloadItemState.failed] ?? -1),
                                 ),
-                                style: const TextStyle(color: Colors.red),
+                                style: const TextStyle(color: SpotifyColors.error),
                               ),
                               Text(
                                 AppLocalizations.of(
                                   context,
                                 )!.dlEnqueued(snapshot.data?[DownloadItemState.enqueued] ?? -1),
-                                style: const TextStyle(color: Colors.grey),
+                                style: const TextStyle(color: SpotifyColors.textSecondary),
                               ),
                               Text(
                                 AppLocalizations.of(
                                   context,
                                 )!.dlRunning(snapshot.data?[DownloadItemState.downloading] ?? -1),
-                                style: const TextStyle(color: Colors.grey),
+                                style: const TextStyle(color: SpotifyColors.textSecondary),
                               ),
                             ],
                           ),

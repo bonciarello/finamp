@@ -2,6 +2,7 @@ import 'package:clipboard/clipboard.dart';
 import 'package:finamp/l10n/app_localizations.dart';
 import 'package:finamp/services/censored_log.dart';
 import 'package:finamp/services/contains_login.dart';
+import 'package:finamp/spotify_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:logging/logging.dart';
 
@@ -116,12 +117,13 @@ class _LogTileState extends State<LogTile> {
   }
 
   Color _logColor(Level level, BuildContext context) {
+    // Spotify-style dark tiles; warnings and errors only lightly tinted
     if (level == Level.WARNING) {
-      return Theme.brightnessOf(context) == Brightness.light ? Colors.orange.shade200 : Colors.orange.shade900;
+      return const Color(0xFF3A3018);
     } else if (level == Level.SEVERE) {
-      return Theme.brightnessOf(context) == Brightness.light ? Colors.red.shade200 : Colors.red.shade900;
+      return const Color(0xFF45202A);
     } else {
-      return Theme.brightnessOf(context) == Brightness.light ? Colors.lightBlue.shade50 : Colors.lightBlue.shade900;
+      return SpotifyColors.card;
     }
   }
 

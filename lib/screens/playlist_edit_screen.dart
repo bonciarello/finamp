@@ -21,6 +21,7 @@ import 'package:finamp/services/finamp_user_helper.dart';
 import 'package:finamp/services/jellyfin_api_helper.dart';
 import 'package:finamp/services/permission_providers.dart';
 import 'package:finamp/services/theme_provider.dart';
+import 'package:finamp/spotify_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_sticky_header/flutter_sticky_header.dart';
@@ -398,10 +399,7 @@ class _HeaderSection extends ConsumerWidget {
         child: Container(
           margin: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 8.0),
           padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 16.0),
-          decoration: BoxDecoration(
-            color: ColorScheme.of(context).primary.withValues(alpha: 0.25),
-            borderRadius: BorderRadius.circular(8),
-          ),
+          decoration: BoxDecoration(color: SpotifyColors.card, borderRadius: BorderRadius.circular(8)),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -642,6 +640,10 @@ class _PlaylistSaveFABState extends State<_PlaylistSaveFAB> with SingleTickerPro
         label: showingSuccess ? l10n.playlistUpdated : (isSaving ? l10n.savingChanges : l10n.updatePlaylistButtonLabel),
         child: FloatingActionButton.extended(
           heroTag: 'playlist-edit-save-fab',
+          // Spotify's green pill
+          backgroundColor: SpotifyColors.green,
+          foregroundColor: Colors.black,
+          shape: const StadiumBorder(),
           onPressed: isSaving || showingSuccess ? null : widget.onPressed,
           icon: AnimatedSwitcher(
             duration: const Duration(milliseconds: 250),

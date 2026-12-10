@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:finamp/l10n/app_localizations.dart';
+import 'package:finamp/spotify_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -124,7 +125,7 @@ class _CustomDownloadLocationFormState extends State<CustomDownloadLocationForm>
             Text(
               AppLocalizations.of(context)!.customLocationsBuggy,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: Colors.red),
+              style: const TextStyle(color: SpotifyColors.error),
             ),
         ],
       ),

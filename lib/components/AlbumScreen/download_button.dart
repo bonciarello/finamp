@@ -11,6 +11,7 @@ import 'package:finamp/services/downloads_service.dart';
 import 'package:finamp/services/finamp_settings_helper.dart';
 import 'package:finamp/services/finamp_user_helper.dart';
 import 'package:finamp/services/permission_providers.dart';
+import 'package:finamp/spotify_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
@@ -137,7 +138,7 @@ class DownloadButton extends ConsumerWidget {
       onPressed: () {
         downloadsService.resync(item, viewId);
       },
-      color: (status.outdated && !downloadDisabled) ? Colors.orange : null,
+      color: (status.outdated && !downloadDisabled) ? SpotifyColors.warning : null,
     );
     var serverDeleteButton = Opacity(
       opacity: downloadDisabled ? 0.4 : 1.0,

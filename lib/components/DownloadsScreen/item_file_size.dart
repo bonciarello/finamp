@@ -1,5 +1,6 @@
 import 'package:file_sizes/file_sizes.dart';
 import 'package:finamp/l10n/app_localizations.dart';
+import 'package:finamp/spotify_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:get_it/get_it.dart';
@@ -18,7 +19,7 @@ class ItemFileSize extends ConsumerWidget {
     final textFunction = ref.watch(downloadSizeTextProvider(stub)).valueOrNull;
     final text = textFunction == null ? "" : textFunction(context);
     if (text.startsWith("!!!")) {
-      return Text(text.substring(3), style: TextStyle(color: Colors.red));
+      return Text(text.substring(3), style: TextStyle(color: SpotifyColors.error));
     } else {
       return Text(text);
     }

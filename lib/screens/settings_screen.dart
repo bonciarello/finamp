@@ -15,7 +15,6 @@ import 'package:finamp/menus/server_sharing_menu.dart';
 import 'package:finamp/screens/accessibility_settings_screen.dart';
 import 'package:finamp/screens/audio_service_settings_screen.dart';
 import 'package:finamp/screens/downloads_settings_screen.dart';
-import 'package:finamp/screens/home_screen_settings_screen.dart';
 import 'package:finamp/screens/interaction_settings_screen.dart';
 import 'package:finamp/screens/language_selection_screen.dart';
 import 'package:finamp/screens/layout_settings_screen.dart';
@@ -56,7 +55,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     if (!context.mounted) return;
 
     ThemeData theme = Theme.of(context);
-    const linkStyle = TextStyle(color: Colors.blue, decoration: TextDecoration.underline);
+    const linkStyle = TextStyle(color: SpotifyColors.green, decoration: TextDecoration.underline);
 
     showAboutDialog(
       context: context,
@@ -173,12 +172,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
             ),
           ),
-          _SettingsRow(
-            icon: TablerIcons.home,
-            title: l10n.homeScreenSettingsTitle,
-            subtitle: l10n.spotifySettingsHomeSubtitle,
-            onTap: () => open(HomeScreenSettingsScreen.routeName),
-          ),
+
           _SettingsRow(
             icon: TablerIcons.transform,
             title: l10n.transcoding,

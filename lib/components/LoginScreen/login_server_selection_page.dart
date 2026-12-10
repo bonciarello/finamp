@@ -8,6 +8,7 @@ import 'package:finamp/services/client_certificate_installer.dart';
 import 'package:finamp/services/finamp_settings_helper.dart';
 import 'package:finamp/services/jellyfin_api_helper.dart';
 import 'package:finamp/services/server_client_discovery_service.dart';
+import 'package:finamp/spotify_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
@@ -184,7 +185,7 @@ class LoginServerSelectionPageState extends ConsumerState<LoginServerSelectionPa
                                   rootNavigator: true,
                                 ).pushNamed(AdvancedLoginOptionsScreen.routeName)
                               : null,
-                          shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(12.0))),
+                          shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(8.0))),
                         ),
                       ),
                     ),
@@ -376,18 +377,16 @@ class JellyfinServerSelectionWidget extends StatelessWidget {
     return onPressed != null
         ? ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: Theme.of(context).colorScheme.surface,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              backgroundColor: SpotifyColors.card,
+              foregroundColor: SpotifyColors.textPrimary,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
               padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 4.0),
             ),
             onPressed: onPressed,
             child: buildContent(),
           )
         : Container(
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.primaryContainer,
-              borderRadius: BorderRadius.circular(10),
-            ),
+            decoration: BoxDecoration(color: SpotifyColors.highlight, borderRadius: BorderRadius.circular(8)),
             padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
             child: buildContent(),
           );

@@ -3,6 +3,7 @@ import 'package:finamp/l10n/app_localizations.dart';
 import 'package:finamp/menus/components/menuEntries/redownload_menu_entry.dart';
 import 'package:finamp/models/jellyfin_models.dart';
 import 'package:finamp/services/finamp_settings_helper.dart';
+import 'package:finamp/spotify_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
@@ -248,7 +249,7 @@ Column buildDownloadedItemSubtitle(BuildContext context, DownloadStub stub) {
         Text(
           libraryName,
           style: TextStyle(
-            color: isLegacyAllLibrariesDownload ? Colors.orange : Theme.of(context).textTheme.bodyMedium?.color,
+            color: isLegacyAllLibrariesDownload ? SpotifyColors.warning : Theme.of(context).textTheme.bodyMedium?.color,
           ),
         ),
       ItemFileSize(stub: stub),

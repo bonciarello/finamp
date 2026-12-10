@@ -40,6 +40,7 @@ class SpotifyColors {
   static const Color divider = Color(0xFF282828);
   static const Color settingsBar = Color(0xFF282828);
   static const Color error = Color(0xFFF15E6C);
+  static const Color warning = Color(0xFFFFA42B);
 }
 
 ColorScheme spotifyColorScheme() => const ColorScheme(

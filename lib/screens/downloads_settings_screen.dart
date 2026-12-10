@@ -9,6 +9,7 @@ import 'package:finamp/screens/downloads_location_screen.dart';
 import 'package:finamp/services/downloads_service.dart';
 import 'package:finamp/services/finamp_settings_helper.dart';
 import 'package:finamp/services/finamp_user_helper.dart';
+import 'package:finamp/spotify_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:get_it/get_it.dart';
@@ -77,7 +78,7 @@ class _DownloadsSettingsScreenState extends State<DownloadsSettingsScreen> {
             title: Text(AppLocalizations.of(context)!.downloadAllPlaylistsSetting),
             subtitle: Text(
               AppLocalizations.of(context)!.downloadAllPlaylistsSettingWarning,
-              style: TextStyle(color: Colors.orange.shade700),
+              style: TextStyle(color: SpotifyColors.warning),
             ),
             trailing: DownloadButton(
               item: DownloadStub.fromFinampCollection(FinampCollection(type: FinampCollectionType.allPlaylists)),
