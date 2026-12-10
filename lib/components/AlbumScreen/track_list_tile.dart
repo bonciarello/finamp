@@ -370,7 +370,7 @@ Widget buildSwipeActionBackground({
   final label = action.toLocalisedString(context.l10n);
 
   final children = [
-    Icon(icon, color: Theme.of(context).colorScheme.secondary, size: iconSize ?? 28.0),
+    Icon(icon, color: SpotifyColors.textPrimary, size: iconSize ?? 28.0),
     const SizedBox(width: 4.0),
     Text(label, style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500)),
     Spacer(),
@@ -631,32 +631,8 @@ class TrackListItem extends ConsumerWidget {
       },
     );
 
-    final fullTile = isCurrentlyPlaying && highlightCurrentTrack
-        ? PlayerScreenTheme(
-            themeTransitionDuration: const Duration(milliseconds: 500),
-            themeOverride: (imageTheme) {
-              return imageTheme.copyWith(
-                colorScheme: imageTheme.colorScheme.copyWith(
-                  surfaceContainer: imageTheme.colorScheme.primary.withValues(
-                    alpha: imageTheme.brightness == Brightness.dark ? 0.35 : 0.3,
-                  ),
-                ),
-                textTheme: imageTheme.textTheme.copyWith(
-                  bodyLarge: imageTheme.textTheme.bodyLarge?.copyWith(
-                    color: Color.alphaBlend(
-                      (imageTheme.colorScheme.secondary.withValues(
-                        alpha: imageTheme.brightness == Brightness.light ? 0.5 : 0.1,
-                      )),
-                      imageTheme.textTheme.bodyLarge?.color ??
-                          (imageTheme.brightness == Brightness.light ? Colors.black : Colors.white),
-                    ),
-                  ),
-                ),
-              );
-            },
-            child: unthemedItem,
-          )
-        : unthemedItem;
+    // Spotify marks the playing track only with its green title (no tinted row)
+    final fullTile = unthemedItem;
     return features.contains(TrackListItemFeatures.fullyDraggable)
         ? ((Platform.isLinux || Platform.isMacOS || Platform.isWindows)
               ? ReorderableDragStartListener(index: listIndex ?? 0, child: fullTile)
