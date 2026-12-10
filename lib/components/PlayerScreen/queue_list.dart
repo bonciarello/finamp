@@ -14,7 +14,6 @@ import 'package:finamp/components/one_line_marquee_helper.dart';
 import 'package:finamp/components/padded_custom_scrollview.dart';
 import 'package:finamp/components/print_duration.dart';
 import 'package:finamp/components/themed_bottom_sheet.dart';
-import 'package:finamp/extensions/color_extensions.dart';
 import 'package:finamp/l10n/app_localizations.dart';
 import 'package:finamp/main.dart';
 import 'package:finamp/menus/choice_menu.dart';
@@ -23,7 +22,6 @@ import 'package:finamp/menus/components/radio_mode_menu.dart';
 import 'package:finamp/menus/track_menu.dart';
 import 'package:finamp/models/finamp_models.dart';
 import 'package:finamp/models/jellyfin_models.dart' as jellyfin_models;
-import 'package:finamp/screens/blurred_player_screen_background.dart';
 import 'package:finamp/services/current_album_image_provider.dart';
 import 'package:finamp/services/feedback_helper.dart';
 import 'package:finamp/services/finamp_settings_helper.dart';
@@ -34,6 +32,7 @@ import 'package:finamp/services/queue_service.dart';
 import 'package:finamp/services/radio_service_helper.dart';
 import 'package:finamp/services/theme_provider.dart';
 import 'package:finamp/services/widget_bindings_observer_provider.dart';
+import 'package:finamp/spotify_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -255,8 +254,8 @@ class _QueueListState extends ConsumerState<QueueList> {
 
     return ScrollbarTheme(
       data: ScrollbarThemeData(
-        thumbColor: WidgetStateProperty.all(Theme.of(context).colorScheme.primary.withValues(alpha: 0.7)),
-        trackColor: WidgetStateProperty.all(Theme.of(context).colorScheme.primary.withValues(alpha: 0.2)),
+        thumbColor: WidgetStateProperty.all(SpotifyColors.textSubdued),
+        trackColor: WidgetStateProperty.all(SpotifyColors.highlight),
         radius: const Radius.circular(6.0),
         thickness: WidgetStateProperty.all(12.0),
         // thumbVisibility: MaterialStateProperty.all(true),
@@ -291,49 +290,50 @@ Future<dynamic> showQueueBottomSheet(BuildContext context, WidgetRef ref) {
           minChildSize: halfOpened ? 1.0 : 0.25,
           expand: false,
           builder: (context, scrollController) {
-            return Scaffold(
-              body: Stack(
-                children: [
-                  if (ref.watch(finampSettingsProvider.useCoverAsBackground))
-                    BlurredPlayerScreenBackground(
-                      opacityFactor: Theme.brightnessOf(context) == Brightness.dark ? 1.0 : 0.85,
+            // Spotify-style queue: the app's dark theme, not the artwork colours of the player
+            return Theme(
+              data: buildSpotifyTheme(),
+              child: Scaffold(
+                backgroundColor: SpotifyColors.elevated,
+                body: Stack(
+                  children: [
+                    Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const SizedBox(height: 10),
+                        Container(
+                          width: 36,
+                          height: 4,
+                          decoration: BoxDecoration(
+                            color: SpotifyColors.textSubdued,
+                            borderRadius: BorderRadius.circular(2),
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          AppLocalizations.of(context)!.queue,
+                          style: const TextStyle(
+                            color: SpotifyColors.textPrimary,
+                            fontSize: 17,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                        Expanded(
+                          child: QueueList(
+                            scrollController: scrollController,
+                            previousTracksHeaderKey: previousTracksHeaderKey,
+                            jumpToCurrentKey: jumpToCurrentKey,
+                          ),
+                        ),
+                      ],
                     ),
-                  Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const SizedBox(height: 10),
-                      Container(
-                        width: 40,
-                        height: 3.5,
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).textTheme.bodySmall!.color!,
-                          borderRadius: BorderRadius.circular(3.5),
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      Text(
-                        AppLocalizations.of(context)!.queue,
-                        style: TextStyle(
-                          color: Theme.of(context).textTheme.bodyLarge!.color!,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w400,
-                        ),
-                      ),
-                      const SizedBox(height: 20),
-                      Expanded(
-                        child: QueueList(
-                          scrollController: scrollController,
-                          previousTracksHeaderKey: previousTracksHeaderKey,
-                          jumpToCurrentKey: jumpToCurrentKey,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-              floatingActionButton: JumpToCurrentButton(
-                key: jumpToCurrentKey,
-                previousTracksHeaderKey: previousTracksHeaderKey,
+                  ],
+                ),
+                floatingActionButton: JumpToCurrentButton(
+                  key: jumpToCurrentKey,
+                  previousTracksHeaderKey: previousTracksHeaderKey,
+                ),
               ),
             );
           },
@@ -344,7 +344,7 @@ Future<dynamic> showQueueBottomSheet(BuildContext context, WidgetRef ref) {
 
   return showModalBottomSheet(
     context: context,
-    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24.0))),
+    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(12.0))),
     isScrollControlled: true,
     enableDrag: true,
     useSafeArea: true,
@@ -715,17 +715,10 @@ class _CurrentTrackState extends ConsumerState<CurrentTrack> {
           const horizontalPadding = 8.0;
           const albumImageSize = 70.0;
 
-          final elapsedPartBackgroundColor = ColorScheme.of(context).primary;
-          final remainingPartBackgroundColor = Color.alphaBlend(
-            elapsedPartBackgroundColor.withValues(alpha: 0.7),
-            // this is an approximation, the actual background has the blurred cover image
-            ref.watch(brightnessProvider) == Brightness.dark ? Colors.black : Colors.white,
-          );
-          final averageBackgroundColor = Color.alphaBlend(
-            elapsedPartBackgroundColor.withValues(alpha: 0.5),
-            remainingPartBackgroundColor,
-          );
-          Color primaryTextColor = AtContrast.getContrastiveTintedTextColor(onBackground: averageBackgroundColor);
+          // Spotify-style neutral greys instead of the artwork accent
+          const elapsedPartBackgroundColor = SpotifyColors.highlight;
+          const remainingPartBackgroundColor = SpotifyColors.card;
+          const primaryTextColor = SpotifyColors.textPrimary;
 
           return SliverAppBar(
             pinned: true,
@@ -742,7 +735,7 @@ class _CurrentTrackState extends ConsumerState<CurrentTrack> {
                 clipBehavior: Clip.antiAlias,
                 decoration: ShapeDecoration(
                   color: remainingPartBackgroundColor,
-                  shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(12.0))),
+                  shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(8.0))),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,

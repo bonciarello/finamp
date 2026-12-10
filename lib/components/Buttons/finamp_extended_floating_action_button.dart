@@ -1,4 +1,4 @@
-import 'package:finamp/extensions/color_extensions.dart';
+import 'package:finamp/spotify_theme.dart';
 import 'package:flutter/material.dart';
 
 class FinampExtendedFloatingActionButton extends StatelessWidget {
@@ -17,8 +17,9 @@ class FinampExtendedFloatingActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Color actualBackgroundColor = backgroundColor ?? ColorScheme.of(context).primary;
-    Color textColor = AtContrast.getContrastiveTintedTextColor(onBackground: actualBackgroundColor);
+    // Spotify-style floating pill: white with a black label
+    const actualBackgroundColor = SpotifyColors.textPrimary;
+    const textColor = Colors.black;
 
     return SizedBox(
       height: 48.0,
@@ -26,11 +27,11 @@ class FinampExtendedFloatingActionButton extends StatelessWidget {
         child: FloatingActionButton.extended(
           onPressed: onTap,
           backgroundColor: actualBackgroundColor,
-          shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(16.0))),
+          shape: const StadiumBorder(),
           icon: Icon(icon, size: 20.0, color: textColor),
           label: Text(
             label,
-            style: TextTheme.of(context).bodyMedium?.copyWith(color: textColor, fontWeight: FontWeight.w500),
+            style: TextTheme.of(context).bodyMedium?.copyWith(color: textColor, fontWeight: FontWeight.w700),
           ),
         ),
       ),

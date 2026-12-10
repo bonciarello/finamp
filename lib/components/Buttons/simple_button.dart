@@ -1,4 +1,5 @@
 import 'package:finamp/services/feedback_helper.dart';
+import 'package:finamp/spotify_theme.dart';
 import 'package:flutter/material.dart';
 
 import '../../extensions/localizations.dart';
@@ -71,10 +72,13 @@ class SimpleButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Spotify-style: white (or the given) icon and label; tinted backgrounds become a neutral grey pill
+    final iconColor = this.iconColor ?? SpotifyColors.textPrimary;
+    final backgroundColor = this.backgroundColor == null ? null : SpotifyColors.highlight;
     final iconWidget = Icon(
       icon,
       size: iconSize,
-      color: (disabled || inactive) ? iconColor?.withValues(alpha: 0.5) : iconColor,
+      color: (disabled || inactive) ? iconColor.withValues(alpha: 0.5) : iconColor,
       weight: 1.5,
     );
 
@@ -126,9 +130,7 @@ class SimpleButton extends StatelessWidget {
       child: TextButton(
         onPressed: disabled ? null : onPressed,
         style: ButtonStyle(
-          shape: WidgetStateProperty.all<RoundedRectangleBorder>(
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-          ),
+          shape: WidgetStateProperty.all<OutlinedBorder>(const StadiumBorder()),
           padding: WidgetStateProperty.all<EdgeInsetsGeometry>(
             iconPosition == IconPosition.start
                 ? EdgeInsets.only(left: 2, top: 0, bottom: 0, right: backgroundColor != null ? 6 : 2)
