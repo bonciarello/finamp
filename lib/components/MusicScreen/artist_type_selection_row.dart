@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:finamp/l10n/app_localizations.dart';
 import 'package:finamp/models/finamp_models.dart';
 import 'package:finamp/services/finamp_settings_helper.dart';
+import 'package:finamp/spotify_theme.dart';
 import 'package:flutter/material.dart';
 
 class ArtistTypeSelectionRow extends StatelessWidget {
@@ -50,12 +51,11 @@ class ArtistTypeSelectionRow extends StatelessWidget {
                   },
                   selected: defaultArtistType == ArtistType.albumArtist,
                   showCheckmark: false,
-                  selectedColor: Theme.of(context).colorScheme.primary,
-                  backgroundColor: Theme.of(context).colorScheme.surface,
+                  selectedColor: SpotifyColors.green,
+                  backgroundColor: SpotifyColors.chip,
+                  side: BorderSide.none,
                   labelStyle: TextStyle(
-                    color: defaultArtistType == ArtistType.albumArtist
-                        ? Theme.of(context).colorScheme.onPrimary
-                        : Theme.of(context).colorScheme.onSurface,
+                    color: defaultArtistType == ArtistType.albumArtist ? Colors.black : SpotifyColors.textPrimary,
                   ),
                   shape: StadiumBorder(),
                 ),
@@ -70,12 +70,11 @@ class ArtistTypeSelectionRow extends StatelessWidget {
                   },
                   selected: defaultArtistType == ArtistType.artist,
                   showCheckmark: false,
-                  selectedColor: Theme.of(context).colorScheme.primary,
-                  backgroundColor: Theme.of(context).colorScheme.surface,
+                  selectedColor: SpotifyColors.green,
+                  backgroundColor: SpotifyColors.chip,
+                  side: BorderSide.none,
                   labelStyle: TextStyle(
-                    color: defaultArtistType == ArtistType.artist
-                        ? Theme.of(context).colorScheme.onPrimary
-                        : Theme.of(context).colorScheme.onSurface,
+                    color: defaultArtistType == ArtistType.artist ? Colors.black : SpotifyColors.textPrimary,
                   ),
                   shape: StadiumBorder(),
                 ),

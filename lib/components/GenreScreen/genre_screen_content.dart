@@ -16,6 +16,7 @@ import 'package:finamp/services/genre_screen_provider.dart';
 import 'package:finamp/components/spotify_skeleton.dart';
 import 'package:finamp/components/spotify_download_button.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
+import 'package:finamp/spotify_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:get_it/get_it.dart';
@@ -389,9 +390,9 @@ class _GenreScreenContentState extends ConsumerState<GenreScreenContent> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     SimpleButton(
-                      text: AppLocalizations.of(context)!.browsePlaylists.toUpperCase(),
-                      textColor: Theme.of(context).colorScheme.primary,
-                      fontWeight: FontWeight.w500,
+                      text: AppLocalizations.of(context)!.browsePlaylists,
+                      textColor: SpotifyColors.textPrimary,
+                      fontWeight: FontWeight.w700,
                       icon: Icons.chevron_right,
                       iconPosition: IconPosition.end,
                       onPressed: () => openSeeAll(ContentType.playlists, doOverride: false),

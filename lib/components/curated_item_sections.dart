@@ -6,6 +6,7 @@ import 'package:finamp/components/item_collections_sliver_list.dart';
 import 'package:finamp/l10n/app_localizations.dart';
 import 'package:finamp/models/finamp_models.dart';
 import 'package:finamp/models/jellyfin_models.dart';
+import 'package:finamp/spotify_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_sticky_header/flutter_sticky_header.dart';
@@ -162,12 +163,12 @@ class _TracksSectionState extends ConsumerState<TracksSection> {
                           AppLocalizations.of(context)!.seeAll,
                           style: TextStyle(
                             fontSize: 14,
-                            color: Theme.of(context).colorScheme.primary,
-                            fontWeight: FontWeight.w500,
+                            color: SpotifyColors.textSecondary,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                         const SizedBox(width: 4),
-                        Icon(Icons.chevron_right, size: 20, color: Theme.of(context).colorScheme.primary),
+                        Icon(Icons.chevron_right, size: 20, color: SpotifyColors.textSecondary),
                       ],
                     ),
                   ),
@@ -368,12 +369,12 @@ class _ItemsSectionState extends ConsumerState<CollectionsSection> {
                           AppLocalizations.of(context)!.seeAll,
                           style: TextStyle(
                             fontSize: 14,
-                            color: Theme.of(context).colorScheme.primary,
-                            fontWeight: FontWeight.w500,
+                            color: SpotifyColors.textSecondary,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                         const SizedBox(width: 4),
-                        Icon(Icons.chevron_right, size: 20, color: Theme.of(context).colorScheme.primary),
+                        Icon(Icons.chevron_right, size: 20, color: SpotifyColors.textSecondary),
                       ],
                     ),
                   ),

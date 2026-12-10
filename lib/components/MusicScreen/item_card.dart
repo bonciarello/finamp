@@ -9,6 +9,7 @@ import 'package:finamp/services/datetime_helper.dart';
 import 'package:finamp/services/finamp_settings_helper.dart';
 import 'package:finamp/services/generate_subtitle.dart';
 import 'package:finamp/services/spotify_pinned_favorites.dart';
+import 'package:finamp/spotify_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -65,12 +66,7 @@ class ItemCard extends ConsumerWidget {
                       // handle tiles with no image when text is disabled by showing a fallback text instead of the image
                       Container(
                         padding: const EdgeInsets.all(4.0),
-                        color: Theme.brightnessOf(context) == Brightness.dark
-                            ? ColorScheme.of(context).primary.withValues(alpha: 0.08)
-                            : Color.alphaBlend(
-                                ColorScheme.of(context).primary.withValues(alpha: 0.1),
-                                Colors.white,
-                              ).withValues(alpha: 1.0),
+                        color: SpotifyColors.card,
                         child: Align(
                           alignment: Alignment.center,
                           child: _ItemCollectionCardText(item: item, onImage: true, subtitle: subtitle),
@@ -197,15 +193,7 @@ class HomeScreenQueueTile extends ConsumerWidget {
           onLongPress: () => showQueueRestoreMenu(context: context, queueInfo: info),
           onTap: () => showQueueRestoreMenu(context: context, queueInfo: info),
           child: Container(
-            decoration: BoxDecoration(
-              color: Theme.brightnessOf(context) == Brightness.dark
-                  ? ColorScheme.of(context).primary.withValues(alpha: 0.08)
-                  : Color.alphaBlend(
-                      ColorScheme.of(context).primary.withValues(alpha: 0.1),
-                      Colors.white,
-                    ).withValues(alpha: 1.0),
-              borderRadius: BorderRadius.circular(8.0),
-            ),
+            decoration: BoxDecoration(color: SpotifyColors.card, borderRadius: BorderRadius.circular(8.0)),
             padding: const EdgeInsets.all(8.0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
