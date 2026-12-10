@@ -78,11 +78,17 @@ jobs:
 
       - name: Compute the version
         id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           base=$(grep -E '^version:' pubspec.yaml | sed -E 's/version: *([^+]+).*/\1/')
-          # versionCode keeps growing with every run, so each release installs over the previous one
+          # versionCode keeps growing, so each release installs over the previous one. It follows the
+          # latest published release (which may have been built locally), not only the run number.
+          last=$(gh release view --repo "$GITHUB_REPOSITORY" --json body -q .body 2>/dev/null \
+            | sed -nE 's/.*versionCode: *([0-9]+).*/\1/p' | head -1)
           code=$((1000 + GITHUB_RUN_NUMBER))
-          name="${base}-spotify.${GITHUB_RUN_NUMBER}"
+          if [ -n "$last" ] && [ "$last" -ge "$code" ]; then code=$((last + 1)); fi
+          name="${base}-spotify.$((code - 1000))"
           echo "code=$code" >> "$GITHUB_OUTPUT"
           echo "name=$name" >> "$GITHUB_OUTPUT"
           echo "tag=spotify-v$name" >> "$GITHUB_OUTPUT"
