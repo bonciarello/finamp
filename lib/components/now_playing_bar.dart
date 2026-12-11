@@ -376,9 +376,12 @@ class NowPlayingBar extends ConsumerWidget {
                 stream: queueService.getQueueStream(),
                 initialData: queueService.getQueue(),
                 builder: (context, snapshot) {
-                  if (snapshot.hasData && snapshot.data!.saveState.isRestoring && !usingPlayerSplitScreen) {
-                    return buildLoadingQueueBar(ref, snapshot.data!.saveState);
-                  } else if (snapshot.hasData && snapshot.data!.currentTrack != null && !usingPlayerSplitScreen) {
+                  // Like Spotify, no mini player until there is a track: a queue that is still restoring
+                  // or failed to restore shows nothing instead of a status bar.
+                  if (snapshot.hasData &&
+                      !snapshot.data!.saveState.isRestoring &&
+                      snapshot.data!.currentTrack != null &&
+                      !usingPlayerSplitScreen) {
                     return buildNowPlayingBar(ref, snapshot.data!.currentTrack!);
                   } else {
                     return const SizedBox.shrink();
