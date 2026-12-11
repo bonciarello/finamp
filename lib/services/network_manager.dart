@@ -181,11 +181,17 @@ bool? setLocalUrl(Ref ref) {
 
 Future<void> _onConnectivityChange(List<ConnectivityResult> connections) async {
   _networkAutomationLogger.info('Network change: ${connections.join(', ')}');
+  final unchanged = connections.toSet().containsAll(_latestConnectivity) &&
+      _latestConnectivity.toSet().containsAll(connections);
   _latestConnectivity = connections;
 
   // Drop stale pooled sockets straight away. The background worker handles
   // this as a normal task, so a reset can run while an older request unwinds.
-  unawaited(GetIt.instance<JellyfinApiHelper>().resetNetworkConnections());
+  // Android also reports the current network right after start-up: that is not a change, and
+  // resetting then cancelled the first Home requests ("Connection attempt cancelled").
+  if (!unchanged) {
+    unawaited(GetIt.instance<JellyfinApiHelper>().resetNetworkConnections());
+  }
 
   final container = GetIt.instance<ProviderContainer>();
   container.invalidate(networkConnectivityProvider);
