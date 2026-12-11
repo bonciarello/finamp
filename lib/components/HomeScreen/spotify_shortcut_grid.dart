@@ -22,23 +22,30 @@ import 'package:hive_ce/hive.dart';
 typedef SpotifyPlaylistMembership = ({List<BaseItemDto> playlists, Map<BaseItemId, Set<BaseItemId>> trackToPlaylists});
 
 /// Reads every playlist and its tracks: one request per playlist, so it can take a while.
+/// Only a few playlists are read at a time and only the track ids are asked for: reading them
+/// all at once (50+ big requests) kept the server busy for ~20 s and Home waited behind them.
 Future<SpotifyPlaylistMembership> _scanPlaylistMembership() async {
+  const parallelRequests = 3;
   final api = GetIt.instance<JellyfinApiHelper>();
   final playlists =
       await api.getItems(includeItemTypes: "Playlist", recursive: true, sortBy: "SortName", limit: 100) ?? [];
   final trackToPlaylists = <BaseItemId, Set<BaseItemId>>{};
-  await Future.wait(
-    playlists.map((playlist) async {
+  final pending = [...playlists];
+  Future<void> worker() async {
+    while (pending.isNotEmpty) {
+      final playlist = pending.removeLast();
       try {
-        final tracks = await api.getItems(parentItem: playlist, includeItemTypes: "Audio") ?? [];
+        final tracks = await api.getItems(parentItem: playlist, includeItemTypes: "Audio", fields: "ParentId") ?? [];
         for (final track in tracks) {
           trackToPlaylists.putIfAbsent(track.id, () => {}).add(playlist.id);
         }
       } catch (_) {
         // a broken playlist must not hide the others
       }
-    }),
-  );
+    }
+  }
+
+  await Future.wait([for (var i = 0; i < parallelRequests; i++) worker()]);
   return (playlists: playlists, trackToPlaylists: trackToPlaylists);
 }
 
@@ -77,9 +84,18 @@ class _PlaylistMembershipCache {
     }
   }
 
+  /// Whether the saved scan is recent enough to skip the background re-scan.
+  static Future<bool> isFresh() async {
+    final key = _key;
+    if (key == null) return false;
+    final scannedAt = DateTime.tryParse((await _box()).get("$key-scannedAt") ?? "");
+    return scannedAt != null && DateTime.now().difference(scannedAt) < const Duration(hours: 6);
+  }
+
   static Future<void> write(SpotifyPlaylistMembership membership) async {
     final key = _key;
     if (key == null) return;
+    await (await _box()).put("$key-scannedAt", DateTime.now().toIso8601String());
     await (await _box()).put(
       key,
       jsonEncode({
@@ -113,7 +129,9 @@ final spotifyPlaylistMembershipProvider = FutureProvider<SpotifyPlaylistMembersh
   if (!force) {
     final cached = await _PlaylistMembershipCache.read();
     if (cached != null) {
-      unawaited(_scanPlaylistMembership().then(_PlaylistMembershipCache.write).catchError((Object _) {}));
+      if (!await _PlaylistMembershipCache.isFresh()) {
+        unawaited(_scanPlaylistMembership().then(_PlaylistMembershipCache.write).catchError((Object _) {}));
+      }
       return cached;
     }
   }
