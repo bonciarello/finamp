@@ -998,6 +998,13 @@ class MusicPlayerBackgroundTask extends BaseAudioHandler with SeekHandler, Queue
   /// Returns the top-level browsable categories for use in a media browser.
   List<MediaItem> _getRootMenu() {
     return [
+      // Playlists first: Android Auto opens on the first tab, like Spotify opens on the library.
+      MediaItem(
+        id: MediaItemId(contentType: ContentType.playlists, parentType: MediaItemParentType.rootCollection).toString(),
+        // ignore: deprecated_member_use_from_same_package
+        title: _appLocalizations?.playlists ?? ContentType.playlists.toString(),
+        playable: false,
+      ),
       MediaItem(
         id: MediaItemId(contentType: ContentType.albums, parentType: MediaItemParentType.rootCollection).toString(),
         // ignore: deprecated_member_use_from_same_package
@@ -1011,12 +1018,6 @@ class MusicPlayerBackgroundTask extends BaseAudioHandler with SeekHandler, Queue
         ).toString(),
         // ignore: deprecated_member_use_from_same_package
         title: _appLocalizations?.artists ?? ContentType.performingArtists.toString(),
-        playable: false,
-      ),
-      MediaItem(
-        id: MediaItemId(contentType: ContentType.playlists, parentType: MediaItemParentType.rootCollection).toString(),
-        // ignore: deprecated_member_use_from_same_package
-        title: _appLocalizations?.playlists ?? ContentType.playlists.toString(),
         playable: false,
       ),
       MediaItem(

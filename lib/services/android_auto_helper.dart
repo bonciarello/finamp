@@ -21,6 +21,9 @@ class AndroidAutoSearchQuery {
 }
 
 class AndroidAutoHelper {
+  /// Media browser extra that groups consecutive items under a header in Android Auto.
+  static const _groupTitleHint = "android.media.browse.CONTENT_STYLE_GROUP_TITLE_HINT";
+
   static final _androidAutoHelperLogger = Logger("AndroidAutoHelper");
 
   final _finampUserHelper = GetIt.instance<FinampUserHelper>();
@@ -518,6 +521,26 @@ class AndroidAutoHelper {
     }
   }
 
+  /// Pinned playlists are the favorite ones, same as the pinned rows of the library.
+  /// Online they are asked to the server, so they show up even past the tab's item limit.
+  Future<List<BaseItemDto>> _getPinnedPlaylists(List<BaseItemDto> items) async {
+    if (!FinampSettingsHelper.finampSettings.isOffline) {
+      try {
+        final favorites = await _jellyfinApiHelper.getItems(
+          includeItemTypes: ContentType.playlists.itemType!.jellyfinName,
+          recursive: true,
+          isFavorite: true,
+          sortBy: "SortName",
+          limit: 100,
+        );
+        if (favorites != null) return favorites;
+      } catch (e) {
+        _androidAutoHelperLogger.warning("Couldn't load pinned playlists: $e");
+      }
+    }
+    return items.where((item) => item.userData?.isFavorite ?? false).toList();
+  }
+
   Future<List<MediaItem>> getMediaItems(MediaItemId itemId) async {
     final queueService = GetIt.instance<QueueService>();
     final items = await getBaseItems(itemId);
@@ -533,13 +556,29 @@ class AndroidAutoHelper {
       );
     }
 
-    for (final item in items) {
-      final mediaItem = await queueService.generateMediaItem(
+    // In the playlists tab, pinned playlists (the ones with the heart) go first under their own header, like Spotify.
+    final groupPinned =
+        itemId.contentType == ContentType.playlists && itemId.parentType == MediaItemParentType.rootCollection;
+    final pinned = groupPinned ? await _getPinnedPlaylists(items) : <BaseItemDto>[];
+    final pinnedIds = pinned.map((item) => item.id).toSet();
+    final ordered = pinned.isEmpty ? items : [...pinned, ...items.where((item) => !pinnedIds.contains(item.id))];
+
+    for (final (index, item) in ordered.indexed) {
+      var mediaItem = await queueService.generateMediaItem(
         item,
         parentType: MediaItemParentType.collection,
         parentId: item.parentId,
         isPlayable: _isPlayable,
       );
+      if (pinned.isNotEmpty) {
+        final l10n = GlobalSnackbar.requireL10n;
+        mediaItem = mediaItem.copyWith(
+          extras: {
+            ...?mediaItem.extras,
+            _groupTitleHint: index < pinned.length ? l10n.favorites : l10n.playlists,
+          },
+        );
+      }
       mediaItems.add(mediaItem);
     }
     return mediaItems;
