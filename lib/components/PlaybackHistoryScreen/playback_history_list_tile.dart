@@ -67,7 +67,11 @@ class _PlaybackHistoryListTileState extends ConsumerState<PlaybackHistoryListTil
             children: [
               Padding(
                 padding: const EdgeInsets.all(0.0),
-                child: Text(widget.item.item.item.title, overflow: TextOverflow.ellipsis),
+                child: Text(
+                  widget.item.item.item.title,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
               ),
               Padding(
                 padding: const EdgeInsets.only(top: 6.0),

@@ -94,7 +94,7 @@ class ItemCollectionListTile extends ConsumerWidget {
         // Spotify marks what is playing with a green title.
         color: isCurrentlyPlaying ? SpotifyColors.green : SpotifyColors.textPrimary,
         fontSize: 16,
-        fontWeight: FontWeight.w400,
+        fontWeight: FontWeight.w700,
         height: 1.1,
       ),
       // It would be better to increase tile height instead of clamping titles to one line and hoping things

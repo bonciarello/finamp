@@ -824,7 +824,7 @@ class TrackListItemTile extends ConsumerWidget {
               style: TextStyle(
                 color: highlightTrack ? SpotifyColors.green : SpotifyColors.textPrimary,
                 fontSize: 15.5,
-                fontWeight: FontWeight.w400,
+                fontWeight: FontWeight.w700,
                 height: 1.1,
               ),
               overflow: TextOverflow.ellipsis,

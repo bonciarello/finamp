@@ -28,7 +28,11 @@ class ArtistItemListTile extends StatelessWidget {
       // onTap to be passed as an argument.
       onTap: onTap,
       leading: AlbumImage(item: item, borderRadius: BorderRadius.circular(9999)),
-      title: Text(item.name ?? AppLocalizations.of(context)!.unknownName, overflow: TextOverflow.ellipsis),
+      title: Text(
+        item.name ?? AppLocalizations.of(context)!.unknownName,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(fontWeight: FontWeight.w700),
+      ),
       subtitle: Text.rich(
         TextSpan(
           children: [

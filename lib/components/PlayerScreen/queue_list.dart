@@ -834,9 +834,7 @@ class _CurrentTrackState extends ConsumerState<CurrentTrack> {
                                           fontSize: 16,
                                           height: 26 / 20,
                                           color: primaryTextColor,
-                                          fontWeight: Theme.brightnessOf(context) == Brightness.light
-                                              ? FontWeight.w500
-                                              : FontWeight.w600,
+                                          fontWeight: FontWeight.w700,
                                         ),
                                       ),
                                       const SizedBox(height: 4),
