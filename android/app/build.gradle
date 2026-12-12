@@ -70,7 +70,7 @@ android {
             if (idSuffix) {
                 applicationIdSuffix idSuffix
             }
-            resValue "string", "app_name", "Finamp"
+            resValue "string", "app_name", "Finify"
             // shrinkResources false
             // minifyEnabled false
         }
@@ -80,7 +80,7 @@ android {
             }
             applicationIdSuffix '.profile'
             // minifyEnabled true // avoid dexing issues
-            resValue "string", "app_name", "Finamp Profile"
+            resValue "string", "app_name", "Finify Profile"
         }
         debug {
             if (signingConfigs.hasProperty('debug')) {
@@ -88,7 +88,7 @@ android {
             }
             applicationIdSuffix '.debug'
             // minifyEnabled true // avoid dexing issues
-            resValue "string", "app_name", "Finamp Debug"
+            resValue "string", "app_name", "Finify Debug"
         }
     }
     namespace 'com.unicornsonlsd.finamp'

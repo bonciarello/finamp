@@ -220,7 +220,7 @@
             }
         }
     },
-    "noMusicLibrariesBody": "Finamp は音楽ライブラリを見つけることができませんでした。Jellyfin サーバーに、コンテンツ タイプが「音楽」に設定されているライブラリが少なくとも 1 つ含まれていることを確認してください。",
+    "noMusicLibrariesBody": "Finify は音楽ライブラリを見つけることができませんでした。Jellyfin サーバーに、コンテンツ タイプが「音楽」に設定されているライブラリが少なくとも 1 つ含まれていることを確認してください。",
     "showUncensoredLogMessage": "このログはあなたのログイン情報を含みます。表示しますか？",
     "applicationLegalese": "Mozilla Public License 2.0 のもとでライセンスされています。\nソースコードは {sourceCodeLink} で入手できます。",
     "customLocationsBuggy": "カスタムの場所は、非常にバグが多くなるかも知れないので 、ほとんどの場合お勧めません。ＯＳ制限 ので 、「Music」ディレクトリの仲に場所は、ジャケット画像をセーブのが止めされる。",
@@ -1059,7 +1059,7 @@
     "@quickConnectAuthorizationMenuStateTitleSuccess": {
         "description": "Title for the quick connect authorization menu state info (above the input field) when the authorization was successful"
     },
-    "quickConnectAuthorizationMenuDescription": "クイックコネクトを使って他の Jellyfin クライアントにサインインするには、上の欄に6桁のコードを入力または貼り付けてください。入力後、そのクライアントのサインインが承認され、Finamp で使用しているのと同じアカウントでログインされます。",
+    "quickConnectAuthorizationMenuDescription": "クイックコネクトを使って他の Jellyfin クライアントにサインインするには、上の欄に6桁のコードを入力または貼り付けてください。入力後、そのクライアントのサインインが承認され、Finify で使用しているのと同じアカウントでログインされます。",
     "@quickConnectAuthorizationMenuDescription": {
         "description": "Description for the quick connect authorization menu, shown at the bottom"
     },
@@ -2742,7 +2742,7 @@
     "@autoplayRestoredQueueSubtitle": {
         "description": "Subtitle for the setting that controls if restored queues automatically play."
     },
-    "missingBlurhashWarning": "警告: Jellyfin サーバーの構成が間違っているようで、ブラーハッシュを計算していません。 これにより、Finamp によるイメージのダウンロードの重複が防止されます。 サーバーを修正し、ダウンロード修復を実行してください。",
+    "missingBlurhashWarning": "警告: Jellyfin サーバーの構成が間違っているようで、ブラーハッシュを計算していません。 これにより、Finify によるイメージのダウンロードの重複が防止されます。 サーバーを修正し、ダウンロード修復を実行してください。",
     "@missingBlurhashWarning": {
         "description": "A warning message displayed on the downloads screen if the jellyfin server is missing blurhashes."
     },

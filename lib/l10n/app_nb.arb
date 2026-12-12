@@ -7,7 +7,7 @@
     "unknownName": "Ukjent navn",
     "album": "Album",
     "albumArtist": "Albumsartist",
-    "finamp": "Finamp",
+    "finamp": "Finify",
     "downloads": "Nedlastninger",
     "settings": "Innstillinger",
     "sortBy": "Sorter etter",
@@ -221,7 +221,7 @@
     "@playNext": {
         "description": "Popup menu item title for inserting an item into the play queue after the currently-playing item."
     },
-    "noMusicLibrariesBody": "Finamp fant ingen musikkbibliotek. Forsikre deg om at din Jellyfin-tjener inneholder minst ett bibliotek med innholdstype satt til «Musikk».",
+    "noMusicLibrariesBody": "Finify fant ingen musikkbibliotek. Forsikre deg om at din Jellyfin-tjener inneholder minst ett bibliotek med innholdstype satt til «Musikk».",
     "disableGesture": "Skru av håndvendinger",
     "noMusicLibrariesTitle": "Ingen musikkbibliotek",
     "@noMusicLibrariesTitle": {
@@ -240,7 +240,7 @@
     "@loginFlowWelcomeHeading": {
         "description": "Greeting shown on the login screen. The full message will be 'Welcome to Finamp'."
     },
-    "about": "Om Finamp",
+    "about": "Om Finify",
     "@about": {
         "description": "Label for the about/info button on the settings screen"
     },
@@ -260,7 +260,7 @@
     "@aboutTranslations": {
         "description": "Link to the translation project, shown in the about screen."
     },
-    "aboutThanks": "Takk for at du bruker Finamp!",
+    "aboutThanks": "Takk for at du bruker Finify!",
     "@aboutThanks": {
         "description": "Thank you message shown in the about screen."
     },

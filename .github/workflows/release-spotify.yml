@@ -1,4 +1,4 @@
-# Builds the Spotify-styled Finamp as a signed APK and publishes it as a GitHub release.
+# Builds Finify (the Spotify-styled Finamp fork) as a signed APK and publishes it as a GitHub release.
 # The app checks the latest release of this repository and offers the update.
 #
 # Run it from the Actions tab ("Release APK" > "Run workflow") or with:
@@ -130,7 +130,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           NOTES: ${{ inputs.notes }}
         run: |
-          apk="finamp-spotify-${{ steps.version.outputs.name }}.apk"
+          apk="finify-${{ steps.version.outputs.name }}.apk"
           cp build/app/outputs/flutter-apk/app-release.apk "$apk"
           {
             if [ -n "$NOTES" ]; then echo "$NOTES"; echo; fi
@@ -141,7 +141,7 @@ jobs:
           } > notes.md
           gh release create "${{ steps.version.outputs.tag }}" "$apk" \
             --target "$GITHUB_SHA" \
-            --title "Finamp ${{ steps.version.outputs.name }}" \
+            --title "Finify ${{ steps.version.outputs.name }}" \
             --notes-file notes.md \
             --latest
 

@@ -3,7 +3,7 @@
     "artists": "Umělci",
     "clear": "Vymazat",
     "downloads": "Stahování",
-    "finamp": "Finamp",
+    "finamp": "Finify",
     "album": "Album",
     "albumArtist": "Umělec alba",
     "errorScreenError": "Při načítání seznamu chyb došlo k chybě! Vytvořte prosím problém na GitHubu a vymažte data aplikace",
@@ -227,9 +227,9 @@
         "description": "Popup menu item title for inserting an item into the play queue after the currently-playing item."
     },
     "confirm": "Potvrdit",
-    "noMusicLibrariesBody": "Finamp nenalezl žádné hudební knihovny. Ujistěte se prosím, že váš server Jellyfin obsahuje alespoň jednu knihovnu s typem obsahu nastaveným na „Hudba“.",
+    "noMusicLibrariesBody": "Finify nenalezl žádné hudební knihovny. Ujistěte se prosím, že váš server Jellyfin obsahuje alespoň jednu knihovnu s typem obsahu nastaveným na „Hudba“.",
     "interactions": "Interakce",
-    "about": "O aplikaci Finamp",
+    "about": "O aplikaci Finify",
     "aboutContributionLink": "Přispějte do Finampu na GitHubu:",
     "@aboutContributionLink": {
         "description": "Link to the Finamp GitHub repository, shown in the about screen."
@@ -308,7 +308,7 @@
     "@loginFlowAccountSelectionHeading": {
         "description": "Heading for the account selection step during the login flow."
     },
-    "aboutThanks": "Děkujeme za používání Finampu!",
+    "aboutThanks": "Děkujeme za používání Finifyu!",
     "@aboutThanks": {
         "description": "Thank you message shown in the about screen."
     },
@@ -454,7 +454,7 @@
     "@queueRestoreButtonLabel": {
         "description": "Button to restore archived now playing queue, overwriting current queue"
     },
-    "reportQueueToServerSubtitle": "Pokud je tato možnost povolena, odešle Finamp aktuální frontu na server. Tato funkce může zlepšit vzdálené ovládání a umožnit serverové obnovení fronty. Povoleno vždy, pokud je povolena možnost „Přehrát na“.",
+    "reportQueueToServerSubtitle": "Pokud je tato možnost povolena, odešle Finify aktuální frontu na server. Tato funkce může zlepšit vzdálené ovládání a umožnit serverové obnovení fronty. Povoleno vždy, pokud je povolena možnost „Přehrát na“.",
     "@reportQueueToServerSubtitle": {
         "description": "Description of the setting that toggles reporting of the current queue to the Jellyfin server"
     },
@@ -1387,7 +1387,7 @@
     "@normalizationGain": {
         "description": "Label for the feature chips showing the normalization gain / LUFS offset of a track"
     },
-    "playbackSpeedControlSettingDescription": "Automaticky:\nFinamp se pokusí rozpoznat, zda je přehrávaná skladba podcast nebo audiokniha (její část). Za takový případ se považuje, pokud je stopa delší než {trackDuration} minut, pokud je album stopy delší než {albumDuration} hodin nebo pokud má stopa přiřazen alespoň jeden z těchto žánrů: {genreList}\nV nabídce na obrazovce přehrávače se pak zobrazí ovládací prvky rychlosti přehrávání.\n\nZobrazené:\nOvládací prvky rychlosti přehrávání v nabídce obrazovky přehrávače budou vždy zobrazeny.\n\nSkryté:\nOvládací prvky rychlosti přehrávání v nabídce obrazovky přehrávače budou vždy skryté.",
+    "playbackSpeedControlSettingDescription": "Automaticky:\nFinify se pokusí rozpoznat, zda je přehrávaná skladba podcast nebo audiokniha (její část). Za takový případ se považuje, pokud je stopa delší než {trackDuration} minut, pokud je album stopy delší než {albumDuration} hodin nebo pokud má stopa přiřazen alespoň jeden z těchto žánrů: {genreList}\nV nabídce na obrazovce přehrávače se pak zobrazí ovládací prvky rychlosti přehrávání.\n\nZobrazené:\nOvládací prvky rychlosti přehrávání v nabídce obrazovky přehrávače budou vždy zobrazeny.\n\nSkryté:\nOvládací prvky rychlosti přehrávání v nabídce obrazovky přehrávače budou vždy skryté.",
     "@playbackSpeedControlSettingDescription": {
         "description": "Description for the dropdown that selects the replay gain mode, shown in a dialog that opens when the user presses the info icon next to the dropdown",
         "placeholders": {
@@ -1662,7 +1662,7 @@
     "@enablePlayonTitle": {
         "description": "Label for the setting to enable Jellyfin's 'Play On' feature (remote control)"
     },
-    "enablePlayonSubtitle": "Povolí funkci „Přehrát na“ služby Jellyfin (vzdálené ovládání aplikace Finamp z jiného klienta). Zakažte, pokud vaše reverzní proxy nebo server nepodporuje websockety.",
+    "enablePlayonSubtitle": "Povolí funkci „Přehrát na“ služby Jellyfin (vzdálené ovládání aplikace Finify z jiného klienta). Zakažte, pokud vaše reverzní proxy nebo server nepodporuje websockety.",
     "@enablePlayonSubtitle": {
         "description": "Description of the setting to enable Jellyfin's 'Play On' feature (remote control)"
     },
@@ -1764,7 +1764,7 @@
     "@autoReloadQueueTitle": {
         "description": "Title for the setting that controls if the queue is automatically reloaded when the source changes"
     },
-    "autoReloadQueueSubtitle": "Automaticky znovu načíst frontu při změně zdroje (např. povolený offline režim nebo přepnutí adresy serveru). Pokud je zakázáno, Finamp se vás nejprve zeptá.",
+    "autoReloadQueueSubtitle": "Automaticky znovu načíst frontu při změně zdroje (např. povolený offline režim nebo přepnutí adresy serveru). Pokud je zakázáno, Finify se vás nejprve zeptá.",
     "@autoReloadQueueSubtitle": {
         "description": "Subtitle for the setting that controls if the queue is automatically reloaded when the source changes"
     },
@@ -2122,7 +2122,7 @@
     "@serverSharingMenuButtonTitle": {
         "description": "Title for the button in the drawer that opens the server sharing menu"
     },
-    "serverSharingMenuConfirmationDialogText": "Opravdu chcete povolit sdílení serveru, i když se nacházíte v režimu offline? Tato možnost způsobí, že bude Finamp odesílat data přes místní síť.",
+    "serverSharingMenuConfirmationDialogText": "Opravdu chcete povolit sdílení serveru, i když se nacházíte v režimu offline? Tato možnost způsobí, že bude Finify odesílat data přes místní síť.",
     "@serverSharingMenuConfirmationDialogText": {
         "description": "Dialog text shown when enabling server sharing while offline mode is enabled"
     },
@@ -2150,7 +2150,7 @@
     "@serverSharingMenuDescription": {
         "description": "Description text shown in the server sharing menu, right below the controls"
     },
-    "serverSharingMenuDetails": "Funguje to tak, že aplikace naslouchá požadavkům na vyhledání serveru od ostatních klientů v místní síti a poté na tyto požadavky odpovídá nakonfigurovanou adresou vašeho serveru Jellyfin.\nPokud máte nastavenou jak místní, tak veřejnou adresu, Finamp poskytne klientovi, který o ně požádal, obě adresy.",
+    "serverSharingMenuDetails": "Funguje to tak, že aplikace naslouchá požadavkům na vyhledání serveru od ostatních klientů v místní síti a poté na tyto požadavky odpovídá nakonfigurovanou adresou vašeho serveru Jellyfin.\nPokud máte nastavenou jak místní, tak veřejnou adresu, Finify poskytne klientovi, který o ně požádal, obě adresy.",
     "@serverSharingMenuDetails": {
         "description": "Description text shown in the server sharing menu, below the description"
     },
@@ -2190,7 +2190,7 @@
     "@quickConnectAuthorizationMenuStateSubtitleFailed": {
         "description": "Subtitle for the quick connect authorization menu state info (above the input field) when the authorization was unsuccessful"
     },
-    "quickConnectAuthorizationMenuDescription": "Pokud se pokoušíte přihlásit do jiného klienta Jellyfin pomocí Rychlého připojení, můžete zadat nebo vložit 6ciferný kód do pole výše. Tím autorizujete žádost druhého klienta a přihlásíte se do stejného účtu, který používáte v aplikaci Finamp.",
+    "quickConnectAuthorizationMenuDescription": "Pokud se pokoušíte přihlásit do jiného klienta Jellyfin pomocí Rychlého připojení, můžete zadat nebo vložit 6ciferný kód do pole výše. Tím autorizujete žádost druhého klienta a přihlásíte se do stejného účtu, který používáte v aplikaci Finify.",
     "@quickConnectAuthorizationMenuDescription": {
         "description": "Description for the quick connect authorization menu, shown at the bottom"
     },
@@ -2356,7 +2356,7 @@
     "@autoplayRestoredQueueSubtitle": {
         "description": "Subtitle for the setting that controls if restored queues automatically play."
     },
-    "missingBlurhashWarning": "Varování: Server Jellyfin je nejspíše nesprávně nastaven a nevypočívává hashe rozmazání.  To zabraňuje aplikaci Finamp v deduplikaci stahování obrázků.  Opravte prosím server a spusťte opravu stahování.",
+    "missingBlurhashWarning": "Varování: Server Jellyfin je nejspíše nesprávně nastaven a nevypočívává hashe rozmazání.  To zabraňuje aplikaci Finify v deduplikaci stahování obrázků.  Opravte prosím server a spusťte opravu stahování.",
     "@missingBlurhashWarning": {
         "description": "A warning message displayed on the downloads screen if the jellyfin server is missing blurhashes."
     },
@@ -2845,11 +2845,11 @@
     "@voiceSearch": {
         "description": "Heading for the page that prompts the user to perform a voice search."
     },
-    "carPlaySiriHint": "Řekněte „Hej Siri, přehraj [skladbu/umělce/album] v aplikaci Finamp]“",
+    "carPlaySiriHint": "Řekněte „Hej Siri, přehraj [skladbu/umělce/album] v aplikaci Finify]“",
     "@carPlaySiriHint": {
         "description": "Hint text for how to use Siri to search in CarPlay."
     },
-    "carPlayLoginPrompt": "Otevřete aplikaci Finamp na vašem telefonu a přihlaste se do vašeho serveru Jellyfin.",
+    "carPlayLoginPrompt": "Otevřete aplikaci Finify na vašem telefonu a přihlaste se do vašeho serveru Jellyfin.",
     "@carPlayLoginPrompt": {
         "description": "Label shown when the user is trying to use CarPlay without being logged in."
     },
@@ -3654,7 +3654,7 @@
     "perTabGridModeScreen": "Nastavit typy zobrazení dle karty",
     "perTabAlbumGrid": "Alba pouze v mřížce",
     "quickSettingsScreen": "Rychlá nastavení",
-    "quickSettingsScreenDescription": "Přizpůsobte si Finamp pomocí těchto základních možností. Kdykoli se sem můžete vrátit skrze nastavení.",
+    "quickSettingsScreenDescription": "Přizpůsobte si Finify pomocí těchto základních možností. Kdykoli se sem můžete vrátit skrze nastavení.",
     "quickSettingsTabsLink": "Přesunout a skrýt karty",
     "quickSettingsTranscodeLink": "Všechna nastavení překódování",
     "quickSettingsLayoutLink": "Všechna nastavení rozložení a motivu",
@@ -3765,7 +3765,7 @@
     "@closeToTrayTitle": {
         "description": "Desktop only. Title of the setting that hides the window to the system tray instead of quitting when it is closed"
     },
-    "closeToTraySubtitle": "Nechat Finamp běžet v systémové liště po zavření okna. Použijte „Ukončit“ z nabídky lišty pro ukončení aplikace.",
+    "closeToTraySubtitle": "Nechat Finify běžet v systémové liště po zavření okna. Použijte „Ukončit“ z nabídky lišty pro ukončení aplikace.",
     "minimizeToTrayTitle": "Minimalizovat do systémové lišty",
     "@minimizeToTrayTitle": {
         "description": "Desktop only. Title of the setting that hides the window to the system tray when it is minimized"
@@ -3779,16 +3779,16 @@
     "@startMinimizedToTrayTitle": {
         "description": "Desktop only. Title of the setting that starts Finamp with the window hidden in the system tray"
     },
-    "startMinimizedToTraySubtitle": "Spustit Finamp s oknem skrytým v systémové liště. Lze provést také argumentem --minimized v příkazové řádce.",
-    "trayShowWindow": "Zobrazit Finamp",
+    "startMinimizedToTraySubtitle": "Spustit Finify s oknem skrytým v systémové liště. Lze provést také argumentem --minimized v příkazové řádce.",
+    "trayShowWindow": "Zobrazit Finify",
     "@trayShowWindow": {
         "description": "System tray menu entry that shows the main window"
     },
-    "trayHideWindow": "Sbalit Finamp do lišty",
+    "trayHideWindow": "Sbalit Finify do lišty",
     "@trayHideWindow": {
         "description": "System tray menu entry that hides the main window to the tray"
     },
-    "trayQuit": "Ukončit Finamp",
+    "trayQuit": "Ukončit Finify",
     "@trayQuit": {
         "description": "System tray menu entry that fully quits the app"
     },
@@ -3796,7 +3796,7 @@
     "@trayNothingPlaying": {
         "description": "Disabled system tray menu entry shown in place of the current track when nothing is playing"
     },
-    "trayTooltipPlaying": "{track} – Finamp",
+    "trayTooltipPlaying": "{track} – Finify",
     "@trayTooltipPlaying": {
         "description": "System tray icon tooltip shown while a track is loaded",
         "placeholders": {
@@ -3831,7 +3831,7 @@
     "@followRedirectsTitle": {
         "description": "Title of setting that allows Finamp to follow redirects."
     },
-    "followRedirectsSubtitle": "Povoluje aplikaci Finamp následovat přesměrování HTTP, včetně těch vedoucích na jiné domény, než na nastavenou.  Potenciálně nekompatibilní s vlastními hlavičkami HTTP.",
+    "followRedirectsSubtitle": "Povoluje aplikaci Finify následovat přesměrování HTTP, včetně těch vedoucích na jiné domény, než na nastavenou.  Potenciálně nekompatibilní s vlastními hlavičkami HTTP.",
     "advancedLoginOptionsWarning": "Pokročilé možnosti autentifikace pro nestandardně provozované servery.  Tyto funkce jsou poskytovány v rámci možností a nemusejí fungovat správně na všech platformách.",
     "queueAutorestoreOversized": "Obnovení přerušeno – uložená fronta je příliš velká.",
     "oversizedQueueItemTruncated": "Příliš velká položka zkrácena z {itemSize} na {maxSize} skladeb.",

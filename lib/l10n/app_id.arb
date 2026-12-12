@@ -15,7 +15,7 @@
     "@startupErrorWorkaround": {
         "description": "The subtitle for how to manually recover from a startup error"
     },
-    "about": "Tentang Finamp",
+    "about": "Tentang Finify",
     "@about": {
         "description": "Label for the about/info button on the settings screen"
     },
@@ -35,7 +35,7 @@
     "@aboutTranslations": {
         "description": "Link to the translation project, shown in the about screen."
     },
-    "aboutThanks": "Terima kasih telah menggunakan Finamp!",
+    "aboutThanks": "Terima kasih telah menggunakan Finify!",
     "@aboutThanks": {
         "description": "Thank you message shown in the about screen."
     },
@@ -209,7 +209,7 @@
     "sortOrder": "Urutan",
     "sortBy": "Urutkan berdasarkan",
     "title": "Judul",
-    "finamp": "Finamp",
+    "finamp": "Finify",
     "@finamp": {
         "description": "App name, possibly translated"
     },
@@ -469,7 +469,7 @@
     "@playbackSpeedControlSettingSubtitle": {
         "description": "Subtitle for the playback speed visibility setting"
     },
-    "playbackSpeedControlSettingDescription": "Otomatis:\nFinamp mencoba mengidentifikasi apakah trek yang Anda putar adalah podcast atau (bagian dari) buku audio. Ini dianggap demikian jika trek lebih panjang dari {trackDuration} menit, jika album trek tersebut lebih panjang dari {albumDuration} jam, atau jika trek memiliki setidaknya satu genre berikut: {genreList}\nKontrol kecepatan pemutaran kemudian akan ditampilkan di menu layar pemutar.\n\nDitampilkan:\nKontrol kecepatan pemutaran akan selalu ditampilkan di menu layar pemutar.\n\nDisembunyikan:\nKontrol kecepatan pemutaran di menu layar pemutar selalu disembunyikan.",
+    "playbackSpeedControlSettingDescription": "Otomatis:\nFinify mencoba mengidentifikasi apakah trek yang Anda putar adalah podcast atau (bagian dari) buku audio. Ini dianggap demikian jika trek lebih panjang dari {trackDuration} menit, jika album trek tersebut lebih panjang dari {albumDuration} jam, atau jika trek memiliki setidaknya satu genre berikut: {genreList}\nKontrol kecepatan pemutaran kemudian akan ditampilkan di menu layar pemutar.\n\nDitampilkan:\nKontrol kecepatan pemutaran akan selalu ditampilkan di menu layar pemutar.\n\nDisembunyikan:\nKontrol kecepatan pemutaran di menu layar pemutar selalu disembunyikan.",
     "@playbackSpeedControlSettingDescription": {
         "description": "Description for the dropdown that selects the replay gain mode, shown in a dialog that opens when the user presses the info icon next to the dropdown",
         "placeholders": {
@@ -1030,7 +1030,7 @@
     "@reportQueueToServer": {
         "description": "Label for the setting that toggles reporting of the current queue to the Jellyfin server"
     },
-    "reportQueueToServerSubtitle": "Jika diaktifkan, Finamp akan mengirim antrean saat ini ke server. Ini dapat meningkatkan kontrol jarak jauh dan memungkinkan pemulihan antrean dari sisi server. Selalu aktif jika fitur 'Play On' diaktifkan.",
+    "reportQueueToServerSubtitle": "Jika diaktifkan, Finify akan mengirim antrean saat ini ke server. Ini dapat meningkatkan kontrol jarak jauh dan memungkinkan pemulihan antrean dari sisi server. Selalu aktif jika fitur 'Play On' diaktifkan.",
     "@reportQueueToServerSubtitle": {
         "description": "Description of the setting that toggles reporting of the current queue to the Jellyfin server"
     },
@@ -1058,7 +1058,7 @@
     "@enablePlayonTitle": {
         "description": "Label for the setting to enable Jellyfin's 'Play On' feature (remote control)"
     },
-    "enablePlayonSubtitle": "Mengaktifkan fitur 'Play On' Jellyfin (mengendalikan Finamp dari jarak jauh melalui client lain). Nonaktifkan ini jika reverse proxy atau server Anda tidak mendukung websocket.",
+    "enablePlayonSubtitle": "Mengaktifkan fitur 'Play On' Jellyfin (mengendalikan Finify dari jarak jauh melalui client lain). Nonaktifkan ini jika reverse proxy atau server Anda tidak mendukung websocket.",
     "@enablePlayonSubtitle": {
         "description": "Description of the setting to enable Jellyfin's 'Play On' feature (remote control)"
     },
@@ -1244,7 +1244,7 @@
     "@noMusicLibrariesTitle": {
         "description": "Title for message that shows on the views screen when no music libraries could be found."
     },
-    "noMusicLibrariesBody": "Finamp tidak dapat menemukan pustaka musik apa pun. Pastikan server Jellyfin Anda berisi setidaknya satu pustaka dengan jenis konten diatur ke \"Musik\".",
+    "noMusicLibrariesBody": "Finify tidak dapat menemukan pustaka musik apa pun. Pastikan server Jellyfin Anda berisi setidaknya satu pustaka dengan jenis konten diatur ke \"Musik\".",
     "refresh": "Segarkan",
     "moreInfo": "Info lebih lanjut",
     "volumeNormalizationSettingsTitle": "Normalisasi volume",
@@ -2301,7 +2301,7 @@
     "@autoReloadQueueTitle": {
         "description": "Title for the setting that controls if the queue is automatically reloaded when the source changes"
     },
-    "autoReloadQueueSubtitle": "Otomatis Memuat Ulang Antrean ketika sumber berubah (misal: mode offline diaktifkan atau alamat server berubah). Jika nonaktif, Finamp akan menampilkan pesan kepada Anda.",
+    "autoReloadQueueSubtitle": "Otomatis Memuat Ulang Antrean ketika sumber berubah (misal: mode offline diaktifkan atau alamat server berubah). Jika nonaktif, Finify akan menampilkan pesan kepada Anda.",
     "@autoReloadQueueSubtitle": {
         "description": "Subtitle for the setting that controls if the queue is automatically reloaded when the source changes"
     },
@@ -2535,7 +2535,7 @@
     "@serverSharingMenuButtonTitle": {
         "description": "Title for the button in the drawer that opens the server sharing menu"
     },
-    "serverSharingMenuConfirmationDialogText": "Apakah anda yakin ingin mengaktifkan berbagi server meskipun anda berada dalam Mode Offline? Tindakan ini akan membuat Finamp mengirimkan data melalui jaringan lokal.",
+    "serverSharingMenuConfirmationDialogText": "Apakah anda yakin ingin mengaktifkan berbagi server meskipun anda berada dalam Mode Offline? Tindakan ini akan membuat Finify mengirimkan data melalui jaringan lokal.",
     "@serverSharingMenuConfirmationDialogText": {
         "description": "Dialog text shown when enabling server sharing while offline mode is enabled"
     },
@@ -2563,7 +2563,7 @@
     "@serverSharingMenuDescription": {
         "description": "Description text shown in the server sharing menu, right below the controls"
     },
-    "serverSharingMenuDetails": "Ini bekerja dengan mendengarkan permintaan penemuan server dari client lain di jaringan lokal, lalu membalas permintaan tersebut dengan alamat server Jellyfin Anda yang telah dikonfigurasi.\nJika Anda mengonfigurasi alamat lokal dan publik, Finamp akan memberikan keduanya kepada client yang meminta.",
+    "serverSharingMenuDetails": "Ini bekerja dengan mendengarkan permintaan penemuan server dari client lain di jaringan lokal, lalu membalas permintaan tersebut dengan alamat server Jellyfin Anda yang telah dikonfigurasi.\nJika Anda mengonfigurasi alamat lokal dan publik, Finify akan memberikan keduanya kepada client yang meminta.",
     "@serverSharingMenuDetails": {
         "description": "Description text shown in the server sharing menu, below the description"
     },
@@ -2603,7 +2603,7 @@
     "@quickConnectAuthorizationMenuStateSubtitleFailed": {
         "description": "Subtitle for the quick connect authorization menu state info (above the input field) when the authorization was unsuccessful"
     },
-    "quickConnectAuthorizationMenuDescription": "Jika Anda mencoba masuk ke client Jellyfin lain melalui Quick Connect, Anda dapat memasukkan atau menempelkan kode 6 digit ke kolom di atas. Ini akan mengotorisasikan permintaan masuk dari client lain, dan membuat Anda masuk ke akun yang sama dengan yang Anda gunakan untuk Finamp.",
+    "quickConnectAuthorizationMenuDescription": "Jika Anda mencoba masuk ke client Jellyfin lain melalui Quick Connect, Anda dapat memasukkan atau menempelkan kode 6 digit ke kolom di atas. Ini akan mengotorisasikan permintaan masuk dari client lain, dan membuat Anda masuk ke akun yang sama dengan yang Anda gunakan untuk Finify.",
     "@quickConnectAuthorizationMenuDescription": {
         "description": "Description for the quick connect authorization menu, shown at the bottom"
     },
@@ -2748,7 +2748,7 @@
     "@autoplayRestoredQueueSubtitle": {
         "description": "Subtitle for the setting that controls if restored queues automatically play."
     },
-    "missingBlurhashWarning": "Peringatan: Server Jellyfin tampaknya salah dikonfigurasi dan tidak menghitung blurhash. Ini mencegah Finamp menghilangkan duplikasi unduhan gambar. Silakan perbaiki server lalu jalankan perbaikan unduhan.",
+    "missingBlurhashWarning": "Peringatan: Server Jellyfin tampaknya salah dikonfigurasi dan tidak menghitung blurhash. Ini mencegah Finify menghilangkan duplikasi unduhan gambar. Silakan perbaiki server lalu jalankan perbaikan unduhan.",
     "@missingBlurhashWarning": {
         "description": "A warning message displayed on the downloads screen if the jellyfin server is missing blurhashes."
     },
@@ -3470,11 +3470,11 @@
     "@voiceSearch": {
         "description": "Heading for the page that prompts the user to perform a voice search."
     },
-    "carPlaySiriHint": "Ucapkan \"Hey Siri, putar [track/artis/album] di Finamp\"",
+    "carPlaySiriHint": "Ucapkan \"Hey Siri, putar [track/artis/album] di Finify\"",
     "@carPlaySiriHint": {
         "description": "Hint text for how to use Siri to search in CarPlay."
     },
-    "carPlayLoginPrompt": "Buka aplikasi Finamp di ponsel Anda untuk masuk ke server Jellyfin Anda.",
+    "carPlayLoginPrompt": "Buka aplikasi Finify di ponsel Anda untuk masuk ke server Jellyfin Anda.",
     "@carPlayLoginPrompt": {
         "description": "Label shown when the user is trying to use CarPlay without being logged in."
     },
@@ -3715,7 +3715,7 @@
     "perTabGridModeScreen": "Atur tipe tampilan per-tab",
     "perTabAlbumGrid": "Album hanya dalam bentuk kisi",
     "quickSettingsScreen": "Pengaturan Cepat",
-    "quickSettingsScreenDescription": "Atur Finamp sesuai keinginan anda dengan pilihan utama berikut. Kembali ke sini kapan saja via Pengaturan.",
+    "quickSettingsScreenDescription": "Atur Finify sesuai keinginan anda dengan pilihan utama berikut. Kembali ke sini kapan saja via Pengaturan.",
     "quickSettingsTabsLink": "Atur ulang dan sembunyikan tab",
     "quickSettingsTranscodeLink": "Semua pengaturan transcoding",
     "quickSettingsLayoutLink": "Semua pengaturan tata letak dan tema",
@@ -3818,7 +3818,7 @@
     "@closeToTrayTitle": {
         "description": "Desktop only. Title of the setting that hides the window to the system tray instead of quitting when it is closed"
     },
-    "closeToTraySubtitle": "Biarkan Finamp berjalan di baki sistem ketika jendela ditutup. Gunakan \"Tutup\" dari baki sistem untuk keluar.",
+    "closeToTraySubtitle": "Biarkan Finify berjalan di baki sistem ketika jendela ditutup. Gunakan \"Tutup\" dari baki sistem untuk keluar.",
     "minimizeToTrayTitle": "Kecilkan ke baki sistem",
     "@minimizeToTrayTitle": {
         "description": "Desktop only. Title of the setting that hides the window to the system tray when it is minimized"
@@ -3832,8 +3832,8 @@
     "@startMinimizedToTrayTitle": {
         "description": "Desktop only. Title of the setting that starts Finamp with the window hidden in the system tray"
     },
-    "startMinimizedToTraySubtitle": "Mulai Finamp dengan jendela tersembunyi dalam baki sistem. Anda juga dapat mengoper --minimized dalam command line.",
-    "trayShowWindow": "Tampilkan Finamp",
+    "startMinimizedToTraySubtitle": "Mulai Finify dengan jendela tersembunyi dalam baki sistem. Anda juga dapat mengoper --minimized dalam command line.",
+    "trayShowWindow": "Tampilkan Finify",
     "@trayShowWindow": {
         "description": "System tray menu entry that shows the main window"
     },
@@ -3841,7 +3841,7 @@
     "@trayHideWindow": {
         "description": "System tray menu entry that hides the main window to the tray"
     },
-    "trayQuit": "Tutup Finamp",
+    "trayQuit": "Tutup Finify",
     "@trayQuit": {
         "description": "System tray menu entry that fully quits the app"
     },
@@ -3849,7 +3849,7 @@
     "@trayNothingPlaying": {
         "description": "Disabled system tray menu entry shown in place of the current track when nothing is playing"
     },
-    "trayTooltipPlaying": "{track} - Finamp",
+    "trayTooltipPlaying": "{track} - Finify",
     "@trayTooltipPlaying": {
         "description": "System tray icon tooltip shown while a track is loaded",
         "placeholders": {
@@ -3889,7 +3889,7 @@
     },
     "advancedLoginOptionsWarning": "Pilihan otentikasi lanjutan untuk pengaturan server yang tidak umum. Pengaturan berikut diberikan sebisa mungkin dan mungkin tidak berfungsi semestinya di semua platform.",
     "customHeaders": "Header HTTP Kustom",
-    "followRedirectsSubtitle": "Biarkan Finamp untuk mengikuti redirect HTTP, termasuk yang mengarah ke domain selain yang diatur.  Mungkin tidak cocok dengan header HTTP kustom.",
+    "followRedirectsSubtitle": "Biarkan Finify untuk mengikuti redirect HTTP, termasuk yang mengarah ke domain selain yang diatur.  Mungkin tidak cocok dengan header HTTP kustom.",
     "playSomeButtonLabel": "Mainkan beberapa",
     "addSomeToQueue": "Tambahkan beberapa dalam antrian",
     "playSomeNext": "Tambahkan beberapa berikutnya",

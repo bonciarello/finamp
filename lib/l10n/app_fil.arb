@@ -1,5 +1,5 @@
 {
-    "finamp": "Finamp",
+    "finamp": "Finify",
     "@finamp": {
         "description": "App name, possibly translated"
     },
@@ -19,7 +19,7 @@
     "@startupErrorWorkaround": {
         "description": "The subtitle for how to manually recover from a startup error"
     },
-    "about": "Tungkol sa Finamp",
+    "about": "Tungkol sa Finify",
     "@about": {
         "description": "Label for the about/info button on the settings screen"
     },
@@ -64,7 +64,7 @@
     "@aboutTranslations": {
         "description": "Link to the translation project, shown in the about screen."
     },
-    "aboutThanks": "Salamat sa paggamit ng Finamp!",
+    "aboutThanks": "Salamat sa paggamit ng Finify!",
     "@aboutThanks": {
         "description": "Thank you message shown in the about screen."
     },

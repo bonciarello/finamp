@@ -3,7 +3,7 @@
     "@startupErrorTitle": {
         "description": "The title for the error screen that shows when startup fails."
     },
-    "finamp": "Finamp",
+    "finamp": "Finify",
     "@finamp": {
         "description": "App name, possibly translated"
     },
@@ -15,7 +15,7 @@
     "@startupErrorWorkaround": {
         "description": "The subtitle for how to manually recover from a startup error"
     },
-    "about": "Acerca Finamp",
+    "about": "Acerca Finify",
     "@about": {
         "description": "Label for the about/info button on the settings screen"
     },
@@ -35,7 +35,7 @@
     "@aboutTranslations": {
         "description": "Link to the translation project, shown in the about screen."
     },
-    "aboutThanks": "Grazas por usar Finamp!",
+    "aboutThanks": "Grazas por usar Finify!",
     "@aboutThanks": {
         "description": "Thank you message shown in the about screen."
     },

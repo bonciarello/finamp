@@ -1,171 +1,68 @@
-![Several screenshots of Finamp, featuring various screens in the app on desktop, Android, and iOS](<images/GitHub_Banner.png>)
-
 <div align="center">
-  <a href="https://play.google.com/store/apps/details?id=com.unicornsonlsd.finamp"><img src="assets/app-store-badges/play-store.png"
-      alt="Get it on Google Play"
-      height="80"></a>
-  <a href="https://apps.apple.com/us/app/finamp/id1574922594"><img src="assets/app-store-badges/app-store.svg"
-      alt="Download on the App Store"
-      height="80"></a>
-  <a href="https://f-droid.org/packages/com.unicornsonlsd.finamp/"><img src="assets/app-store-badges/fdroid.png"
-    alt="Get it on F-Droid"
-    height="80"></a>
-  <br />
-  <i><a href="#installing-finamp">Alternative ways to get Finamp</a></i>
+  <img src="android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" alt="Icona di Finify" width="96" />
+
+  <h1>Finify</h1>
+
+  <p><b>Il player musicale per Jellyfin con l'aspetto e i gesti di Spotify.</b><br />
+  Fork Android di <a href="https://github.com/finamp-app/finamp">Finamp</a>.</p>
+
+  <a href="https://github.com/bonciarello/finify/releases/latest"><b>Scarica l'ultima versione (APK)</b></a>
 </div>
-
-## TL;DR
-
-Finamp is a **free** Jellyfin music player for Android, iOS and Desktop. It allows you to stream and download the music you own. It has a modern but **thought-through** design, a ton of features, is customizable, and respects your **privacy**!
 
 > [!IMPORTANT]
-> You **need** access to a [Jellyfin](https://jellyfin.org) server or you **won't be able to use Finamp at all**.  
-> ([Navidrome](https://github.com/navidrome/navidrome/releases/tag/v0.64.0) and [Lyra](https://github.com/lyra-org/lyra) also work, but aren't actively supported)
+> Finify non contiene musica e non si collega a Spotify: serve un tuo server [Jellyfin](https://jellyfin.org).
+> Non è affiliato né approvato da Spotify; il nome e lo stile sono solo un omaggio.
 
-## Features
+## Screenshot
 
-Finamp comes with a bunch of features, but here are the ones we think are **most interesting**:
+| Home | Libreria | Playlist | Player | Coda |
+| :---: | :---: | :---: | :---: | :---: |
+| ![Home con scorciatoie, mix e consigli](images/finify/home.png) | ![Libreria con le playlist](images/finify/library.png) | ![Schermata di una playlist](images/finify/playlist.png) | ![Player a schermo intero](images/finify/player.png) | ![Coda di riproduzione](images/finify/queue.png) |
 
-- Gapless playback
-- Download music to listen offline
-- Transcoded streaming for reduced mobile data usage
-- Dynamic colors based on the current track & your device's theme
-- Lyrics Support
-- Audio volume normalization (aka "ReplayGain")
-- Android Auto & CarPlay support
-- Integration with [AudioMuse](https://github.com/NeptuneHub/AudioMuse-AI) for sonic analysis and improved mixes
-- [Desktop support](#other-installation-methods)
-- Support for the tracking your listening via the [Playback Reporting](https://jellyfin.org/docs/general/server/plugins/#playback-reporting) plugin, even when you are offline!
-- *And more for you to explore, e.g. via [our Wiki](https://github.com/finamp-app/finamp/wiki)!*
+## Cosa cambia rispetto a Finamp
 
-## Screenshots
+- **Stile Spotify ovunque**: tema scuro `#121212`, verde Spotify, titoli in grassetto, pulsanti a pillola, menu e coda con colori neutri.
+- **Home come Spotify**: griglia di scorciatoie con le ultime playlist e album ascoltati, "I tuoi mix", "Perché hai ascoltato…". Offline mostra solo ciò che è scaricato.
+- **La tua libreria**: chip Album, Artisti, Playlist, Brani e Generi; i preferiti (col cuore) restano fissati in cima.
+- **Player e mini player** con barra di avanzamento sottile; il mini player compare solo quando c'è qualcosa in coda.
+- **Android Auto**: si apre sulle Playlist, con le preferite in cima.
+- **Aggiornamenti dall'app**: Finify controlla le release di questa repo e propone il nuovo APK.
+- **Artisti separati da virgole** in app, notifica, schermata di blocco, Android Auto e Bluetooth.
 
-![Banner with screenshots of Finamp, showing the player screen, light mode, dark mode & adaptive theme colors, and the downloads screen. It includes the following text: Stream your music from your server, or download it for offline playback. Light & dark mode with adaptive theme](images/GitHub_Screenshots_1.png)
+Restano tutte le funzioni di Finamp: riproduzione senza pause tra i brani, download offline, transcodifica, testi sincronizzati, normalizzazione del volume, report di ascolto a Jellyfin.
 
-![Banner with screenshots of Finamp, showing the queue panel, home & library tabs, and lyrics screen. It includes the following text: Powerful queue with advanced Next Up, dedicated home tab and library browsing, time-synced lyrics support](<images/GitHub_ Screenshots_2.png>)
+## Installazione
 
-## Community & Discussions
+1. Scarica `finify-….apk` (o `finamp-spotify-….apk` nelle release più vecchie) dall'[ultima release](https://github.com/bonciarello/finify/releases/latest).
+2. Aprilo sul telefono e consenti l'installazione da questa fonte.
+3. Accedi al tuo server Jellyfin.
 
-Have a simple question about Finamp, or struggling with setting up your Jellyfin correctly?  
-Just want someone to talk to and share your favorite music with?  
-Aside from using the [Issues](https://github.com/jmshrv/finamp/issues) and [Discussions](https://github.com/jmshrv/finamp/discussions) functionality here on GitHub, you could also **[join our Finamp Beta Discord server](https://discord.gg/xh9SZ73jWk)!**  
-We post release notes and announcements there too, and you'll likely get a reply more quickly there compared to GitHub.
+Finify si installa **accanto** a Finamp ufficiale (package `com.unicornsonlsd.finamp.spotify`), quindi puoi tenerli entrambi.
+Gli aggiornamenti successivi li propone l'app stessa.
 
-## Installing Finamp
+### Android Auto
 
-#### Android
+Android Auto mostra solo le app installate dal Play Store. Per vedere Finify:
 
-- [Google Play](https://play.google.com/store/apps/details?id=com.unicornsonlsd.finamp)
-- [F-Droid](https://f-droid.org/en/packages/com.unicornsonlsd.finamp/)
-- `.apk`: see the [latest GitHub release](https://github.com/finamp-app/finamp/releases/latest)
+1. Apri le impostazioni di **Android Auto** sul telefono e tocca 10 volte **Versione** per attivare la modalità sviluppatore.
+2. Dal menu ⋮ apri **Impostazioni sviluppatore** e attiva **Origini sconosciute**.
+3. Ricollega l'auto; se serve, attiva Finify in **Personalizza Avvio app**.
 
-#### Windows
+## Compilare da sorgente
 
-Since the app is not available via the Microsoft Store yet, you'll have to install a self-signed certificate before you can install the [`.msix` file attached to each release](https://github.com/finamp-app/finamp/releases/latest).
-**You'll only have to do this once!**
+Serve Flutter (vedi `pubspec.yaml`) e JDK 21.
 
-1. Download the latest `.msix` file from the [release page](https://github.com/jmshrv/finamp/releases), then navigate to the folder you downloaded it to in File Explorer
-2. Right-click the package and select *Properties*
-3. **Properties**: Switch to the *Digital Signatures* tab, then select `Finamp` under *Signature list* (or *Embedded Signatures*), then click *Details*
-4. **Digital Signature Details**: click *View Certificate*
-5. **Certificate**: click *Install Certificate...*
-6. **Certificate Import Wizard**: set *Store Location* to `Local Machine`, click *Next*, then *Place ... in the following store* and browse to `Trusted People`, then *Next* and *Finish*
-7. You can now close all the popups and open the MSIX file to install it!
-
-Alternatively, you could download the [plain zip archive](https://github.com/finamp-app/finamp/releases/latest) and manually drag it into the correct place. This is however not a portable installation, since it will still create the database in your user directory.
-
-#### Mac
-
-- `.app`: see the [GitHub release](https://github.com/finamp-app/finamp/releases/latest)
-
-#### Linux
-
-- [Flathub](https://flathub.org/en/apps/com.unicornsonlsd.finamp)
-- [AUR](https://aur.archlinux.org/packages/finamp)
-  - Install via `yay -S finamp`
-
-## Contributing
-
-### Code
-
-Just like any [FOSS software](https://en.wikipedia.org/wiki/Free_and_open-source_software) Finamp also relies on your contributions!
-If you are interested you can consult the [Contribution Guidelines](https://github.com/jmshrv/finamp/blob/main/CONTRIBUTING.md) to get started. Anything helps!
-
-If you have any questions, just reach out to us on GitHub or [Discord](https://discord.gg/xh9SZ73jWk) (`#contributing`)`!
-
-### Translations
-
-You can also help out by translating Finamp using our [weblate page](https://hosted.weblate.org/engage/finamp/). Here is the current state of translations:
-<div align="center">
-    <a href="https://hosted.weblate.org/engage/finamp/">
-        <img src="https://hosted.weblate.org/widget/finamp/finamp/horizontal-auto.svg" alt="Translation status" />
-    </a>
-</div>
-
-## FAQ - Frequently Asked Questions
-
-### Do you accept donations?
-
-Contributions and donations of any kind are welcome, but you can't donate to *Finamp* directly. So, if you see some new feature or fix in the release notes that you like, feel free to check if *the person that contributed that* accepts donations!
-
-### Which formats/codecs does Finamp support?
-
-Most. Generally speaking if Jellyfin and your device support a format, Finamp will too! In case a format doesn't work you can always enable transcoding (Finamp can transcode lossless transcoding to FLAC!).
-
-### Does Finamp support Android Auto / Apple CarPlay?
-
-Yes! Both are supported, but if you want to use Android Auto, you'll have to install the app via the Play Store.
-
-### Is Finamp legal?
-
-Yes. Finamp is a *tool* that lets you interface with a Jellyfin server. Finamp does not come with any music, and will not connect to streaming services other than Jellyfin.  
-You will need to bring your own media and add it to Jellyfin, by purchasing music online or ripping discs. This often also directly supports your favorite artists!
-
-## Bugs, Problems and Feature Requests
-
-If you encounter any errors, issues, accessibility problems or the likes please check our [issue tracker](https://github.com/jmshrv/finamp/issues) first, and open a new issue if there isn't one already.
-
-## Shoutout
-
-- Thanks to all the [Contributors and Maintainer](https://github.com/jmshrv/finamp/graphs/contributors) (see bellow) who helped to make, fix and improve Finamp! Without you Finamp wouldn't be Finamp. ❤️
-- Thanks to the [Jellyfin Contributors](https://jellyfin.org/contribute/) without whom Finamp wouldn't exists in the first place and thanks for making self-hosting and privacy easier!
-- Thanks to all the Developers who created and maintain packages Finamp uses!
-- And thank **you** for using Finamp!
-
-<a href="https://github.com/jmshrv/finamp/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=jmshrv/finamp" width="100%"/>
-</a>
-
-Name source: <https://www.reddit.com/r/jellyfin/comments/hjxshn/jellyamp_crossplatform_desktop_music_player/fwqs5i0/>
-
----
-
-## Info For Advanced Users
-
-### Dynamic Theming On Linux
-
-On Linux, Finamp registers itself with the DBus system, which means you can send messages locally to Finamp!
-This system allows you keep Finamp's color theme up to date with your dynamic color theme without restarting the app.
-There are two color related "endpoints" you can call:
-
-1. Reload the system accent color from GTK ([Settings > Layout & Theme > "Use System Accent"](https://intradeus.github.io/http-protocol-redirector?r=finamp://internal/settings/layout) needs to be *enabled*)
-
-```sh
-gdbus call \
-    --session \
-    --dest 'com.unicornsonlsd.FinampSettings' \
-    --object-path '/com/unicornsonlsd/Finamp' \
-    --method 'com.unicornsonlsd.Finamp.updateAccentColor'
+```bash
+flutter pub get
+flutter build apk --debug --target-platform android-arm64
 ```
 
-2. Overwrite the accent color ([Settings > Layout & Theme > "Use System Accent"](https://intradeus.github.io/http-protocol-redirector?r=finamp://internal/settings/layout) needs to be *disabled*)  
-  Only works when Finamp is running.
+Per un APK release firmato serve `android/key.properties` (non incluso nella repo) con il proprio keystore; la variabile `FINAMP_ID_SUFFIX=.spotify` installa l'app accanto a Finamp ufficiale.
+Le release vengono pubblicate dal workflow manuale [`release-spotify.yml`](.github/workflows/release-spotify.yml).
 
-```sh
-gdbus call \
-    --session \
-    --dest 'com.unicornsonlsd.FinampSettings' \
-    --object-path '/com/unicornsonlsd/Finamp' \
-    --method 'com.unicornsonlsd.Finamp.setAccentColor' \
-    '#ff0000' # you can also send "default" to clear the accent color
-```
+## Crediti e licenza
+
+Finify è basato su [Finamp](https://github.com/finamp-app/finamp), creato da [James Harvey](https://github.com/jmshrv) e dai [contributori di Finamp](https://github.com/finamp-app/finamp/graphs/contributors).
+Per problemi di Finamp stesso usa il loro [issue tracker](https://github.com/finamp-app/finamp/issues); per quelli specifici di Finify apri una issue qui.
+
+Distribuito con licenza [Mozilla Public License 2.0](LICENSE), come Finamp.

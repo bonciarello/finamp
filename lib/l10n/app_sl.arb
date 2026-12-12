@@ -7,11 +7,11 @@
     "@aboutContributionLink": {
         "description": "Link to the Finamp GitHub repository, shown in the about screen."
     },
-    "finamp": "Finamp",
+    "finamp": "Finify",
     "@finamp": {
         "description": "App name, possibly translated"
     },
-    "about": "O Finamp",
+    "about": "O Finify",
     "@about": {
         "description": "Label for the about/info button on the settings screen"
     },

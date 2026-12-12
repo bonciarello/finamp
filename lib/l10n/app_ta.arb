@@ -233,7 +233,7 @@
     "@aboutThanks": {
         "description": "Thank you message shown in the about screen."
     },
-    "about": "Finamp பற்றி சில தகவல்கள்",
+    "about": "Finify பற்றி சில தகவல்கள்",
     "@about": {
         "description": "Label for the about/info button on the settings screen"
     },
@@ -2710,7 +2710,7 @@
     "@autoplayRestoredQueueSubtitle": {
         "description": "Subtitle for the setting that controls if restored queues automatically play."
     },
-    "missingBlurhashWarning": "எச்சரிக்கை: செல்லிஃபின் சேவையகம் தவறாக உள்ளமைக்கப்பட்டதாகத் தெரிகிறது மற்றும் மங்கலானதைக் கணக்கிடவில்லை. இது படப் பதிவிறக்கங்களை நகலெடுப்பதில் இருந்து Finamp ஐத் தடுக்கிறது. தயவு செய்து சர்வரை சரிசெய்து பதிவிறக்கம் பழுதுபார்க்கவும்.",
+    "missingBlurhashWarning": "எச்சரிக்கை: செல்லிஃபின் சேவையகம் தவறாக உள்ளமைக்கப்பட்டதாகத் தெரிகிறது மற்றும் மங்கலானதைக் கணக்கிடவில்லை. இது படப் பதிவிறக்கங்களை நகலெடுப்பதில் இருந்து Finify ஐத் தடுக்கிறது. தயவு செய்து சர்வரை சரிசெய்து பதிவிறக்கம் பழுதுபார்க்கவும்.",
     "@missingBlurhashWarning": {
         "description": "A warning message displayed on the downloads screen if the jellyfin server is missing blurhashes."
     },
@@ -3436,7 +3436,7 @@
     "@carPlaySiriHint": {
         "description": "Hint text for how to use Siri to search in CarPlay."
     },
-    "carPlayLoginPrompt": "உங்கள் செல்லிஃபின் சர்வரில் உள்நுழைய உங்கள் மொபைலில் Finamp பயன்பாட்டைத் திறக்கவும்.",
+    "carPlayLoginPrompt": "உங்கள் செல்லிஃபின் சர்வரில் உள்நுழைய உங்கள் மொபைலில் Finify பயன்பாட்டைத் திறக்கவும்.",
     "@carPlayLoginPrompt": {
         "description": "Label shown when the user is trying to use CarPlay without being logged in."
     },

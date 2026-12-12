@@ -44,8 +44,8 @@ class SettingsScreen extends ConsumerStatefulWidget {
 }
 
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
-  static const repoLink = "https://github.com/finamp-app/finamp";
-  static const releaseNotesLink = "https://github.com/finamp-app/finamp/releases";
+  static const repoLink = "https://github.com/bonciarello/finify";
+  static const releaseNotesLink = "https://github.com/bonciarello/finify/releases";
   static const translationsLink = "https://hosted.weblate.org/projects/finamp";
 
   Future<void> _showAbout(BuildContext context) async {

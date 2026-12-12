@@ -13,7 +13,7 @@ import 'package:url_launcher/url_launcher.dart';
 final _updateLogger = Logger("SpotifyUpdateService");
 
 /// Repository whose GitHub releases carry the APKs built by `.github/workflows/release-spotify.yml`.
-const spotifyUpdateRepository = "bonciarello/finamp";
+const spotifyUpdateRepository = "bonciarello/finify";
 
 /// A newer APK published as a GitHub release.
 class AppUpdate {
@@ -49,7 +49,7 @@ class SpotifyUpdateService {
     final response = await http
         .get(
           Uri.parse("https://api.github.com/repos/$spotifyUpdateRepository/releases/latest"),
-          headers: const {"Accept": "application/vnd.github+json", "User-Agent": "Finamp"},
+          headers: const {"Accept": "application/vnd.github+json", "User-Agent": "Finify"},
         )
         .timeout(const Duration(seconds: 15));
     if (response.statusCode == 404) return null; // no release yet
