@@ -66,7 +66,7 @@ class SpotifyUpdateService {
     final installed = int.tryParse((await PackageInfo.fromPlatform()).buildNumber) ?? 0;
     if (versionCode <= installed) return null;
 
-    final tag = (release["tag_name"] as String? ?? "").replaceFirst("spotify-v", "");
+    final tag = (release["tag_name"] as String? ?? "").replaceFirst(RegExp(r"^[a-z]+-v"), "");
     final notes = body
         .split("\n")
         .where((line) => !line.startsWith("<!--") && !line.startsWith("Built from"))
